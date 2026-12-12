@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Biblioteca · Kauê Igor</title>
+    <meta name="theme-color" content="#030b19" />
+    <meta
+      name="description"
+      content="Biblioteca de Kauê Igor. Conheça a prévia interativa do primeiro livro sobre o amor."
+    />
+    <link rel="icon" href="assets/marca.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="assets/flip.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <main inert>
+      <div class="scene">
+        <img id="lake" src="assets/lago.webp" alt="" fetchpriority="high" />
+        <div class="glow"></div>
+      </div>
+      <div id="stars"></div>
+      <header>
+        <div class="brand"><img src="assets/marca.svg" alt="" />Biblioteca</div>
+        <nav>
+          <button id="about">Sobre o autor</button
+          ><button
+            id="sound"
+            class="circle"
+            aria-label="Ativar som"
+            aria-pressed="false"
+          ></button
+          ><button id="expand" class="circle" aria-label="Tela cheia"></button>
+        </nav>
+      </header>
+      <section class="heading">
+        <div class="label ornament">Kauê Igor</div>
+        <h1>Estante <i>principal</i></h1>
+      </section>
+      <button id="volume" aria-label="Abrir prévia de teste de Sobre o amor">
+        <span class="cover"></span>
+      </button>
+      <footer>
+        <div class="status label"><span></span>Em breve</div>
+        <button class="primary" id="openBook">
+          <img src="assets/marca.svg" alt="" />Abrir prévia
+        </button>
+      </footer>
+    </main>
+    <dialog id="author" aria-labelledby="bio">
+      <button class="close circle" aria-label="Fechar"></button>
+      <div class="label ornament">Sobre o autor</div>
+      <h2 id="bio">Kauê Igor</h2>
+      <p>
+        Criei esta biblioteca para reunir os livros que escrevo e deixar a
+        leitura aberta a todos.
+      </p>
+      <p>
+        Quero falar do que vivo e do que ainda estou tentando entender. Talvez,
+        em alguma dessas páginas, você encontre palavras para algo que também
+        sente.
+      </p>
+      <p>O primeiro livro será sobre o amor. O título ainda está em aberto.</p>
+    </dialog>
+    <dialog id="reader" aria-label="Prévia de teste">
+      <header>
+        <button class="back">Estante</button
+        ><span class="label">Prévia de teste</span
+        ><button
+          class="circle"
+          id="mark"
+          aria-label="Marcar página"
+          aria-pressed="false"
+        ></button>
+      </header>
+      <div id="stage"><div id="pages"></div></div>
+      <div class="controls">
+        <button class="circle" id="prev" aria-label="Página anterior"></button
+        ><output></output
+        ><button class="circle" id="next" aria-label="Próxima página"></button>
+      </div>
+      <div id="hint" role="status">Arraste o canto da página para folhear</div>
+    </dialog>
+    <div id="loader">
+      <video
+        muted
+        playsinline
+        poster="assets/lago.webp"
+        src="assets/intro.mp4"
+      ></video
+      ><img src="assets/marca.svg" alt="" />
+      <div class="label">Carregando a biblioteca</div>
+      <strong>05</strong>
+      <div class="track"></div>
+      <button id="skip">Pular abertura</button
+      ><noscript>Ative o JavaScript para abrir a biblioteca.</noscript>
+    </div>
+  </body>
+</html>
