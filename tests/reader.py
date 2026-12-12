@@ -31,6 +31,22 @@ with sync_playwright() as playwright:
         expect(counter).to_have_text(second)
         page.keyboard.press("ArrowLeft")
         expect(counter).to_have_text(first)
+        if w in (1280,390):
+            # Stress repeated actions without waiting between clicks.
+            page.evaluate("""for (let n=0;n<15;n++) document.querySelector('#next').click()""")
+            expect(counter).to_have_text("5 – 6 / 6" if w==1280 else "3 / 6")
+            page.click("#prev")
+            page.click(".back")
+            page.click("#volume")
+            expect(counter).to_have_text(second)
+            # Drag the previous page back into view.
+            box=page.locator("#pages").bounding_box()
+            y=box["y"]+box["height"]*.82
+            page.mouse.move(box["x"]+box["width"]*.08,y)
+            page.mouse.down()
+            page.mouse.move(box["x"]+box["width"]*.87,y-40,steps=8)
+            page.mouse.up()
+            expect(counter).to_have_text(first)
         page.keyboard.press("Escape")
         expect(page.locator("#reader")).not_to_be_visible()
         assert not errors, errors

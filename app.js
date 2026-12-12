@@ -24,7 +24,10 @@ for (const id of ["expand", "mark", "next", "prev"])
 $(".back").insertAdjacentHTML("afterbegin", icon("prev"));
 $(".close").innerHTML = icon("close");
 $("#sound").innerHTML = icon("off");
-const cover = "<em>Sobre o<i>amor</i></em><small>Kauê Igor</small>";
+const birds =
+  '<img class="bird" draggable="false" alt="" src="assets/andorinha.svg"><img class="bird pair" draggable="false" alt="" src="assets/andorinha.svg">';
+const cover =
+  "<em>Sobre o<i>amor</i></em>" + birds + "<small>Kauê Igor</small>";
 $(".cover").innerHTML = cover;
 const sample = [
   ["Sobre o amor", "Kauê Igor · Título provisório"],
@@ -57,7 +60,7 @@ pages.innerHTML =
   sample
     .map(
       ([title, body], i) =>
-        '<div class="paper"><article><small>✦　Teste　✦</small><h2>' +
+        '<div class="paper"><article><small>Prévia · Teste</small><h2>' +
         title +
         "</h2><p>" +
         body +
@@ -66,16 +69,19 @@ pages.innerHTML =
         "</b></article></div>",
     )
     .join("") +
-  '<div data-density="hard"><div class="cover"><em>Fim da<i>prévia</i></em><small>Kauê Igor</small></div></div>';
-for (let i = 0; i < 64; i++) {
+  '<div data-density="hard"><div class="cover"><em>Fim da<i>prévia</i></em>' +
+  birds +
+  "<small>Kauê Igor</small></div></div>";
+for (let i = 0; i < 24; i++) {
   const star = document.createElement("b"),
     r = Math.random,
-    size = r() * 2.7 + 1;
+    size = r() * 1.4 + 1;
   star.style.cssText =
     "left:" +
     r() * 100 +
     "%;top:" +
-    r() * 80 +
+    r() * 55 +
+    12 +
     "%;height:" +
     size +
     "px;width:" +
@@ -122,47 +128,29 @@ document.onfullscreenchange = () =>
     "aria-label",
     document.fullscreenElement ? "Sair da tela cheia" : "Tela cheia",
   );
-let audio,
-  enabled = false;
-function rustle() {
-  if (!enabled) return;
-  const buffer = audio.createBuffer(
-      1,
-      audio.sampleRate * 0.36,
-      audio.sampleRate,
-    ),
-    data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++)
-    data[i] =
-      (Math.random() - 0.5) * Math.sin((Math.PI * i) / data.length) ** 2 * 0.16;
-  const source = audio.createBufferSource(),
-    filter = audio.createBiquadFilter();
-  filter.type = "bandpass";
-  filter.frequency.value = 900;
-  filter.frequency.exponentialRampToValueAtTime(3200, audio.currentTime + 0.34);
-  source.buffer = buffer;
-  source.connect(filter).connect(audio.destination);
-  source.start();
-}
-$("#sound").onclick = () => {
-  audio ??= new AudioContext();
-  audio.resume();
-  enabled = !enabled;
-  $("#sound").innerHTML = icon(enabled ? "on" : "off");
-  $("#sound").setAttribute("aria-pressed", enabled);
-  $("#sound").setAttribute(
-    "aria-label",
-    enabled ? "Desativar som" : "Ativar som",
-  );
-  rustle();
-};
+$("#about").addEventListener("click", () => sound("click"));
+$("#author").onclose = () => sound("click");
 let flip,
   opening = false,
-  bookmark = 0;
+  bookmark = 0,
+  turning = false,
+  queued = null,
+  gesture = null,
+  session = 0;
+const stage = $("#stage");
 const key = "biblioteca-amor-teste-v1";
 try {
   bookmark = Number(localStorage.getItem(key)) || 0;
 } catch {}
+if (!Number.isInteger(bookmark) || bookmark < 1 || bookmark > sample.length)
+  bookmark = 0;
+function isMarked(i) {
+  return (
+    bookmark > 0 &&
+    (i === bookmark ||
+      (flip.getOrientation() === "landscape" && i > 0 && i + 1 === bookmark))
+  );
+}
 function update() {
   let i = flip.getCurrentPageIndex();
   const last = sample.length + 1;
@@ -177,16 +165,18 @@ function update() {
           " / " +
           sample.length;
   $("#mark").disabled = i === 0 || i === last;
-  $("#mark").setAttribute("aria-pressed", i > 0 && bookmark === i);
+  $("#mark").setAttribute("aria-pressed", isMarked(i));
   $("#mark").setAttribute(
     "aria-label",
-    i === bookmark ? "Remover marcador" : "Marcar página",
+    isMarked(i) ? "Remover marcador" : "Marcar página",
   );
   $("#hint").textContent = "Arraste o canto da página para folhear";
 }
 $("#mark").onclick = () => {
+  if (turning || opening) return;
   const i = flip.getCurrentPageIndex();
-  bookmark = bookmark === i ? 0 : i;
+  sound("mark");
+  bookmark = isMarked(i) ? 0 : i;
   update();
   try {
     localStorage.setItem(key, bookmark);
@@ -197,23 +187,103 @@ $("#mark").onclick = () => {
     $("#hint").textContent = "Marcador válido só nesta sessão";
   }
 };
+// Only one queued intent. A burst cannot interrupt the sheet already in flight.
 function turn(forward) {
-  if (opening) return;
-  if (reduced) forward ? flip.turnToNextPage() : flip.turnToPrevPage();
-  else forward ? flip.flipNext("bottom") : flip.flipPrev("bottom");
+  if (!reader.open || opening || gesture) return;
+  if (turning) {
+    queued = forward;
+    return;
+  }
+  if ($(forward ? "#next" : "#prev").disabled) return;
+  if (reduced) {
+    sound("leaf");
+    forward ? flip.turnToNextPage() : flip.turnToPrevPage();
+  } else forward ? flip.flipNext("bottom") : flip.flipPrev("bottom");
 }
+function phase(e) {
+  if (e.data === "read") {
+    turning = false;
+    const next = queued,
+      id = session;
+    queued = null;
+    if (next !== null)
+      requestAnimationFrame(() => {
+        if (id === session) turn(next);
+      });
+  } else if (!turning) {
+    turning = true;
+    sound("leaf");
+  }
+}
+function local(e) {
+  const box = pages.getBoundingClientRect();
+  return { x: e.clientX - box.left, y: e.clientY - box.top };
+}
+stage.onpointerdown = (e) => {
+  if (opening || turning || gesture || !e.isPrimary || e.button !== 0) return;
+  const pos = local(e),
+    forward = pos.x > pages.clientWidth / 2;
+  if ($(forward ? "#next" : "#prev").disabled) return;
+  gesture = { ...pos, forward, id: e.pointerId, drag: false };
+  stage.setPointerCapture(e.pointerId);
+};
+stage.onpointermove = (e) => {
+  if (gesture?.id !== e.pointerId || reduced) return;
+  const pos = local(e);
+  if (!gesture.drag) {
+    if (Math.abs(pos.x - gesture.x) < 8) return;
+    gesture.drag = true;
+    flip.startUserTouch(gesture);
+    const x = gesture.forward ? pages.clientWidth - 1 : 1;
+    flip.userMove({ x, y: gesture.y }, true);
+  }
+  flip.userMove(pos, true);
+};
+function release(e) {
+  if (gesture?.id !== e.pointerId) return;
+  const { forward, drag, x: gestureStartX } = gesture;
+  gesture = null;
+  if (!drag) {
+    if (e.type === "pointerup") turn(forward);
+    return;
+  }
+  const pos = local(e);
+  // A phone shows one page, so the physical spine lies at the edge.
+  if (
+    e.type === "pointerup" &&
+    (gestureStartX - pos.x) * (forward ? 1 : -1) > pages.clientWidth * 0.17
+  ) {
+    const spine =
+      flip.getOrientation() === "portrait" ? 0 : pages.clientWidth / 2;
+    const x = forward ? Math.min(spine - 3, pos.x) : Math.max(spine + 3, pos.x);
+    flip.userMove({ x, y: pos.y }, true);
+  }
+  flip.userStop(pos);
+}
+stage.onpointerup =
+  stage.onpointercancel =
+  stage.onlostpointercapture =
+    release;
 $("#prev").onclick = () => turn(false);
 $("#next").onclick = () => turn(true);
 reader.onkeydown = (e) => {
   if (["ArrowRight", "ArrowLeft"].includes(e.key)) {
     e.preventDefault();
-    turn(e.key === "ArrowRight");
+    if (!e.repeat) turn(e.key === "ArrowRight");
   }
 };
 $(".back").onclick = () => reader.close();
 let startTimer;
 reader.onclose = () => {
+  session++;
+  queued = null;
   clearTimeout(startTimer);
+  if (gesture?.drag) flip.userStop(gesture);
+  gesture = null;
+  flip?.getRender().finishAnimation();
+  stage.getAnimations().forEach((a) => a.cancel());
+  turning = false;
+  sound("place");
   opening = false;
   volume.style.visibility = "";
   if (!reduced)
@@ -227,8 +297,11 @@ reader.onclose = () => {
   volume.focus({ preventScroll: true });
 };
 function openReader() {
-  if (opening || reader.open) return;
+  if (opening || reader.open || !window.St) return;
   opening = true;
+  session++;
+  sound("take");
+  volume.getAnimations().forEach((a) => a.cancel());
   const from = volume.getBoundingClientRect();
   reader.showModal();
   if (!flip) {
@@ -243,25 +316,28 @@ function openReader() {
       autoSize: false,
       showCover: true,
       usePortrait: true,
-      flippingTime: reduced ? 30 : 950,
-      maxShadowOpacity: 0.45,
-      mobileScrollSupport: true,
+      flippingTime: reduced ? 30 : 860,
+      maxShadowOpacity: 0.65,
+      useMouseEvents: false,
+      showPageCorners: false,
     });
     flip.loadFromHTML(Array.from(pages.children));
     flip.on("flip", update);
     flip.on("changeOrientation", () => requestAnimationFrame(update));
-    flip.on("changeState", (e) => {
-      if (e.data === "flipping") rustle();
-    });
+    flip.on("changeState", phase);
   } else {
     flip.update();
     flip.turnToPage(0);
   }
   update();
-  const stage = $("#stage"),
-    rect = stage.getBoundingClientRect(),
+  const rect = stage.getBoundingClientRect(),
     portrait = flip.getOrientation() === "portrait";
-  const width = rect.width / (portrait ? 1 : 2);
+  const width = Math.min(
+    rect.width / (portrait ? 1 : 2),
+    (rect.height * 300) / 460,
+  );
+  stage.style.transformOrigin =
+    rect.width / 2 + (portrait ? 0 : width / 2) + "px center";
   const dx =
     from.left +
     from.width / 2 -
@@ -279,7 +355,12 @@ function openReader() {
             dy +
             "px) scale(" +
             from.width / width +
-            ") rotateY(-9deg)",
+            ") rotateY(-8deg)",
+        },
+        {
+          transform:
+            "perspective(1200px) translateY(-4%) rotateY(-18deg) scale(1.06)",
+          offset: 0.67,
         },
         { transform: "none" },
       ],
@@ -289,16 +370,14 @@ function openReader() {
     () => {
       opening = false;
       if (bookmark > 0 && bookmark <= sample.length)
-        flip.flip(bookmark, "bottom");
+        reduced ? flip.turnToPage(bookmark) : flip.flip(bookmark, "bottom");
       else turn(true);
     },
     reduced ? 40 : 760,
   );
 }
 volume.onclick = $("#openBook").onclick = openReader;
-const loader = $("#loader"),
-  video = $("video");
-if (!reduced) video.play().catch(() => {});
+const loader = $("#loader");
 const start = performance.now();
 let finish;
 const countdown = new Promise((resolve) => {
@@ -312,9 +391,9 @@ const timer = setInterval(() => {
 }, 100);
 Promise.allSettled([
   countdown,
-  $("#lake").decode(),
+
   document.fonts.ready,
-  ...["capa.svg", "cloth.svg"].map((file) => {
+  ...["andorinha.svg", "fio.svg", "cloth.svg"].map((file) => {
     const img = new Image();
     img.src = "assets/" + file;
     return img.decode();
@@ -327,9 +406,14 @@ Promise.allSettled([
   loader.inert = true;
   setTimeout(
     () => {
-      video.pause();
       loader.remove();
     },
     reduced ? 0 : 550,
   );
 });
+if (!window.St) {
+  volume.disabled = true;
+  $("#openBook").textContent = "Recarregar prévia";
+  $("#openBook").onclick = () => location.reload();
+  $(".edition").textContent = "Não foi possível carregar o leitor.";
+}
