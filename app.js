@@ -1,5 +1,8 @@
 const $ = (s) => document.querySelector(s);
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motionMedia = matchMedia("(prefers-reduced-motion: reduce)");
+function reducedMotion() {
+  return motionMedia.matches || document.documentElement.dataset.motion === "reduced";
+}
 const reader = $("#reader"),
   volume = $("#volume"),
   main = $("main");
@@ -11,6 +14,9 @@ const icons = {
   next: "M9 5l7 7-7 7",
   prev: "M15 5l-7 7 7 7",
   mark: "M6 3h12v18l-6-4-6 4z",
+  focus: "M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6 M9 12h6m-3-3v6",
+  restart: "M4 6v5h5 M4.5 10a8 8 0 1 1 2.8 8.4",
+  settings: "M10 3h4l.7 2.6 2 .9 2.4-1.1 2 3.4-1.8 1.9v2.6l1.8 1.9-2 3.4-2.4-1.1-2 .9L14 21h-4l-.7-2.6-2-.9-2.4 1.1-2-3.4 1.8-1.9v-2.6L2.9 8.8l2-3.4 2.4 1.1 2-.9z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
 };
 function icon(name) {
   return (
@@ -21,6 +27,8 @@ function icon(name) {
 }
 for (const id of ["expand", "mark", "next", "prev"])
   $("#" + id).innerHTML = icon(id);
+$("#focus-toggle").innerHTML = icon("focus");
+$("#restart").innerHTML = icon("restart");
 $(".back").insertAdjacentHTML("afterbegin", icon("prev"));
 $(".close").innerHTML = icon("close");
 
@@ -57,11 +65,11 @@ const content = [
   '<div class="cover">' + cover + "</div>",
   ...sample.map(
     ([title, body], i) =>
-      "<article><small>Prévia · Teste</small><h2>" +
+      "<article><div><small>Prévia · Teste</small><h2>" +
       title +
       "</h2><p>" +
       body +
-      "</p><b>" +
+      "</p></div><b>" +
       (i + 1) +
       "</b></article>",
   ),
@@ -108,12 +116,9 @@ $("#signature").onclick = $("#about").onclick = () => {
 $("#expand").addEventListener("click", () => sound("click"));
 $(".close").onclick = () => $("#author").close();
 $("#author").onclick = (e) => {
-  if (
-    e.target === $("#author") &&
-    (e.clientX < e.target.offsetLeft ||
-      e.clientX > e.target.offsetLeft + e.target.offsetWidth)
-  )
-    e.target.close();
+  if (e.target !== $("#author")) return;
+  const bounds = e.target.getBoundingClientRect();
+  if (e.clientX < bounds.left || e.clientX > bounds.right || e.clientY < bounds.top || e.clientY > bounds.bottom) e.target.close();
 };
 $("#expand").hidden = !document.fullscreenEnabled;
 $("#expand").onclick = async () => {
@@ -181,6 +186,7 @@ function face(n, side) {
     "face " + side + (n === 0 || n === last ? " board" : " paper");
   node.dataset.page = n;
   node.innerHTML = content[n];
+  syncRibbon(node);
   pages.append(node);
   return node;
 }
@@ -189,6 +195,53 @@ function draw(n) {
   pair(n).forEach((p, i) =>
     face(p, wide.matches && i === 0 ? "--left" : "--right"),
   );
+}
+const focusToggle = $("#focus-toggle");
+let focusTimer = 0;
+function wakeChrome() {
+  clearTimeout(focusTimer);
+  reader.classList.remove("quiet");
+  if (reader.classList.contains("focused")) {
+    focusTimer = setTimeout(() => {
+      if (reader.open && reader.classList.contains("focused")) reader.classList.add("quiet");
+    }, 3300);
+  }
+}
+function setFocusMode(active) {
+  reader.classList.toggle("focused", active);
+  focusToggle.setAttribute("aria-pressed", String(active));
+  wakeChrome();
+}
+focusToggle.onclick = () => {
+  setFocusMode(focusToggle.getAttribute("aria-pressed") !== "true");
+  sound("click");
+};
+reader.addEventListener("pointermove", e => {
+  if (e.pointerType === "mouse" && !e.target.closest("#pages")) wakeChrome();
+});
+reader.addEventListener("pointerdown", e => {
+  if (!e.target.closest("#pages")) wakeChrome();
+});
+reader.addEventListener("focusin", wakeChrome);
+reader.addEventListener("keydown", wakeChrome);
+reader.addEventListener("cancel", e => {
+  if (reader.classList.contains("focused")) {
+    e.preventDefault();
+    setFocusMode(false);
+  }
+});
+function syncRibbon(sheet) {
+  const faces = sheet ? [sheet] : pages.querySelectorAll(".face");
+  for (const node of faces) {
+    const marked = bookmark > 0 && Number(node.dataset.page) === bookmark;
+    let ribbon = node.querySelector(".page-ribbon");
+    if (marked && !ribbon) {
+      ribbon = document.createElement("span");
+      ribbon.className = "page-ribbon";
+      ribbon.setAttribute("aria-hidden", "true");
+      node.append(ribbon);
+    } else if (!marked) ribbon?.remove();
+  }
 }
 function update() {
   const indices = pair(position).filter((n) => n !== null);
@@ -207,11 +260,14 @@ function update() {
     "aria-label",
     marked ? "Remover marcador" : "Marcar página",
   );
+  $("#restart").hidden = bookmark === 0 || position === 0;
+  $("#restart").disabled = opening;
+  syncRibbon();
   $("#hint").textContent = "Toque ou arraste a página para folhear";
 }
 $("#mark").onclick = () => {
   if (motion || opening) return;
-  bookmark = pair(position).includes(bookmark) ? 0 : position;
+  bookmark = pair(position).includes(bookmark) ? 0 : focusPage;
   sound("mark");
   update();
   try {
@@ -223,7 +279,16 @@ $("#mark").onclick = () => {
     $("#hint").textContent = "Marcador válido só nesta sessão";
   }
 };
-function begin(target) {
+$("#restart").onclick = () => {
+  if (opening || pointer || motion || position === 0) return;
+  position = focusPage = 0;
+  draw(0);
+  update();
+  $("#next").focus({ preventScroll: true });
+  $("#hint").textContent = "Capa · Seu marcador foi mantido";
+  sound("place");
+};
+function begin(target, requestedPage = target, fromShelf = false) {
   const forward = target > position;
   let outgoing, incoming;
   pages.replaceChildren();
@@ -243,13 +308,28 @@ function begin(target) {
   const rigid = [position, target].some((n) => n === 0 || n === last);
   motion = {
     target,
+    requestedPage,
+    fromShelf,
     forward,
     outgoing,
     incoming,
     rigid,
     progress: 0,
     frame: 0,
+    fold: null,
   };
+  if (pointer && !rigid && !reducedMotion()) {
+    const sheet = outgoing || incoming;
+    if (sheet) {
+      const fold = document.createElement("span");
+      fold.className = "page-fold";
+      fold.setAttribute("aria-hidden", "true");
+      fold.dataset.edge = (wide.matches ? sheet.classList.contains("--left") : !forward) ? "left" : "right";
+      fold.dataset.corner = pointer.upper ? "top" : "bottom";
+      sheet.append(fold);
+      motion.fold = fold;
+    }
+  }
   pages.setAttribute("aria-busy", "true");
   paint(0);
   sound(rigid ? "hinge" : "lift");
@@ -261,6 +341,13 @@ function paint(t) {
     sound("sweep");
   }
   m.progress = t;
+  if (m.fold) {
+    // The lifted back of the sheet grows with the drag and flattens at the end.
+    const curl = Math.sin(Math.PI * t);
+    m.fold.style.setProperty("--fold-x", (6 + curl * 68) + "%");
+    m.fold.style.setProperty("--fold-y", (4 + curl * (32 + 13 * (m.slant || 0))) + "%");
+    m.fold.style.setProperty("--fold-opacity", String(Math.min(1, curl * 4)));
+  }
   const bend = m.rigid ? 0 : Math.sin(Math.PI * t) * (3 + (m.slant || 0) * 5);
   const angle = wide.matches ? 180 : 95;
   const sign = m.forward ? -1 : 1;
@@ -276,14 +363,16 @@ function paint(t) {
       "deg) skewY(" +
       (degree < 0 ? bend : -bend) +
       "deg)";
-    node.style.setProperty("--shade", Math.sin(Math.PI * t) * 0.52);
+    node.style.setProperty("--shade", Math.sin(Math.PI * t) * 0.55);
+    node.style.setProperty("--curl", (50 - bend * 3) + "%");
   }
 }
 function finish(commit) {
   if (!motion) return;
   cancelAnimationFrame(motion.frame);
   if (commit) {
-    position = focusPage = motion.target;
+    position = motion.target;
+    focusPage = motion.requestedPage;
     sound(motion.rigid ? "place" : "land");
   }
   motion = null;
@@ -298,7 +387,7 @@ function settle(commit) {
   const current = motion,
     from = current.progress,
     to = commit ? 1 : 0;
-  if (reduced || Math.abs(to - from) < 0.001) {
+  if (reducedMotion() || Math.abs(to - from) < 0.001) {
     finish(commit);
     return;
   }
@@ -328,7 +417,9 @@ function turn(forward) {
 pages.onpointerdown = (e) => {
   if (opening || motion || pointer || !e.isPrimary || e.button !== 0) return;
   const page = e.target.closest(".face");
-  if (!page) return;
+  if (!page || !reader.open) return;
+  const article = e.target.closest("article");
+  if (article && article.scrollHeight > article.clientHeight + 1 && e.target === article && e.clientX >= article.getBoundingClientRect().right - 12) return;
   const box = page.getBoundingClientRect();
   const forward =
     position === 0
@@ -344,6 +435,7 @@ pages.onpointerdown = (e) => {
     y: e.clientY,
     width: box.width,
     height: box.height,
+    upper: e.clientY < box.top + box.height * 0.5,
     forward,
     started: performance.now(),
   };
@@ -356,12 +448,13 @@ pages.onpointermove = (e) => {
   if (!motion) {
     if (Math.abs(dy) > Math.max(9, Math.abs(dx))) {
       pointer = null;
+      if (pages.hasPointerCapture(e.pointerId)) pages.releasePointerCapture(e.pointerId);
       return;
     }
     if (Math.abs(dx) < 8) return;
-    if (!wide.matches) pointer.forward = dx > 0;
+    if (!wide.matches && position > 0 && position < last) pointer.forward = dx > 0;
     if (
-      dx > 0 !== pointer.forward ||
+      (dx > 0) !== pointer.forward ||
       destination(pointer.forward) === position
     ) {
       pointer = null;
@@ -370,7 +463,7 @@ pages.onpointermove = (e) => {
     begin(destination(pointer.forward));
   }
   const distance = dx * (pointer.forward ? 1 : -1);
-  if (!reduced) {
+  if (!reducedMotion()) {
     motion.slant = Math.max(-1, Math.min(1, (dy / pointer.height) * 4));
     paint(
       Math.max(
@@ -388,11 +481,13 @@ function release(e) {
     dy = p.y - e.clientY;
   const released = e.type === "pointerup";
   const tap = Math.hypot(dx, dy) < 8 && performance.now() - p.started < 550;
-  if (!motion && !wide.matches && !tap) p.forward = dx > 0;
+  if (!motion && !wide.matches && !tap && position > 0 && position < last) p.forward = dx > 0;
+  const travel = dx * (p.forward ? 1 : -1);
+  const speed = travel / Math.max(1, performance.now() - p.started);
   const commit =
     released &&
-    dx * (p.forward ? 1 : -1) > Math.max(22, p.width * 0.14) &&
-    Math.abs(dx) > Math.abs(dy);
+    Math.abs(dx) > Math.abs(dy) &&
+    (travel >= p.width * 0.30 || (travel >= Math.max(24, p.width * 0.16) && speed >= 0.48));
   if (motion) settle(commit);
   else if (released && (tap || commit)) turn(p.forward);
 }
@@ -403,7 +498,7 @@ pages.onpointerup =
 $("#prev").onclick = () => turn(false);
 $("#next").onclick = () => turn(true);
 reader.onkeydown = (e) => {
-  if (["ArrowRight", "ArrowLeft"].includes(e.key)) {
+  if (!e.target.closest("input,select,textarea") && ["ArrowRight", "ArrowLeft"].includes(e.key)) {
     e.preventDefault();
     if (!e.repeat) turn(e.key === "ArrowRight");
   }
@@ -421,7 +516,7 @@ function stop() {
 }
 function reset() {
   if (!reader.open) return;
-  const desired = opening ? bookmark || 1 : focusPage;
+  const desired = opening ? bookmark || 1 : motion?.fromShelf ? motion.requestedPage : focusPage;
   stop();
   focusPage = desired;
   position = spread(desired);
@@ -436,9 +531,10 @@ $(".back").onclick = () => reader.close();
 reader.onclose = () => {
   if (reader.open) return;
   stop();
+  setFocusMode(false);
   pages.replaceChildren();
   volume.style.visibility = "";
-  if (!reduced) {
+  if (!reducedMotion()) {
     const landing = volume.animate(
       [
         { transform: "translateY(-16%) scale(1.24) rotateY(16deg)" },
@@ -472,10 +568,11 @@ function openReader() {
     if (!reader.open) return;
     flight = null;
     opening = false;
-    begin(spread(bookmark || 1));
+    const desired = bookmark || 1;
+    begin(spread(desired), desired, true);
     settle(true);
   }
-  if (reduced) {
+  if (reducedMotion()) {
     reveal();
     return;
   }
@@ -537,16 +634,15 @@ async function prepare() {
     ["andorinha.svg", "fio.svg", "cloth.svg", "marca.svg"].map((file) => {
       const image = new Image();
       image.src = "assets/" + file;
-      return image.decode();
+      return image.decode?.();
     }),
   );
-  const ready = Promise.allSettled([
-    assets,
+  const ready = Promise.allSettled([assets, ...(document.fonts ? [
     document.fonts.ready,
     document.fonts.load("italic 48px Book"),
     document.fonts.load("14px Sans"),
     document.fonts.load("19px Signature"),
-  ]);
+  ] : [])]);
   const sampleFrame = () =>
     new Promise((resolve) => requestAnimationFrame(resolve));
   await Promise.race([
@@ -572,17 +668,21 @@ async function prepare() {
 
     tick();
     timer = setInterval(tick, 90);
-    if (reduced) resolve();
+    if (reducedMotion()) resolve();
   });
   await Promise.race([countdown, skipped]);
   clearInterval(timer);
   $("#loader strong").textContent = "…";
-  await ready;
+  // Missing/corrupt assets should never trap the reader behind the intro.
+  let maxWait;
+  await Promise.race([ready, new Promise(r => { maxWait = setTimeout(r, 1250); })]);
+  clearTimeout(maxWait);
   loader.inert = true;
   loader.style.opacity = 0;
   main.inert = false;
   main.classList.add("ready");
   sound("shelf");
-  setTimeout(() => loader.remove(), reduced ? 0 : 730);
+  sound.ready();
+  setTimeout(() => loader.remove(), reducedMotion() ? 0 : 730);
 }
 prepare();
