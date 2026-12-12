@@ -172,7 +172,7 @@ function shake(book) {
   for (const a of tremors) a.cancel();
   tremors = [];
   const row = book.closest(".shelf");
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (reducedMotion()) return;
   const books = [...row.querySelectorAll(".spine,#volume")];
   const pivot = books.indexOf(book);
   tremors.push(
@@ -232,6 +232,7 @@ const observer = new ResizeObserver((entries) => {
       ),
     );
     if (group.childElementCount === count) continue;
+    const focusedIndex = [...group.children].indexOf(document.activeElement);
     if (group.contains(selected)) dismiss();
     group.replaceChildren();
     for (let i = 0; i < count; i++) {
@@ -257,16 +258,20 @@ const observer = new ResizeObserver((entries) => {
       );
       spine.innerHTML =
         "<i></i><b></b><em></em><span>" + lock + "</span><strong>?</strong>";
-      spine.tabIndex = i === 0 ? 0 : -1;
+      spine.tabIndex = i === Math.max(0, Math.min(focusedIndex, count - 1)) ? 0 : -1;
       spine.onkeydown = (e) => {
         if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
         e.preventDefault();
         const change = e.key === "ArrowRight" ? 1 : -1;
-        group.children[(i + change + count) % count].focus();
+        const adjacent = group.children[(i + change + count) % count];
+        spine.tabIndex = -1;
+        adjacent.tabIndex = 0;
+        adjacent.focus();
       };
       spine.onclick = () => discover(spine, n);
       group.append(spine);
     }
+    if (focusedIndex >= 0) group.querySelector('[tabindex="0"]')?.focus({ preventScroll: true });
   }
 });
 groups.forEach((group) => observer.observe(group));

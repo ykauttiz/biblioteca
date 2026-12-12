@@ -18,13 +18,15 @@
     <script defer src="shelf.js"></script>
     <script defer src="sound.js"></script>
     <script defer src="app.js"></script>
+    <script defer src="preferences.js"></script>
   </head>
   <body>
     <main inert>
       <div id="stars"></div>
       <header>
         <div class="brand"><img src="assets/marca.svg" alt="" />Biblioteca</div>
-        <nav>
+        <nav aria-label="Controles da biblioteca">
+          <time id="brasilia" aria-label="Horário de Brasília"></time>
           <button id="about">Sobre o autor</button
           ><button
             id="sound"
@@ -33,6 +35,7 @@
             aria-pressed="false"
           ></button
           ><button id="expand" class="circle" aria-label="Tela cheia"></button>
+          <button class="circle preferences" aria-label="Configurações" aria-haspopup="dialog"></button>
         </nav>
       </header>
       <section class="heading">
@@ -95,14 +98,15 @@
     </dialog>
     <dialog id="reader" aria-label="Prévia de teste">
       <header>
-        <button class="back">Estante</button
-        ><span class="label">Prévia de teste</span
-        ><button
+        <button class="back">Estante</button>
+        <span class="label">Prévia de teste</span>
+        <div class="reader-tools"><button
           class="circle"
           id="mark"
           aria-label="Marcar página"
           aria-pressed="false"
         ></button>
+        <button class="circle preferences" aria-label="Configurações" aria-haspopup="dialog"></button></div>
       </header>
       <div id="stage"><div id="pages"></div></div>
       <div class="controls">
@@ -111,6 +115,28 @@
         ><button class="circle" id="next" aria-label="Próxima página"></button>
       </div>
       <div id="hint" role="status">Toque ou arraste a página para folhear</div>
+    </dialog>
+    <dialog id="preferences" aria-labelledby="preferences-title">
+      <div class="preferences-top">
+        <div><div class="label ornament">Ajustes locais</div><h2 id="preferences-title">Sala de leitura</h2></div>
+        <form method="dialog"><button class="circle prefs-close" aria-label="Fechar configurações"></button></form>
+      </div>
+      <form id="prefs-form">
+        <label for="type-size">Tamanho da letra <span id="type-value"></span></label>
+        <input id="type-size" type="range" min="90" max="155" step="5" value="100">
+        <label for="paper-tone">Papel</label>
+        <select id="paper-tone"><option value="warm">Marfim</option><option value="light">Claro</option><option value="dark">Noturno</option></select>
+        <label for="quality">Qualidade dos efeitos</label>
+        <select id="quality"><option value="auto">Automática</option><option value="low">Leve</option><option value="medium">Média</option><option value="high">Alta</option></select>
+        <label class="toggle-row"><input id="quiet-motion" type="checkbox"> Reduzir movimento</label>
+        <label class="toggle-row"><input id="ambient" type="checkbox"> Trilha pelo horário de Brasília</label>
+        <label for="ambient-level">Volume da trilha</label>
+        <input id="ambient-level" type="range" min="0" max="100" step="5" value="35">
+        <label for="fx-level">Volume dos efeitos</label>
+        <input id="fx-level" type="range" min="0" max="100" step="5" value="70">
+        <p id="prefs-status" role="status"></p>
+        <button id="prefs-reset" type="button">Restaurar padrões</button>
+      </form>
     </dialog>
     <div id="loader" data-theme="featured">
       <div class="reveal" aria-hidden="true">

@@ -5,11 +5,18 @@ const sound = (() => {
     listen = document.querySelector("#listen");
   let ctx,
     bus,
+    fxBus,
+    musicBus,
     noise,
     muted = false,
     intro = false,
-    lastLock = -Infinity;
+    lastLock = -Infinity,
+    prefs = { ambient:false, ambientLevel:35, fx:70 },
+    currentPeriod = "night",
+    musicTimer = 0,
+    activePeriod = null;
   const sources = new Set();
+  const musicSources = new Set();
   try {
     muted = localStorage.getItem("biblioteca-muted") === "yes";
   } catch {}
@@ -29,12 +36,18 @@ const sound = (() => {
     bus = ctx.createGain();
     bus.gain.value = 0.68;
     bus.connect(ctx.destination);
+    fxBus = ctx.createGain();
+    musicBus = ctx.createGain();
+    fxBus.gain.value = prefs.fx / 70;
+    musicBus.gain.value = prefs.ambientLevel / 100;
+    fxBus.connect(bus);
+    musicBus.connect(bus);
     noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const data = noise.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    ctx.onstatechange = display;
+    ctx.onstatechange = () => { display(); syncMusic(); };
   }
-  function note(hz, end, volume, duration, delay = 0, texture = false) {
+  function note(hz, end, volume, duration, delay = 0, texture = false, music = false) {
     const start = ctx.currentTime + delay,
       env = ctx.createGain();
     const src = texture ? ctx.createBufferSource() : ctx.createOscillator();
@@ -54,9 +67,10 @@ const sound = (() => {
       start + (texture ? duration * 0.26 : 0.007),
     );
     env.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    filter.connect(env).connect(bus);
-    sources.add(src);
-    src.onended = () => sources.delete(src);
+    filter.connect(env).connect(music ? musicBus : fxBus);
+    const group = music ? musicSources : sources;
+    group.add(src);
+    src.onended = () => { group.delete(src); src.disconnect(); if (filter !== src) filter.disconnect(); env.disconnect(); };
     if (texture) src.start(start, Math.random() * 0.35);
     else src.start(start);
     src.stop(start + duration);
@@ -120,6 +134,41 @@ const sound = (() => {
       note(525, 237, 0.04, 0.12);
     },
   };
+  // Short original motifs. Only one phrase is queued at a time, without audio downloads.
+  const themes = {
+    morning: [[60, 64, 67, 72, 69, 67], 0.76, 2.0],
+    afternoon: [[55, 62, 67, 71, 69, 62], 0.98, 2.45],
+    night: [[48, 55, 63, 67, 58, 55], 1.28, 3.1],
+    early: [[45, 52, 57, 60, 55, 52], 1.54, 3.6],
+  };
+  const hz = note => 440 * Math.pow(2, (note - 69) / 12);
+  function stopMusic() {
+    clearTimeout(musicTimer);
+    musicTimer = 0;
+    activePeriod = null;
+    if (!ctx) return;
+    for (const node of musicSources) { try { node.stop(ctx.currentTime + 0.10); } catch {} }
+  }
+  function syncMusic() {
+    if (!prefs.ambient || prefs.ambientLevel <= 0 || muted || document.hidden || ctx?.state !== "running" || document.querySelector("#loader:not([inert])")) {
+      stopMusic();
+      return;
+    }
+    if (musicTimer && activePeriod === currentPeriod) return;
+    stopMusic();
+    activePeriod = currentPeriod;
+    const [notes, beat, decay] = themes[currentPeriod];
+    function phrase() {
+      notes.forEach((n, i) => {
+        const f = hz(n);
+        note(f, f, 0.072 - (i % 3) * 0.01, decay, i * beat + 0.12, false, true);
+        if (currentPeriod === "morning" || currentPeriod === "afternoon")
+          note(f * 2, f * 2, 0.012, 0.64, i * beat + 0.12, false, true);
+      });
+      musicTimer = setTimeout(phrase, (notes.length * beat + 2.1) * 1000);
+    }
+    phrase();
+  }
   function play(name, arg) {
     if (!muted && ctx?.state === "running" && !document.hidden)
       cues[name]?.(arg);
@@ -127,7 +176,8 @@ const sound = (() => {
   function silence() {
     if (!ctx) return;
     bus.gain.setTargetAtTime(0, ctx.currentTime, 0.008);
-    for (const node of sources) node.stop(ctx.currentTime + 0.04);
+    for (const node of sources) { try { node.stop(ctx.currentTime + 0.04); } catch {} }
+    stopMusic();
   }
   async function enable() {
     if (!Audio || muted) return;
@@ -137,6 +187,7 @@ const sound = (() => {
       if (muted) return;
       bus.gain.setTargetAtTime(0.68, ctx.currentTime, 0.008);
       display();
+      syncMusic();
       if (!intro && document.querySelector("#loader.running:not([inert])")) {
         intro = true;
         play("welcome");
@@ -172,6 +223,17 @@ const sound = (() => {
     if (document.hidden) silence();
     else if (!muted) enable();
   });
+  play.settings = (next, period) => {
+    prefs = next;
+    if (period) currentPeriod = period;
+    if (ctx) {
+      fxBus.gain.setTargetAtTime(prefs.fx / 70, ctx.currentTime, 0.05);
+      musicBus.gain.setTargetAtTime(prefs.ambientLevel / 100, ctx.currentTime, 0.12);
+    }
+    syncMusic();
+  };
+  play.allow = enable;
+  play.ready = syncMusic;
   play.start = () => {
     display();
     enable();
