@@ -21,6 +21,9 @@
       fx:limit(v.fx,0,100,defaults.fx),
     };
   }
+  if (!sound.supported) {
+    for (const id of ["ambient", "ambientLevel", "fx"]) $p(keys[id]).disabled = true;
+  }
   let prefs = { ...defaults };
   try { prefs = sanitize(JSON.parse(localStorage.getItem(key))); } catch {}
   const fmt = new Intl.DateTimeFormat("pt-BR", { timeZone:"America/Sao_Paulo", hour:"2-digit", minute:"2-digit", hourCycle:"h23" });
@@ -52,13 +55,17 @@
       else if (el.value !== String(prefs[id])) el.value = prefs[id];
     }
     sound.settings(prefs, lastPeriod);
+    reader.dispatchEvent(new Event("reading-settings"));
   }
   function save() {
     try { localStorage.setItem(key, JSON.stringify(prefs)); } catch { status.textContent = "Ajustes válidos só nesta visita."; }
   }
   for (const button of document.querySelectorAll(".preferences")) {
     button.innerHTML = icon("settings");
-    button.onclick = () => { status.textContent = ""; panel.showModal(); };
+    button.onclick = () => {
+      status.textContent = sound.supported ? "" : "Áudio indisponível neste navegador.";
+      panel.showModal();
+    };
   }
   $p(".prefs-close").innerHTML = icon("close");
   form.onsubmit = e => e.preventDefault();

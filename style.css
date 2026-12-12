@@ -1700,3 +1700,41 @@ dialog#reader {
   .reader-tools .circle { width: 35px; height: 35px; }
   #reader header .label { font-size: 8px; letter-spacing: .09em; }
 }
+
+#plain-preview {
+  position: fixed;
+  z-index: 100;
+  inset-inline-start: max(1rem, env(safe-area-inset-left));
+  inset-block-start: max(.55rem, env(safe-area-inset-top));
+  padding: .55rem;
+  color: #f4dfc1;
+  background: #1a110c;
+  border: 1px solid #b28d64;
+  border-radius: 2rem;
+  text-underline-offset: .25em;
+}
+main.ready ~ #plain-preview { display: none; }
+#plain-reader {
+  display: block;
+  width: min(100%, 44rem);
+  height: auto;
+  min-height: 100dvh;
+  overflow: auto;
+  margin: auto;
+  padding: clamp(1.25rem, 5vw, 3rem);
+  color: #fff3e2;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+#plain-reader :is(h1, h2) {
+  font-family: Book, Georgia, serif;
+  color: #f4d5ad;
+  margin: .65em 0 .2em;
+  letter-spacing: normal;
+}
+#plain-reader h1 { font-size: clamp(2.2rem, 7vw, 4rem); }
+#plain-reader h2 { font-size: clamp(1.5rem, 5vw, 2.2rem); }
+#plain-reader li { margin: 1.4rem 0; }
+#plain-reader p { margin: .35rem 0; }
+:is(#plain-reader, #author) a { color: #f1d1a6; text-underline-offset: .25em; }
+#reader.focused.quiet:not(:has(:focus-visible)) :is(header, .controls) { opacity: .72; }
