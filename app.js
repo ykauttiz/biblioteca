@@ -14,7 +14,8 @@ const icons = {
   next: "M9 5l7 7-7 7",
   prev: "M15 5l-7 7 7 7",
   mark: "M6 3h12v18l-6-4-6 4z",
-  focus: "M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6 M9 12h6m-3-3v6",
+  focus: "M2 12Q12 -3 22 12Q12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+  shrink:"M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6",
   restart: "M4 6v5h5 M4.5 10a8 8 0 1 1 2.8 8.4",
 };
 function icon(name) {
@@ -24,7 +25,7 @@ function icon(name) {
     '"/></svg>'
   );
 }
-for (const id of ["expand", "mark", "next", "prev"])
+for (const id of ["mark", "next", "prev"])
   $("#" + id).innerHTML = icon(id);
 $("#focus-toggle").innerHTML = icon("focus");
 $("#restart").innerHTML = icon("restart");
@@ -107,7 +108,7 @@ volume.onpointermove = (e) => {
     (0.5 - (e.clientY - box.top) / box.height) * 19 + "deg",
   );
 };
-$("#signature").onclick = $("#about").onclick = () => {
+$("#signature").onclick = $("#author-name").onclick = () => {
   dismiss();
   sound("click");
   $("#author").showModal();
@@ -128,11 +129,15 @@ $("#expand").onclick = async () => {
     $("#expand").hidden = true;
   }
 };
-document.onfullscreenchange = () =>
-  $("#expand").setAttribute(
-    "aria-label",
-    document.fullscreenElement ? "Sair da tela cheia" : "Tela cheia",
-  );
+function syncFullscreen() {
+  const active = !!document.fullscreenElement;
+  const button = $("#expand");
+  button.title = active ? "Sair da tela cheia" : "Tela cheia";
+  button.setAttribute("aria-label", button.title);
+  button.innerHTML = icon(active ? "shrink" : "expand");
+}
+document.addEventListener("fullscreenchange", syncFullscreen);
+syncFullscreen();
 
 $("#author").onclose = () => sound("click");
 let bookmark = 0;
@@ -208,6 +213,7 @@ function wakeChrome() {
 }
 function setFocusMode(active) {
   reader.classList.toggle("focused", active);
+  focusToggle.title = active ? "Sair do modo foco" : "Modo foco";
   focusToggle.setAttribute("aria-pressed", String(active));
   wakeChrome();
 }
@@ -259,13 +265,14 @@ function update() {
     "aria-label",
     marked ? "Remover marcador" : "Marcar página",
   );
+  $("#mark").title = $("#mark").getAttribute("aria-label");
   $("#restart").hidden = bookmark === 0 || position === 0;
   $("#restart").disabled = opening;
   syncRibbon();
   $("#hint").textContent = prefs.tap ? "Toque ou arraste a página para folhear" : "Arraste a página para folhear";
 }
 $("#mark").onclick = () => {
-  if (motion || opening) return;
+  if (motion || pointer || opening) return;
   bookmark = pair(position).includes(bookmark) ? 0 : focusPage;
   sound("mark");
   update();
@@ -318,6 +325,7 @@ function begin(target, requestedPage = target, fromShelf = false) {
     curl:null
   };
   if (!rigid && !reducedMotion()) motion.curl=createFold(motion,wide.matches);
+  $("#mark").disabled = $("#restart").disabled = true;
   pages.setAttribute("aria-busy", "true");
   paint(0);
   sound(rigid ? "hinge" : "lift");
@@ -513,8 +521,9 @@ document.addEventListener("visibilitychange", () => {
 let stageSize;
 const observeStage = new ResizeObserver(([entry]) => {
   const { width, height } = entry.contentRect;
+  if (!width || !height) { stageSize = null; return; }
   const next = [Math.round(width), Math.round(height)].join("×");
-  if (next !== stageSize) interruptGesture();
+  if (stageSize && next !== stageSize && (motion || pointer || opening)) reset();
   stageSize = next;
 });
 observeStage.observe(stage);
@@ -552,6 +561,7 @@ function openReader() {
   sound("take");
   volume.getAnimations().forEach((a) => a.cancel());
   const from = volume.querySelector(".cover").getBoundingClientRect();
+  stageSize = null;
   reader.showModal();
   position = focusPage = 0;
   draw(0);

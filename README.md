@@ -39,10 +39,10 @@ A [prévia em texto](leitura.html) não precisa de JavaScript e pode ser aberta 
 | Arraste a página ou toque nela | Na tela pequena, toque à direita para avançar e à esquerda para voltar. No computador, toque na folha que deseja virar. As setas também funcionam. |
 | Toque no marcador | Uma fita marca a folha. Ao reabrir, você volta à página guardada. O botão de voltar à capa mantém a fita. |
 | Ative o modo foco no leitor | O cenário escurece e os controles ficam discretos enquanto você lê. Toque fora da página, use Tab ou saia do modo com Esc. |
-| Toque no alto-falante | Ative ou silencie todos os sons. Em uma visita nova, o som fica desligado até você ativá-lo. |
+| Toque no alto-falante da estante ou do leitor | Ative ou silencie todos os sons. Em uma visita nova, o som fica desligado até você ativá-lo. |
 | Toque na engrenagem | Escolha tamanho da letra, tom do papel, qualidade, movimento reduzido e volumes separados. |
 | Consulte o relógio da estante | Veja a hora de Brasília na estante e no leitor. Os segundos são opcionais. |
-| Selecione a assinatura no rodapé | Leia a apresentação de Kauê Igor. |
+| Toque em Kauê Igor acima da estante ou no © do rodapé | Leia a apresentação de Kauê Igor. |
 | Escolha **Estante** ou pressione Esc | O livro volta ao lugar. |
 
 ## Quatro tempos de leitura
@@ -99,9 +99,11 @@ python -m playwright install chromium
 python tests/reader.py
 python tests/edge_cases.py
 python tests/preferences.py
+python tests/layout.py
+python tests/audio.py
 ```
 
-O teste simula 1280 × 800, 390 × 844, 320 × 568 e 844 × 390. A variável opcional `CHROMIUM` aceita o caminho para um executável instalado.
+O teste do leitor simula 1280 × 800, 390 × 844, 320 × 568 e 844 × 390. O teste de layout verifica 16 tamanhos de tela com a fita ativa. O teste de áudio mede o sinal enviado à saída do navegador, inclusive ao silenciar a música e os efeitos. A variável opcional `CHROMIUM` aceita o caminho para um executável instalado.
 
 Para a auditoria em outro motor, instale-o com `python -m playwright install firefox` e use `ENGINE=firefox python tests/edge_cases.py`. O parâmetro opcional `BROWSER_BIN` aceita o executável no teste de casos-limite. Veja [notas da auditoria](docs/auditoria.md).
 

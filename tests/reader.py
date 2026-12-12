@@ -54,10 +54,14 @@ with sync_playwright() as playwright:
         page.click("#signature")
         expect(page.locator("#author")).to_be_visible()
         page.keyboard.press("Escape")
-        page.click("#about")
+        expect(page.locator("#about")).to_have_count(0)
+        page.click("#author-name")
+        expect(page.locator("#author")).to_be_visible()
         page.click(".close")
+        expect(page.locator("#author-name")).to_be_focused()
         page.click("#sound")
         page.tap("#volume") if w < 500 else page.click("#volume")
+        page.wait_for_function("opening && flight !== null",timeout=1500)
         counter = page.locator("output")
         first = "1 – 2 / 6" if w == 1280 else "1 / 6"
         second = "3 – 4 / 6" if w == 1280 else "2 / 6"
@@ -78,7 +82,10 @@ with sync_playwright() as playwright:
         # A normal tap can turn the sheet even away from the edge.
         page.mouse.click(box["x"]+.68*box["width"],box["y"]+.55*box["height"])
         expect(counter).to_have_text(second)
+        before = page.locator("#next").bounding_box()
         page.click("#mark")
+        after = page.locator("#next").bounding_box()
+        assert abs(before["x"] - after["x"]) < 1, (before, after)
         expect(page.locator("#pages .page-ribbon")).to_have_count(1)
         page.click("#restart")
         expect(counter).to_have_text("Capa")

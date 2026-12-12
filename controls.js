@@ -162,10 +162,7 @@ function renderControls() {
       "No automático, a música muda à meia-noite, às 6h, às 12h e às 18h pelo horário de Brasília.";
     options.append(note);
     $("#master").disabled = !sound.supported;
-    $("#master").onclick = () => {
-      $("#sound").click();
-      refreshClock();
-    };
+    $("#master").onclick = sound.toggle;
   }
   options.scrollTop = 0;
   refreshClock();
@@ -228,7 +225,12 @@ function refreshClock() {
     $(".trackInfo small").textContent = label + " · " + short;
     $(".trackInfo strong").textContent = title;
     const on = $("#sound").getAttribute("aria-pressed") === "true";
-    $("#master").innerHTML = icon(on ? "on" : "off");
+    const master = $("#master");
+    if (master.getAttribute("aria-pressed") !== String(on)) {
+      master.setAttribute("aria-pressed", on);
+      master.innerHTML = icon(on ? "on" : "off");
+      master.title = on ? "Silenciar tudo" : "Ativar som";
+    }
     $("#master").setAttribute(
       "aria-label",
       on ? "Silenciar tudo" : "Ativar som",
@@ -238,10 +240,13 @@ function refreshClock() {
       "playing",
       on && prefs.music > 0 && current === selectedTrack(),
     );
+    if (!on) $(".trackInfo small").textContent = "Som desligado";
+    else if (!prefs.music) $(".trackInfo small").textContent = "Música em 0%";
     if (!sound.supported || current === "error")
       $(".trackInfo small").textContent = "Música indisponível";
   }
 }
+document.addEventListener("audio-state", refreshClock);
 let clockTimer;
 function tick() {
   clearTimeout(clockTimer);

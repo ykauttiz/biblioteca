@@ -29,8 +29,7 @@
       <header>
         <div class="brand"><img src="assets/marca.svg" alt="" />Biblioteca</div>
         <nav aria-label="Controles da biblioteca">
-          <button id="about">Sobre o autor</button
-          ><button
+          <button
             id="sound"
             class="circle"
             aria-label="Ativar som"
@@ -39,13 +38,23 @@
           ><button id="expand" class="circle" aria-label="Tela cheia"></button>
           <button
             class="circle preferences gear"
+            title="Configurações"
             aria-label="Configurações"
             aria-haspopup="dialog"
           ></button>
         </nav>
       </header>
       <section class="heading">
-        <h1>Kauê <i>Igor</i></h1>
+        <h1>
+          <button
+            id="author-name"
+            aria-haspopup="dialog"
+            aria-label="Kauê Igor · Sobre o autor"
+            title="Conhecer Kauê Igor"
+          >
+            Kauê <i>Igor</i>
+          </button>
+        </h1>
       </section>
       <div class="case" role="group" aria-label="Acervo">
         <section class="shelf" aria-label="Prateleira superior">
@@ -89,7 +98,7 @@
       <div id="mystery" role="status" aria-live="polite"></div>
     </main>
     <dialog id="author" aria-labelledby="bio">
-      <button class="close circle" aria-label="Fechar"></button>
+      <button class="close circle" aria-label="Fechar biografia"></button>
       <div class="label ornament">Sobre o autor</div>
       <h2 id="bio">Kauê Igor</h2>
       <p>
@@ -106,9 +115,13 @@
     </dialog>
     <dialog id="reader" aria-label="Prévia de teste">
       <header>
-        <button class="back">Estante</button>
+        <button class="back" aria-label="Voltar à estante">Estante</button>
         <span class="label">Prévia de teste</span>
-        <div class="reader-tools">
+        <div
+          class="reader-tools"
+          role="group"
+          aria-label="Controles de leitura"
+        >
           <button
             class="circle"
             id="mark"
@@ -123,7 +136,14 @@
             title="Modo foco"
           ></button>
           <button
+            id="reader-sound"
+            class="circle"
+            aria-label="Ativar som"
+            aria-pressed="false"
+          ></button>
+          <button
             class="circle preferences gear"
+            title="Configurações"
             aria-label="Configurações"
             aria-haspopup="dialog"
           ></button>
@@ -131,9 +151,19 @@
       </header>
       <div id="stage"><div id="pages"></div></div>
       <div class="controls">
-        <button class="circle" id="prev" aria-label="Página anterior"></button
+        <button
+          class="circle"
+          id="prev"
+          title="Página anterior"
+          aria-label="Página anterior"
+        ></button
         ><output></output
-        ><button class="circle" id="next" aria-label="Próxima página"></button>
+        ><button
+          class="circle"
+          id="next"
+          title="Próxima página"
+          aria-label="Próxima página"
+        ></button>
         <button
           class="circle"
           id="restart"

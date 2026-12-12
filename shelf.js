@@ -254,7 +254,7 @@ const observer = new ResizeObserver((entries) => {
         "ms";
       spine.setAttribute(
         "aria-label",
-        "Volume misterioso " + (i + 1) + " · Em breve",
+        "Volume misterioso " + (n + 1) + " · Em breve",
       );
       spine.innerHTML =
         "<i></i><b></b><em></em><span>" + lock + "</span><strong>?</strong>";

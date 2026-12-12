@@ -2,6 +2,7 @@
 const sound = (() => {
   const Audio = window.AudioContext || window.webkitAudioContext;
   const button = document.querySelector("#sound"),
+    readerButton = document.querySelector("#reader-sound"),
     listen = document.querySelector("#listen");
   let ctx,
     bus,
@@ -16,7 +17,8 @@ const sound = (() => {
   // One active arrangement. Start the replacement quietly before fading the previous one.
   let active = null,
     loading = null,
-    retry = 0;
+    retry = 0,
+    failedTrack = null;
   const tails = new Set();
   function fadeOut(item) {
     if (!item) return;
@@ -62,7 +64,7 @@ const sound = (() => {
       document.documentElement.dataset.playing = key;
       return;
     }
-    if (loading || performance.now() < retry) return;
+    if (loading || (key === failedTrack && performance.now() < retry)) return;
     const job = { key, controller: new AbortController() };
     loading = job;
     try {
@@ -86,9 +88,11 @@ const sound = (() => {
       );
       fadeOut(active);
       active = { source, gain, key, volume: (prefs.music / 100) * 0.64 };
+      failedTrack = null;
       document.documentElement.dataset.playing = key;
     } catch (e) {
       if (!job.controller.signal.aborted) {
+        failedTrack = key;
         retry = performance.now() + 15000;
         document.documentElement.dataset.playing = "error";
       }
@@ -100,13 +104,19 @@ const sound = (() => {
   play.ready = play.mix = mix;
   function display() {
     const active = !muted && ctx?.state === "running";
-    for (const b of [button, listen]) {
+    for (const b of [button, readerButton, listen]) {
       b.hidden = !Audio;
       b.setAttribute("aria-pressed", !!active);
-      b.setAttribute("aria-label", active ? "Desativar som" : "Ativar som");
+      b.title = active
+        ? "Silenciar tudo"
+        : b === listen
+          ? "Ouvir abertura"
+          : "Ativar som";
+      b.setAttribute("aria-label", b.title);
       b.innerHTML = icon(active ? "on" : "off");
     }
     listen.append(active ? "Silenciar" : "Ouvir abertura");
+    document.dispatchEvent(new Event("audio-state"));
   }
   function init() {
     if (!Audio || ctx) return;
@@ -209,7 +219,7 @@ const sound = (() => {
     },
   };
   function play(name, arg) {
-    if (!muted && ctx?.state === "running" && !document.hidden)
+    if (!muted && prefs.effects && ctx?.state === "running" && !document.hidden)
       cues[name]?.(arg);
   }
   function silence() {
@@ -243,6 +253,7 @@ const sound = (() => {
     } catch {}
     if (muted) silence();
     else {
+      retry = 0;
       intro = false;
       enable().then(() => {
         if (request === generation && !intro) play("welcome");
@@ -250,11 +261,11 @@ const sound = (() => {
     }
     display();
   }
-  button.onclick = listen.onclick = toggle;
+  play.toggle = button.onclick = readerButton.onclick = listen.onclick = toggle;
   // A suspended browser context needs a user gesture. Never override explicit mute.
   function unlock(e) {
     if (
-      e.target.closest("#listen,#sound,#master") ||
+      e.target.closest("#listen,#sound,#reader-sound,#master") ||
       muted ||
       ctx?.state === "running"
     )
