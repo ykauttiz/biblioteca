@@ -1325,3 +1325,229 @@ footer small {
 #loader.collection .question {
   font-size: min(8.8vw, 8dvh);
 }
+@font-face {
+  font-family: Signature;
+  src: url(assets/caveat-latin-500-normal.woff2);
+  font-display: swap;
+}
+#signature {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 11px Sans;
+  color: #c7b49e;
+  min-height: 36px;
+}
+#signature svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.65s var(--ease);
+}
+#signature i {
+  font: 21px Signature;
+  position: relative;
+  color: #edd4ae;
+  margin-left: 4px;
+  rotate: -4deg;
+}
+#signature i:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  border-top: 1px solid;
+  border-radius: 50%;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s;
+}
+#signature:is(:focus-visible, :hover) i:after {
+  transform: scaleX(1);
+}
+#signature:is(:focus-visible, :hover) svg {
+  transform: rotate(-22deg) scale(1.2);
+}
+#listen {
+  position: absolute;
+  top: 5%;
+  right: 5%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 16px;
+  font: 12px Sans;
+  border: 1px solid #e3bf9244;
+  border-radius: 30px;
+  background: #160f0b88;
+  z-index: 3;
+}
+#listen svg {
+  width: 16px;
+  height: 16px;
+}
+#listen[aria-pressed="true"] svg {
+  animation: breathe 1.8s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  to {
+    filter: drop-shadow(0 0 6px #efae70);
+    scale: 1.1;
+  }
+}
+button:not(.spine, #volume) {
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    border-color 0.3s,
+    scale 0.22s,
+    translate 0.25s;
+}
+button:not(.spine, #volume):active {
+  scale: 0.93;
+}
+@media (hover: hover) {
+  button:not(.spine, #volume):hover {
+    translate: 0 -2px;
+  }
+}
+#mark svg,
+#next svg,
+#prev svg,
+.close svg,
+.back svg {
+  transition: transform 0.32s var(--ease);
+}
+#mark[aria-pressed="true"] svg {
+  transform: scale(1.15);
+}
+#next:hover svg {
+  transform: translateX(3px);
+}
+#prev:hover svg,
+.back:hover svg {
+  transform: translateX(-3px);
+}
+.close:hover svg {
+  transform: rotate(90deg);
+}
+.shelf :is(.spine, #volume) {
+  transform-origin: center bottom;
+}
+#mystery {
+  max-width: min(92vw, 440px);
+}
+#mystery.show {
+  pointer-events: none;
+}
+.ready .case {
+  animation: dawn 0.95s var(--ease) backwards;
+}
+@keyframes dawn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.994);
+  }
+}
+.ready .spine.enter {
+  animation: arrive 1.05s var(--ease) calc(0.12s + var(--delay)) backwards;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scaleY(0.95);
+  }
+}
+.ready #volume {
+  animation: spotlight 1.12s var(--ease) 0.26s backwards;
+}
+@keyframes spotlight {
+  from {
+    opacity: 0;
+    transform: perspective(850px) translateY(4%) rotateY(-17deg) scale(0.92);
+  }
+}
+#loader {
+  transition: opacity 0.72s ease;
+}
+dialog#reader {
+  background: transparent;
+  isolation: isolate;
+}
+#reader[open]::backdrop {
+  background: #0d0807bd;
+  animation: veil 0.92s both;
+}
+@keyframes veil {
+  from {
+    background: transparent;
+    backdrop-filter: blur(0);
+  }
+  to {
+    background: #0d0807bd;
+    backdrop-filter: blur(10px);
+  }
+}
+#reader[open]:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(#59382988, #0f0a08ee);
+  animation: fadein 1.04s ease both;
+}
+@keyframes fadein {
+  from {
+    opacity: 0;
+  }
+}
+#reader[open] header,
+#reader[open] .controls,
+#reader[open] #hint {
+  animation: rise 0.66s var(--ease) 0.55s backwards;
+}
+#reader[open] .back {
+  animation: none;
+}
+.face {
+  cursor: grab;
+}
+.face:active {
+  cursor: grabbing;
+}
+#pages[aria-busy="true"] .face {
+  cursor: grabbing;
+}
+#pages .paper[style]:after {
+  background: linear-gradient(
+    90deg,
+    #1f1008 0%,
+    #5c321963 35%,
+    #fffbd8a3 69%,
+    #3015048a 100%
+  );
+}
+@media (max-width: 370px) {
+  #signature i {
+    font-size: 18px;
+  }
+  #signature {
+    font-size: 10px;
+  }
+  #mystery {
+    padding: 12px 16px;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #signature {
+    min-height: 24px;
+  }
+  #signature i {
+    font-size: 16px;
+  }
+  #listen {
+    top: 3%;
+    right: 3%;
+  }
+}

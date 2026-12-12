@@ -23,7 +23,7 @@ for (const id of ["expand", "mark", "next", "prev"])
   $("#" + id).innerHTML = icon(id);
 $(".back").insertAdjacentHTML("afterbegin", icon("prev"));
 $(".close").innerHTML = icon("close");
-$("#sound").innerHTML = icon("off");
+
 const birds =
   '<img class="bird" draggable="false" alt="" src="assets/andorinha.svg"><img class="bird pair" draggable="false" alt="" src="assets/andorinha.svg">';
 const cover =
@@ -100,7 +100,12 @@ volume.onpointermove = (e) => {
     (0.5 - (e.clientY - box.top) / box.height) * 19 + "deg",
   );
 };
-$("#about").onclick = () => $("#author").showModal();
+$("#signature").onclick = $("#about").onclick = () => {
+  dismiss();
+  sound("click");
+  $("#author").showModal();
+};
+$("#expand").addEventListener("click", () => sound("click"));
 $(".close").onclick = () => $("#author").close();
 $("#author").onclick = (e) => {
   if (
@@ -124,7 +129,7 @@ document.onfullscreenchange = () =>
     "aria-label",
     document.fullscreenElement ? "Sair da tela cheia" : "Tela cheia",
   );
-$("#about").addEventListener("click", () => sound("click"));
+
 $("#author").onclose = () => sound("click");
 let bookmark = 0;
 const stage = $("#stage");
@@ -202,7 +207,7 @@ function update() {
     "aria-label",
     marked ? "Remover marcador" : "Marcar página",
   );
-  $("#hint").textContent = "Deslize pela borda ou use as setas";
+  $("#hint").textContent = "Toque ou arraste a página para folhear";
 }
 $("#mark").onclick = () => {
   if (motion || opening) return;
@@ -247,12 +252,16 @@ function begin(target) {
   };
   pages.setAttribute("aria-busy", "true");
   paint(0);
-  sound("leaf");
+  sound(rigid ? "hinge" : "lift");
 }
 function paint(t) {
   const m = motion;
+  if (!m.rigid && !m.swept && t >= 0.34) {
+    m.swept = true;
+    sound("sweep");
+  }
   m.progress = t;
-  const bend = m.rigid ? 0 : Math.sin(Math.PI * t) * 4;
+  const bend = m.rigid ? 0 : Math.sin(Math.PI * t) * (3 + (m.slant || 0) * 5);
   const angle = wide.matches ? 180 : 95;
   const sign = m.forward ? -1 : 1;
   for (const [node, degree] of [
@@ -273,7 +282,10 @@ function paint(t) {
 function finish(commit) {
   if (!motion) return;
   cancelAnimationFrame(motion.frame);
-  if (commit) position = focusPage = motion.target;
+  if (commit) {
+    position = focusPage = motion.target;
+    sound(motion.rigid ? "place" : "land");
+  }
   motion = null;
   pages.removeAttribute("aria-busy");
   draw(position);
@@ -312,56 +324,77 @@ function turn(forward) {
   begin(target);
   settle(true);
 }
-// Capture only a real page edge. Never turn on a tap, vertical scroll or cancelled gesture.
+// A tap uses the visible page. For one-page layouts the drag direction wins over the starting side.
 pages.onpointerdown = (e) => {
   if (opening || motion || pointer || !e.isPrimary || e.button !== 0) return;
   const page = e.target.closest(".face");
   if (!page) return;
-  const box = page.getBoundingClientRect(),
-    fraction = (e.clientX - box.left) / box.width;
-  const forward = fraction > 0.7;
-  if (!forward && fraction > 0.3) return;
-  if (wide.matches && page.classList.contains("--right") !== forward) return;
-  if (destination(forward) === position) return;
+  const box = page.getBoundingClientRect();
+  const forward =
+    position === 0
+      ? true
+      : position === last
+        ? false
+        : wide.matches
+          ? page.classList.contains("--right")
+          : e.clientX >= box.left + box.width / 2;
   pointer = {
     id: e.pointerId,
     x: e.clientX,
     y: e.clientY,
     width: box.width,
+    height: box.height,
     forward,
+    started: performance.now(),
   };
   pages.setPointerCapture(e.pointerId);
 };
 pages.onpointermove = (e) => {
-  if (e.pointerId !== pointer?.id) return;
-  const delta = (pointer.x - e.clientX) * (pointer.forward ? 1 : -1);
+  if (pointer?.id !== e.pointerId) return;
+  const dx = pointer.x - e.clientX,
+    dy = pointer.y - e.clientY;
   if (!motion) {
-    if (Math.abs(e.clientY - pointer.y) > Math.max(delta, 9)) {
+    if (Math.abs(dy) > Math.max(9, Math.abs(dx))) {
       pointer = null;
       return;
     }
-    if (delta < 9) return;
+    if (Math.abs(dx) < 8) return;
+    if (!wide.matches) pointer.forward = dx > 0;
+    if (
+      dx > 0 !== pointer.forward ||
+      destination(pointer.forward) === position
+    ) {
+      pointer = null;
+      return;
+    }
     begin(destination(pointer.forward));
   }
-  if (!reduced)
+  const distance = dx * (pointer.forward ? 1 : -1);
+  if (!reduced) {
+    motion.slant = Math.max(-1, Math.min(1, (dy / pointer.height) * 4));
     paint(
       Math.max(
         0,
-        Math.min(0.96, delta / pointer.width / (wide.matches ? 1.6 : 1)),
+        Math.min(0.98, distance / pointer.width / (wide.matches ? 1.45 : 0.92)),
       ),
     );
+  }
 };
 function release(e) {
   if (pointer?.id !== e.pointerId) return;
   const p = pointer;
   pointer = null;
-  const dx = (p.x - e.clientX) * (p.forward ? 1 : -1);
+  const dx = p.x - e.clientX,
+    dy = p.y - e.clientY;
+  const released = e.type === "pointerup";
+  const tap = Math.hypot(dx, dy) < 8 && performance.now() - p.started < 550;
+  if (!motion && !wide.matches && !tap) p.forward = dx > 0;
   const commit =
-    e.type === "pointerup" &&
-    dx > Math.max(22, p.width * 0.15) &&
-    dx > Math.abs(p.y - e.clientY);
+    released &&
+    dx * (p.forward ? 1 : -1) > Math.max(22, p.width * 0.14) &&
+    Math.abs(dx) > Math.abs(dy);
   if (motion) settle(commit);
-  else if (commit) turn(p.forward);
+  else if (released && (tap || commit)) turn(p.forward);
 }
 pages.onpointerup =
   pages.onpointercancel =
@@ -404,16 +437,19 @@ reader.onclose = () => {
   if (reader.open) return;
   stop();
   pages.replaceChildren();
-  sound("place");
   volume.style.visibility = "";
-  if (!reduced)
-    volume.animate(
+  if (!reduced) {
+    const landing = volume.animate(
       [
         { transform: "translateY(-16%) scale(1.24) rotateY(16deg)" },
         { transform: "none" },
       ],
       { duration: 460, easing: "ease-out" },
     );
+    landing.onfinish = () => {
+      if (!reader.open) sound("place");
+    };
+  } else sound("place");
   volume.focus({ preventScroll: true });
 };
 function openReader() {
@@ -423,7 +459,7 @@ function openReader() {
   opening = true;
   sound("take");
   volume.getAnimations().forEach((a) => a.cancel());
-  const from = volume.getBoundingClientRect();
+  const from = volume.querySelector(".cover").getBoundingClientRect();
   reader.showModal();
   position = focusPage = 0;
   draw(0);
@@ -444,22 +480,39 @@ function openReader() {
     return;
   }
   pages.firstElementChild.style.transformOrigin = "center";
+  // Start at the actual shelf rectangle, lift to the centre, then settle on the hinge.
+  const scale = from.width / box.width;
+  const centerX = reader.clientWidth / 2 - box.x - box.width / 2;
+  const pose = (x, y, size, angle, tilt) =>
+    "translate(" +
+    x +
+    "px," +
+    y +
+    "px) scale(" +
+    size +
+    ") rotateY(" +
+    angle +
+    "deg) rotateZ(" +
+    tilt +
+    "deg)";
   flight = pages.firstElementChild.animate(
     [
+      { transform: pose(dx, dy, scale, -8, 0) },
       {
-        transform:
-          "translate(" +
-          dx +
-          "px," +
-          dy +
-          "px) scale(" +
-          from.width / box.width +
-          ") rotateY(-8deg)",
+        transform: pose(dx, dy - box.height * 0.085, scale * 1.13, -16, -3),
+        offset: 0.23,
       },
-      { transform: "translateY(-3%) rotateY(-17deg) scale(1.05)", offset: 0.7 },
+      {
+        transform: pose(centerX, -box.height * 0.045, 1.025, -9, -1.5),
+        offset: 0.65,
+      },
+      {
+        transform: pose(centerX * 0.7, -box.height * 0.03, 1.03, -3, 0),
+        offset: 0.78,
+      },
       { transform: "none" },
     ],
-    { duration: 690, easing: "cubic-bezier(.23,.64,.2,1)" },
+    { duration: 1140, easing: "cubic-bezier(.32,.04,.26,1)", fill: "both" },
   );
   flight.onfinish = reveal;
 }
@@ -492,6 +545,7 @@ async function prepare() {
     document.fonts.ready,
     document.fonts.load("italic 48px Book"),
     document.fonts.load("14px Sans"),
+    document.fonts.load("19px Signature"),
   ]);
   const sampleFrame = () =>
     new Promise((resolve) => requestAnimationFrame(resolve));
@@ -503,6 +557,7 @@ async function prepare() {
   const seconds = 5 + Math.floor(Math.random() * 3) + Number(slow);
   loader.style.setProperty("--time", seconds + "s");
   loader.classList.add("running");
+  sound.start();
   let timer;
   const countdown = new Promise((resolve) => {
     const end = performance.now() + seconds * 1000;
@@ -527,6 +582,7 @@ async function prepare() {
   loader.style.opacity = 0;
   main.inert = false;
   main.classList.add("ready");
-  setTimeout(() => loader.remove(), reduced ? 0 : 550);
+  sound("shelf");
+  setTimeout(() => loader.remove(), reduced ? 0 : 730);
 }
 prepare();

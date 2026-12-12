@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <title>Biblioteca · Entre as páginas</title>
+    <title>Biblioteca · Kauê Igor</title>
     <meta name="theme-color" content="#161210" />
     <meta
       name="description"
@@ -36,7 +36,7 @@
         </nav>
       </header>
       <section class="heading">
-        <h1>Entre as <i>páginas</i></h1>
+        <h1>Kauê <i>Igor</i></h1>
       </section>
       <div class="case" role="group" aria-label="Acervo">
         <section class="shelf" aria-label="Prateleira superior">
@@ -58,7 +58,23 @@
       </div>
       <footer>
         <div class="edition"><span></span>1 prévia disponível</div>
-        <small>© 2026 Kauê Igor</small>
+        <button
+          id="signature"
+          aria-label="© 2026 Kauê Igor · Sobre o autor"
+          aria-haspopup="dialog"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          >
+            <circle cx="12" cy="12" r="9.5" />
+            <path d="M15 9a4.25 4.25 0 1 0 0 6" /></svg
+          >2026 <i>Kauê Igor</i>
+        </button>
       </footer>
       <div id="mystery" role="status" aria-live="polite"></div>
     </main>
@@ -94,7 +110,7 @@
         ><output></output
         ><button class="circle" id="next" aria-label="Próxima página"></button>
       </div>
-      <div id="hint" role="status">Deslize pela borda ou use as setas</div>
+      <div id="hint" role="status">Toque ou arraste a página para folhear</div>
     </dialog>
     <div id="loader" data-theme="featured">
       <div class="reveal" aria-hidden="true">
@@ -116,7 +132,8 @@
         <div class="track"></div>
         <strong>…</strong>
       </div>
-      <button id="skip">Pular abertura</button
+      <button id="listen" aria-pressed="false">Ouvir abertura</button
+      ><button id="skip">Pular abertura</button
       ><noscript>Ative o JavaScript para abrir a biblioteca.</noscript>
     </div>
   </body>

@@ -31,10 +31,11 @@ O primeiro livro de **Kauê Igor** ainda não tem título definitivo. Por enquan
 | Gesto | O que acontece |
 | --- | --- |
 | Toque na capa clara | O volume sai da estante e se abre. |
-| Toque em uma lombada cinza | Aparecem o cadeado, uma interrogação e uma pista. O livro fica fechado. |
-| Arraste a partir da borda externa | A folha acompanha a mão. Para virar sem arrastar, use as setas da tela ou do teclado. |
+| Toque em uma lombada cinza | Só a fileira tocada treme. Cada volume guarda uma pista própria entre 118 pequenas histórias. |
+| Arraste a página ou toque nela | Na tela pequena, toque à direita para avançar e à esquerda para voltar. No computador, toque na folha que deseja virar. As setas também funcionam. |
 | Toque no marcador | O navegador guarda sua página para a próxima visita. Toque de novo para removê-la. |
-| Ative o alto-falante | Ouça a retirada do livro, o papel, o marcador e a volta à madeira. |
+| Toque no alto-falante | Ative ou silencie a música de abertura, as lombadas, a capa e o papel. |
+| Selecione a assinatura no rodapé | Leia a apresentação de Kauê Igor. |
 | Escolha **Estante** ou pressione Esc | O livro volta ao lugar. |
 
 <details>
@@ -47,7 +48,7 @@ A contagem varia de cinco a oito segundos. O sorteio varia a cada visita e acres
 - [Estante](shelf.js) — a textura da madeira e as dimensões das lombadas usam uma sequência determinística. Tab percorre os grupos e as setas laterais alternam entre lombadas. Enter revela a pista.
 - [Capa](style.css) — tipografia Cormorant Garamond, [andorinhas](assets/andorinha.svg) e [fio](assets/fio.svg) em traços vetoriais.
 - [Leitor](app.js) — cada virada usa faces inteiras em CSS 3D. A posição de leitura só muda quando a animação termina. Durante uma animação, os botões guardam somente a última intenção. Fechar o leitor cancela a fila.
-- [Som](sound.js) — envelopes curtos, ruído filtrado e notas sintetizadas com Web Audio. O som vem desligado.
+- [Som](sound.js) — envelopes curtos, ruído filtrado e notas sintetizadas com Web Audio. A abertura tenta tocar automaticamente. Se o navegador exigir interação, escolha **Ouvir abertura**. O gesto de virar uma folha controla o início, a passagem pelo meio e o pouso do papel.
 - [Teste](tests/reader.py) — abertura, volumes bloqueados, marcador, arraste, toques fora da folha, rajadas de comandos, capa, contracapa e reabertura.
 
 </details>
@@ -71,7 +72,7 @@ python tests/reader.py
 
 O teste simula 1280 × 800, 390 × 844, 320 × 568 e 844 × 390. A variável opcional `CHROMIUM` aceita o caminho para um executável instalado.
 
-O GitHub Pages publica a raiz da branch `main`. O site funciona com arquivos estáticos locais. O marcador usa o armazenamento do próprio navegador e não sincroniza entre aparelhos.
+O GitHub Pages publica a raiz da branch `main`. O site funciona com arquivos estáticos locais. O marcador e a preferência de som ficam no próprio navegador, sem sincronização entre aparelhos.
 
 </details>
 
@@ -80,7 +81,7 @@ O GitHub Pages publica a raiz da branch `main`. O site funciona com arquivos est
 
 Autoria literária de Kauê Igor. A obra integral continua inédita. Os textos demonstrativos são exclusivos do protótipo do leitor.
 
-- [Cormorant Garamond](assets/cormorant-garamond-LICENSE.txt) e [Manrope](assets/manrope-LICENSE.txt) · SIL Open Font License
+- [Cormorant Garamond](assets/cormorant-garamond-LICENSE.txt), [Manrope](assets/manrope-LICENSE.txt) e [Caveat](assets/caveat-LICENSE.txt) · SIL Open Font License
 - Referências de projeto · [Penguin Cover Design Award](https://www.penguin.co.uk/about/work-with-us/cover-design-award/what-the-judges-are-looking-for) · [Codrops](https://tympanus.net/codrops/2013/07/11/animated-books-with-css-3d-transforms/) · [web.dev](https://web.dev/articles/animations-and-performance/)
 
 </details>

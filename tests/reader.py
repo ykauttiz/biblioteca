@@ -14,7 +14,7 @@ with sync_playwright() as playwright:
         page.goto(url)
         if w != 1280:
             page.click("#skip")
-        expect(page.locator("#loader")).to_have_count(0, timeout=10500)
+        expect(page.locator("#loader")).to_have_count(0, timeout=12000)
         expect(page.locator(".shelf")).to_have_count(3)
         expect(page.locator("#openBook")).to_have_count(0)
         for row in page.locator(".shelf").all():
@@ -23,6 +23,19 @@ with sync_playwright() as playwright:
             expect(spine.locator("strong")).to_have_text("?")
             expect(page.locator("#mystery")).to_contain_text("Em breve")
             expect(page.locator("#reader")).not_to_be_visible()
+        # Distinct hints at every position and a strictly local shake.
+        assert page.evaluate("""() => {
+            const spines = [...document.querySelectorAll('.spine')]
+            const hints = spines.map(node => {
+                node.click()
+                return document.querySelector('#mystery span').textContent
+            })
+            return new Set(hints).size === spines.length &&
+                tremors.every(a=>a.effect.target.closest('.shelf')===spines.at(-1).closest('.shelf'))
+        }""")
+        page.click("#signature")
+        expect(page.locator("#author")).to_be_visible()
+        page.keyboard.press("Escape")
         page.click("#about")
         page.click(".close")
         page.click("#sound")
@@ -32,11 +45,12 @@ with sync_playwright() as playwright:
         second = "3 – 4 / 6" if w == 1280 else "2 / 6"
         expect(counter).to_have_text(first)
         box=page.locator("#pages").bounding_box()
-        for x,y in [(.5,.5),(.9,.04),(.98,.75),(.5,-.02)]:
+        for x,y in [(.5,-.02),(.89,1.03)]:
             page.mouse.click(box["x"]+x*box["width"],box["y"]+y*box["height"])
         assert page.locator("#pages").get_attribute("aria-busy") is None
         expect(counter).to_have_text(first)
-        page.click("#next")
+        # A normal tap can turn the sheet even away from the edge.
+        page.mouse.click(box["x"]+.68*box["width"],box["y"]+.55*box["height"])
         expect(counter).to_have_text(second)
         page.click("#mark")
         page.click(".back")
@@ -52,10 +66,10 @@ with sync_playwright() as playwright:
             page.click(".back")
             page.click("#volume")
             expect(counter).to_have_text(second)
-            # Drag the previous page back into view.
+            # Drag from inside the text, not just the margin.
             box=page.locator("#pages").bounding_box()
             y=box["y"]+box["height"]*.82
-            page.mouse.move(box["x"]+box["width"]*.08,y)
+            page.mouse.move(box["x"]+box["width"]*.37,y)
             page.mouse.down()
             page.mouse.move(box["x"]+box["width"]*.87,y-40,steps=8)
             page.mouse.up()

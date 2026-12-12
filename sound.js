@@ -1,79 +1,180 @@
-// Short envelopes keep sounds distinct even when turning multiple leaves.
+// Keep one graph per visit. Only short transients are scheduled ahead of a visual cue.
 const sound = (() => {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  const button = document.querySelector("#sound"),
+    listen = document.querySelector("#listen");
   let ctx,
-    noise,
     bus,
-    active = false;
-  function note(hz, end, volume, duration, delay = 0, paper = false) {
+    noise,
+    muted = false,
+    intro = false,
+    lastLock = -Infinity;
+  const sources = new Set();
+  try {
+    muted = localStorage.getItem("biblioteca-muted") === "yes";
+  } catch {}
+  function display() {
+    const active = !muted && ctx?.state === "running";
+    for (const b of [button, listen]) {
+      b.hidden = !Audio;
+      b.setAttribute("aria-pressed", !!active);
+      b.setAttribute("aria-label", active ? "Desativar som" : "Ativar som");
+      b.innerHTML = icon(active ? "on" : "off");
+    }
+    listen.append(active ? "Silenciar" : "Ouvir abertura");
+  }
+  function init() {
+    if (!Audio || ctx) return;
+    ctx = new Audio();
+    bus = ctx.createGain();
+    bus.gain.value = 0.68;
+    bus.connect(ctx.destination);
+    noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const data = noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    ctx.onstatechange = display;
+  }
+  function note(hz, end, volume, duration, delay = 0, texture = false) {
     const start = ctx.currentTime + delay,
       env = ctx.createGain();
-    const src = paper ? ctx.createBufferSource() : ctx.createOscillator();
-    let tone = src;
-    if (paper) {
+    const src = texture ? ctx.createBufferSource() : ctx.createOscillator();
+    let filter = src;
+    if (texture) {
       src.buffer = noise;
-      tone = ctx.createBiquadFilter();
-      tone.type = "bandpass";
-      tone.Q.value = 0.8;
-      src.connect(tone);
+      filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.Q.value = 0.85;
+      src.connect(filter);
     }
-    tone.frequency.setValueAtTime(hz, start);
-    tone.frequency.exponentialRampToValueAtTime(end, start + duration);
+    filter.frequency.setValueAtTime(hz, start);
+    filter.frequency.exponentialRampToValueAtTime(end, start + duration);
     env.gain.setValueAtTime(0.0001, start);
     env.gain.linearRampToValueAtTime(
       volume,
-      start + (paper ? duration * 0.35 : 0.009),
+      start + (texture ? duration * 0.26 : 0.007),
     );
     env.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    tone.connect(env).connect(bus);
-    src.start(start);
+    filter.connect(env).connect(bus);
+    sources.add(src);
+    src.onended = () => sources.delete(src);
+    if (texture) src.start(start, Math.random() * 0.35);
+    else src.start(start);
     src.stop(start + duration);
+  }
+  function bell(hz, delay = 0, level = 0.05) {
+    note(hz, hz, level, 1.55, delay);
+    note(hz * 2.01, hz * 2, level * 0.29, 0.8, delay);
   }
   const cues = {
     welcome() {
-      [330, 493.88, 659.25].forEach((n, i) => note(n, n, 0.075, 0.9, i * 0.13));
+      [293.66, 440, 554.37, 659.25].forEach((hz, i) =>
+        bell(hz, i * 0.22, 0.052),
+      );
+    },
+    shelf() {
+      bell(369.99, 0, 0.035);
+      bell(554.37, 0.27, 0.03);
+      note(380, 130, 0.075, 0.43, 0.14, true);
+    },
+    locked(n) {
+      if (ctx.currentTime - lastLock < 0.085) return;
+      lastLock = ctx.currentTime;
+      const pitch = 184 + (n % 7) * 11;
+      note(pitch, pitch * 0.72, 0.075, 0.135);
+      note(1030, 330, 0.083, 0.145, 0, true);
+      note(pitch * 0.76, pitch * 0.64, 0.045, 0.15, 0.102);
+      note(2400, 1800, 0.021, 0.12, 0.17);
     },
     take() {
-      note(200, 65, 0.13, 0.35);
-      note(400, 1200, 0.16, 0.45, 0.04, true);
+      note(145, 88, 0.085, 0.3);
+      note(260, 940, 0.145, 0.53, 0.03, true);
+      note(700, 1500, 0.06, 0.33, 0.27, true);
     },
-    leaf() {
-      note(650, 3500, 0.2, 0.42, 0, true);
-      note(2900, 780, 0.16, 0.38, 0.22, true);
-      note(130, 63, 0.06, 0.18, 0.5);
+    hinge() {
+      note(185, 98, 0.06, 0.31);
+      note(350, 800, 0.12, 0.42, 0, true);
+      note(590, 490, 0.018, 0.23, 0.12);
+    },
+    lift() {
+      note(1050, 2800, 0.115, 0.13, 0, true);
+      note(3200, 1500, 0.065, 0.12, 0.04, true);
+    },
+    sweep() {
+      note(1200, 4600, 0.16, 0.21, 0, true);
+      note(4200, 1200, 0.12, 0.22, 0.065, true);
+      note(4900, 3100, 0.072, 0.07, 0.103, true);
+    },
+    land() {
+      note(800, 210, 0.11, 0.15, 0, true);
+      note(150, 85, 0.035, 0.12);
     },
     place() {
-      note(146, 52, 0.14, 0.26);
-      note(460, 190, 0.16, 0.24, 0, true);
+      note(146, 52, 0.12, 0.26);
+      note(460, 190, 0.15, 0.24, 0, true);
     },
     mark() {
-      note(740, 740, 0.055, 0.28);
-      note(987, 987, 0.04, 0.45, 0.08);
+      bell(740, 0, 0.035);
+      bell(987, 0.08, 0.02);
     },
     click() {
-      note(525, 237, 0.05, 0.12);
+      note(525, 237, 0.04, 0.12);
     },
   };
-  const button = document.querySelector("#sound");
-  if (!window.AudioContext) button.hidden = true;
-  button.onclick = () => {
-    if (!ctx) {
-      ctx = new AudioContext();
-      bus = ctx.createGain();
-      bus.connect(ctx.destination);
-      noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-      const samples = noise.getChannelData(0);
-      for (let i = 0; i < samples.length; i++)
-        samples[i] = Math.random() * 2 - 1;
+  function play(name, arg) {
+    if (!muted && ctx?.state === "running" && !document.hidden)
+      cues[name]?.(arg);
+  }
+  function silence() {
+    if (!ctx) return;
+    bus.gain.setTargetAtTime(0, ctx.currentTime, 0.008);
+    for (const node of sources) node.stop(ctx.currentTime + 0.04);
+  }
+  async function enable() {
+    if (!Audio || muted) return;
+    try {
+      init();
+      if (ctx.state !== "running") await ctx.resume();
+      if (muted) return;
+      bus.gain.setTargetAtTime(0.68, ctx.currentTime, 0.008);
+      display();
+      if (!intro && document.querySelector("#loader.running:not([inert])")) {
+        intro = true;
+        play("welcome");
+      }
+    } catch {
+      display();
     }
-    ctx.resume();
-    active = !active;
-    bus.gain.setTargetAtTime(active ? 1 : 0, ctx.currentTime, 0.01);
-    button.innerHTML = icon(active ? "on" : "off");
-    button.setAttribute("aria-pressed", active);
-    button.setAttribute("aria-label", active ? "Desativar som" : "Ativar som");
-    if (active) cues.welcome();
+  }
+  function toggle() {
+    muted = !muted && ctx?.state === "running";
+    try {
+      localStorage.setItem("biblioteca-muted", muted ? "yes" : "no");
+    } catch {}
+    if (muted) silence();
+    else {
+      intro = false;
+      enable().then(() => {
+        if (!intro) play("welcome");
+      });
+    }
+    display();
+  }
+  button.onclick = listen.onclick = toggle;
+  // A suspended browser context needs a user gesture. Never override explicit mute.
+  function unlock(e) {
+    if (e.target.closest("#listen,#sound") || muted || ctx?.state === "running")
+      return;
+    enable();
+  }
+  document.addEventListener("pointerdown", unlock, true);
+  document.addEventListener("keydown", unlock, true);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) silence();
+    else if (!muted) enable();
+  });
+  play.start = () => {
+    display();
+    enable();
   };
-  return (name) => {
-    if (active) cues[name]();
-  };
+  return play;
 })();
