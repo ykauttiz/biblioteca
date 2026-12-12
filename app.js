@@ -439,7 +439,7 @@ pages.onpointerdown = (e) => {
     forward,
     started: performance.now(),
   };
-  pages.setPointerCapture(e.pointerId);
+  try { pages.setPointerCapture(e.pointerId); } catch { pointer = null; }
 };
 pages.onpointermove = (e) => {
   if (pointer?.id !== e.pointerId) return;
@@ -505,7 +505,11 @@ reader.onkeydown = (e) => {
 };
 function stop() {
   pending = null;
+  const activePointer = pointer;
   pointer = null;
+  if (activePointer && pages.hasPointerCapture(activePointer.id)) {
+    pages.releasePointerCapture(activePointer.id);
+  }
   if (motion) finish(false);
   if (flight) {
     flight.onfinish = null;
@@ -524,9 +528,26 @@ function reset() {
   update();
 }
 wide.addEventListener("change", reset);
-window.addEventListener("blur", () => {
+function interruptGesture() {
   if (pointer) reset();
+}
+window.addEventListener("blur", interruptGesture);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) interruptGesture();
 });
+let stageSize;
+const observeStage = new ResizeObserver(([entry]) => {
+  const { width, height } = entry.contentRect;
+  const next = [Math.round(width), Math.round(height)].join("×");
+  if (next !== stageSize) interruptGesture();
+  stageSize = next;
+});
+observeStage.observe(stage);
+function refreshMotionPreference() {
+  if (reader.open && reducedMotion() && (motion || opening || pointer)) reset();
+}
+motionMedia.addEventListener("change", refreshMotionPreference);
+reader.addEventListener("reading-settings", refreshMotionPreference);
 $(".back").onclick = () => reader.close();
 reader.onclose = () => {
   if (reader.open) return;
@@ -628,7 +649,9 @@ if (
 async function prepare() {
   const skipped = new Promise((resolve) => {
     $("#skip").onclick = resolve;
+    $("#skip").hidden = false;
   });
+  $(".count").hidden = false;
   const started = performance.now();
   const assets = Promise.allSettled(
     ["andorinha.svg", "fio.svg", "cloth.svg", "marca.svg"].map((file) => {
@@ -677,10 +700,12 @@ async function prepare() {
   let maxWait;
   await Promise.race([ready, new Promise(r => { maxWait = setTimeout(r, 1250); })]);
   clearTimeout(maxWait);
+  const moveFocus = document.activeElement?.closest("#loader");
   loader.inert = true;
   loader.style.opacity = 0;
   main.inert = false;
   main.classList.add("ready");
+  if (moveFocus) volume.focus({ preventScroll: true });
   sound("shelf");
   sound.ready();
   setTimeout(() => loader.remove(), reducedMotion() ? 0 : 730);

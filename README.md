@@ -28,6 +28,8 @@ O primeiro livro de **Kauê Igor** ainda não tem título definitivo. Por enquan
 
 [Ideias e próximos volumes](docs/ideias.md)
 
+A [prévia em texto](leitura.html) não precisa de JavaScript e pode ser aberta mesmo se o leitor animado não carregar.
+
 ## Dentro da estante
 
 | Gesto | O que acontece |
@@ -37,7 +39,7 @@ O primeiro livro de **Kauê Igor** ainda não tem título definitivo. Por enquan
 | Arraste a página ou toque nela | Na tela pequena, toque à direita para avançar e à esquerda para voltar. No computador, toque na folha que deseja virar. As setas também funcionam. |
 | Toque no marcador | Uma fita marca a folha. Ao reabrir, você volta à página guardada. O botão de voltar à capa mantém a fita. |
 | Ative o modo foco no leitor | O cenário escurece e os controles ficam discretos enquanto você lê. Toque fora da página, use Tab ou saia do modo com Esc. |
-| Toque no alto-falante | Ative ou silencie todos os sons. |
+| Toque no alto-falante | Ative ou silencie todos os sons. Em uma visita nova, o som fica desligado até você ativá-lo. |
 | Toque na engrenagem | Escolha tamanho da letra, tom do papel, qualidade, movimento reduzido e volumes separados. |
 | Consulte o relógio da estante | Veja a hora do aparelho convertida para o fuso de Brasília. |
 | Selecione a assinatura no rodapé | Leia a apresentação de Kauê Igor. |
@@ -53,7 +55,7 @@ A contagem varia de cinco a oito segundos. O botão de pular dispensa a espera a
 - [Estante](shelf.js) — a textura da madeira e as dimensões das lombadas usam uma sequência determinística. Tab percorre os grupos e as setas laterais alternam entre lombadas. Enter revela a pista.
 - [Capa](style.css) — tipografia Cormorant Garamond, [andorinhas](assets/andorinha.svg) e [fio](assets/fio.svg) em traços vetoriais.
 - [Leitor](app.js) — cada virada usa faces inteiras em CSS 3D. A posição de leitura só muda quando a animação termina. Ao arrastar, a dobra e a sombra seguem a progressão do gesto. Soltar cedo ou cancelar deixa a página no lugar. Durante uma animação, os botões guardam somente a última intenção. Fechar o leitor cancela a fila.
-- [Som](sound.js) — envelopes curtos, ruído filtrado e notas sintetizadas com Web Audio. A abertura tenta tocar automaticamente. Se o navegador exigir interação, escolha **Ouvir abertura**. O gesto de virar uma folha controla o início, a passagem pelo meio e o pouso do papel.
+- [Som](sound.js) — envelopes curtos, ruído filtrado e notas sintetizadas com Web Audio. A abertura começa em silêncio. Escolha **Ouvir abertura** para ativá-la. Navegadores que pausam o contexto ao trocar de app podem exigir um novo gesto. O gesto de virar uma folha controla o início, a passagem pelo meio e o pouso do papel.
 - [Ajustes](preferences.js) — preferências locais, relógio no fuso de Brasília e quatro atmosferas. A trilha é opcional, gerada no navegador e pausada em segundo plano; o relógio depende da hora do aparelho.
 - [Teste](tests/reader.py) — abertura, volumes bloqueados, marcador, arraste, toques fora da folha, rajadas de comandos, capa, contracapa e reabertura.
 
@@ -74,9 +76,12 @@ Em outro terminal, execute o teste de navegador.
 python -m pip install playwright
 python -m playwright install chromium
 python tests/reader.py
+python tests/edge_cases.py
 ```
 
 O teste simula 1280 × 800, 390 × 844, 320 × 568 e 844 × 390. A variável opcional `CHROMIUM` aceita o caminho para um executável instalado.
+
+Para a auditoria em outro motor, instale-o com `python -m playwright install firefox` e use `ENGINE=firefox python tests/edge_cases.py`. O parâmetro opcional `BROWSER_BIN` aceita o executável no teste de casos-limite. Veja [notas da auditoria](docs/auditoria.md).
 
 O GitHub Pages publica a raiz da branch `main`. O site funciona com arquivos estáticos locais. O marcador e os ajustes ficam no próprio navegador, sem sincronização entre aparelhos. O texto da obra definitiva não está neste repositório.
 

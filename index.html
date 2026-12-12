@@ -22,7 +22,7 @@
   </head>
   <body>
     <main inert>
-      <div id="stars"></div>
+      <div id="stars" aria-hidden="true"></div>
       <header>
         <div class="brand"><img src="assets/marca.svg" alt="" />Biblioteca</div>
         <nav aria-label="Controles da biblioteca">
@@ -95,6 +95,7 @@
         sente.
       </p>
       <p>O primeiro livro será sobre o amor. O título ainda está em aberto.</p>
+      <p><a href="leitura.html">Ler a prévia em texto</a></p>
     </dialog>
     <dialog id="reader" aria-label="Prévia de teste">
       <header>
@@ -155,14 +156,14 @@
         />
       </div>
       <div class="question">Onde começa <i>o amor?</i></div>
-      <div class="count">
+      <div class="count" hidden>
         <span>Preparando a biblioteca</span>
         <div class="track"></div>
         <strong>…</strong>
       </div>
-      <button id="listen" aria-pressed="false">Ouvir abertura</button
-      ><button id="skip">Pular abertura</button
-      ><noscript>Ative o JavaScript para abrir a biblioteca.</noscript>
+      <button id="listen" aria-pressed="false" hidden>Ouvir abertura</button>
+      <button id="skip" hidden>Pular abertura</button>
     </div>
+    <a id="plain-preview" href="leitura.html">Ler em texto</a>
   </body>
 </html>

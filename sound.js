@@ -8,7 +8,8 @@ const sound = (() => {
     fxBus,
     musicBus,
     noise,
-    muted = false,
+    wanted = false,
+    generation = 0,
     intro = false,
     lastLock = -Infinity,
     prefs = { ambient:false, ambientLevel:35, fx:70 },
@@ -18,10 +19,10 @@ const sound = (() => {
   const sources = new Set();
   const musicSources = new Set();
   try {
-    muted = localStorage.getItem("biblioteca-muted") === "yes";
+    wanted = localStorage.getItem("biblioteca-muted") === "no";
   } catch {}
   function display() {
-    const active = !muted && ctx?.state === "running";
+    const active = wanted;
     for (const b of [button, listen]) {
       b.hidden = !Audio;
       b.setAttribute("aria-pressed", !!active);
@@ -29,6 +30,7 @@ const sound = (() => {
       b.innerHTML = icon(active ? "on" : "off");
     }
     listen.append(active ? "Silenciar" : "Ouvir abertura");
+    listen.setAttribute("aria-label", active ? "Silenciar" : "Ouvir abertura");
   }
   function init() {
     if (!Audio || ctx) return;
@@ -150,7 +152,7 @@ const sound = (() => {
     for (const node of musicSources) { try { node.stop(ctx.currentTime + 0.10); } catch {} }
   }
   function syncMusic() {
-    if (!prefs.ambient || prefs.ambientLevel <= 0 || muted || document.hidden || ctx?.state !== "running" || document.querySelector("#loader:not([inert])")) {
+    if (!prefs.ambient || prefs.ambientLevel <= 0 || !wanted || document.hidden || ctx?.state !== "running" || document.querySelector("#loader:not([inert])")) {
       stopMusic();
       return;
     }
@@ -170,7 +172,7 @@ const sound = (() => {
     phrase();
   }
   function play(name, arg) {
-    if (!muted && ctx?.state === "running" && !document.hidden)
+    if (wanted && ctx?.state === "running" && !document.hidden)
       cues[name]?.(arg);
   }
   function silence() {
@@ -179,16 +181,17 @@ const sound = (() => {
     for (const node of sources) { try { node.stop(ctx.currentTime + 0.04); } catch {} }
     stopMusic();
   }
-  async function enable() {
-    if (!Audio || muted) return;
+  async function enable(playPreview = false) {
+    if (!Audio || !wanted || document.hidden) return;
+    const ticket = generation;
     try {
       init();
       if (ctx.state !== "running") await ctx.resume();
-      if (muted) return;
+      if (ticket !== generation || !wanted || document.hidden || ctx.state !== "running") return;
       bus.gain.setTargetAtTime(0.68, ctx.currentTime, 0.008);
       display();
       syncMusic();
-      if (!intro && document.querySelector("#loader.running:not([inert])")) {
+      if (!intro && (playPreview || document.querySelector("#loader.running:not([inert])"))) {
         intro = true;
         play("welcome");
       }
@@ -196,32 +199,28 @@ const sound = (() => {
       display();
     }
   }
-  function toggle() {
-    muted = !muted && ctx?.state === "running";
-    try {
-      localStorage.setItem("biblioteca-muted", muted ? "yes" : "no");
-    } catch {}
-    if (muted) silence();
-    else {
+  function choose(active, preview = false) {
+    wanted = active;
+    generation++;
+    try { localStorage.setItem("biblioteca-muted", wanted ? "no" : "yes"); } catch {}
+    if (wanted) {
       intro = false;
-      enable().then(() => {
-        if (!intro) play("welcome");
-      });
-    }
+      enable(preview);
+    } else silence();
     display();
   }
-  button.onclick = listen.onclick = toggle;
-  // A suspended browser context needs a user gesture. Never override explicit mute.
+  button.onclick = listen.onclick = () => choose(!wanted, !wanted);
+  // Retry only after a browser-recognized activation, and never enable by default.
   function unlock(e) {
-    if (e.target.closest("#listen,#sound") || muted || ctx?.state === "running")
-      return;
+    if (!wanted || e.target.closest?.("#listen,#sound,#ambient") || ctx?.state === "running") return;
     enable();
   }
-  document.addEventListener("pointerdown", unlock, true);
-  document.addEventListener("keydown", unlock, true);
+  document.addEventListener("click", unlock);
+  document.addEventListener("keydown", unlock);
   document.addEventListener("visibilitychange", () => {
+    generation++;
     if (document.hidden) silence();
-    else if (!muted) enable();
+    else if (wanted) enable();
   });
   play.settings = (next, period) => {
     prefs = next;
@@ -232,11 +231,9 @@ const sound = (() => {
     }
     syncMusic();
   };
-  play.allow = enable;
+  play.allow = () => wanted ? enable() : choose(true);
+  play.supported = Boolean(Audio);
   play.ready = syncMusic;
-  play.start = () => {
-    display();
-    enable();
-  };
+  play.start = display;
   return play;
 })();
