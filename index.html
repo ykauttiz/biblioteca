@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <title>Biblioteca · Kauê Igor</title>
+    <title>Biblioteca · Entre as páginas</title>
     <meta name="theme-color" content="#161210" />
     <meta
       name="description"
@@ -14,17 +14,13 @@
     />
     <link rel="icon" href="assets/marca.svg" />
     <link rel="stylesheet" href="style.css" />
-    <script defer src="assets/flip.js"></script>
+
     <script defer src="shelf.js"></script>
     <script defer src="sound.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
     <main inert>
-      <div class="case" aria-hidden="true">
-        <div id="row"></div>
-        <div class="plank"></div>
-      </div>
       <div id="stars"></div>
       <header>
         <div class="brand"><img src="assets/marca.svg" alt="" />Biblioteca</div>
@@ -40,31 +36,31 @@
         </nav>
       </header>
       <section class="heading">
-        <h1>Estante <i>principal</i></h1>
-        <p>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-          >
-            <rect x="5" y="10" width="14" height="11" rx="2" />
-            <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" /></svg
-          >Volumes em cinza chegam em breve
-        </p>
+        <h1>Entre as <i>páginas</i></h1>
       </section>
-      <button id="volume" aria-label="Abrir prévia de teste de Sobre o amor">
-        <span class="cover"></span>
-      </button>
+      <div class="case" role="group" aria-label="Acervo">
+        <section class="shelf" aria-label="Prateleira superior">
+          <div class="set"></div>
+          <div class="plank"></div>
+        </section>
+        <section class="shelf featured" aria-label="Prateleira de destaque">
+          <div class="set"></div>
+          <button id="volume" aria-label="Sobre o amor · Abrir livro de teste">
+            <span class="cover"></span>
+          </button>
+          <div class="set"></div>
+          <div class="plank"></div>
+        </section>
+        <section class="shelf" aria-label="Prateleira inferior">
+          <div class="set"></div>
+          <div class="plank"></div>
+        </section>
+      </div>
       <footer>
-        <button class="primary" id="openBook">
-          <img src="assets/marca.svg" alt="" />Abrir prévia
-        </button>
-        <div class="edition">
-          Edição de teste <span>·</span> Título provisório
-        </div>
+        <div class="edition"><span></span>1 prévia disponível</div>
+        <small>© 2026 Kauê Igor</small>
       </footer>
+      <div id="mystery" role="status" aria-live="polite"></div>
     </main>
     <dialog id="author" aria-labelledby="bio">
       <button class="close circle" aria-label="Fechar"></button>
@@ -98,9 +94,9 @@
         ><output></output
         ><button class="circle" id="next" aria-label="Próxima página"></button>
       </div>
-      <div id="hint" role="status">Arraste o canto da página para folhear</div>
+      <div id="hint" role="status">Deslize pela borda ou use as setas</div>
     </dialog>
-    <div id="loader">
+    <div id="loader" data-theme="featured">
       <div class="reveal" aria-hidden="true">
         <svg viewBox="0 0 900 460" fill="none">
           <path
@@ -116,9 +112,9 @@
       </div>
       <div class="question">Onde começa <i>o amor?</i></div>
       <div class="count">
-        <span>Preparando a estante</span>
+        <span>Preparando a biblioteca</span>
         <div class="track"></div>
-        <strong>05</strong>
+        <strong>…</strong>
       </div>
       <button id="skip">Pular abertura</button
       ><noscript>Ative o JavaScript para abrir a biblioteca.</noscript>

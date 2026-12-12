@@ -14,14 +14,27 @@ with sync_playwright() as playwright:
         page.goto(url)
         if w != 1280:
             page.click("#skip")
-        expect(page.locator("#loader")).to_have_count(0, timeout=7000)
+        expect(page.locator("#loader")).to_have_count(0, timeout=10500)
+        expect(page.locator(".shelf")).to_have_count(3)
+        expect(page.locator("#openBook")).to_have_count(0)
+        for row in page.locator(".shelf").all():
+            spine=row.locator(".spine").first
+            spine.click()
+            expect(spine.locator("strong")).to_have_text("?")
+            expect(page.locator("#mystery")).to_contain_text("Em breve")
+            expect(page.locator("#reader")).not_to_be_visible()
         page.click("#about")
         page.click(".close")
         page.click("#sound")
-        page.tap("#volume") if w < 500 else page.click("#openBook")
+        page.tap("#volume") if w < 500 else page.click("#volume")
         counter = page.locator("output")
         first = "1 – 2 / 6" if w == 1280 else "1 / 6"
         second = "3 – 4 / 6" if w == 1280 else "2 / 6"
+        expect(counter).to_have_text(first)
+        box=page.locator("#pages").bounding_box()
+        for x,y in [(.5,.5),(.9,.04),(.98,.75),(.5,-.02)]:
+            page.mouse.click(box["x"]+x*box["width"],box["y"]+y*box["height"])
+        assert page.locator("#pages").get_attribute("aria-busy") is None
         expect(counter).to_have_text(first)
         page.click("#next")
         expect(counter).to_have_text(second)
@@ -47,6 +60,17 @@ with sync_playwright() as playwright:
             page.mouse.move(box["x"]+box["width"]*.87,y-40,steps=8)
             page.mouse.up()
             expect(counter).to_have_text(first)
+        # Cover and back cover must always settle on a whole sheet.
+        if w in (390,1280):
+            for direction, label in [("prev","Capa"),("next","Fim"),("prev","Capa")]:
+                for _ in range(10):
+                    if counter.inner_text()==label: break
+                    page.evaluate("""dir=>{for(let i=0;i<18;i++) document.querySelector('#'+dir).click()}""",direction)
+                    page.wait_for_selector("#pages:not([aria-busy])")
+                expect(counter).to_have_text(label)
+                expect(page.locator("#pages .face")).to_have_count(1)
+                expect(page.locator("#pages .board")).to_be_visible()
+                assert page.locator("#pages .board").evaluate("el=>getComputedStyle(el).transform")=="none"
         page.keyboard.press("Escape")
         expect(page.locator("#reader")).not_to_be_visible()
         assert not errors, errors

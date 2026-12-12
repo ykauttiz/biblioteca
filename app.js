@@ -53,25 +53,22 @@ const sample = [
   ],
 ];
 const pages = $("#pages");
-pages.innerHTML =
-  '<div data-density="hard"><div class="cover">' +
-  cover +
-  "</div></div>" +
-  sample
-    .map(
-      ([title, body], i) =>
-        '<div class="paper"><article><small>Prévia · Teste</small><h2>' +
-        title +
-        "</h2><p>" +
-        body +
-        "</p><b>" +
-        (i + 1) +
-        "</b></article></div>",
-    )
-    .join("") +
-  '<div data-density="hard"><div class="cover"><em>Fim da<i>prévia</i></em>' +
-  birds +
-  "<small>Kauê Igor</small></div></div>";
+const content = [
+  '<div class="cover">' + cover + "</div>",
+  ...sample.map(
+    ([title, body], i) =>
+      "<article><small>Prévia · Teste</small><h2>" +
+      title +
+      "</h2><p>" +
+      body +
+      "</p><b>" +
+      (i + 1) +
+      "</b></article>",
+  ),
+  '<div class="cover"><em>Fim da<i>prévia</i></em>' +
+    birds +
+    "<small>Kauê Igor</small></div>",
+];
 for (let i = 0; i < 24; i++) {
   const star = document.createElement("b"),
     r = Math.random,
@@ -80,8 +77,7 @@ for (let i = 0; i < 24; i++) {
     "left:" +
     r() * 100 +
     "%;top:" +
-    r() * 55 +
-    12 +
+    (r() * 55 + 12) +
     "%;height:" +
     size +
     "px;width:" +
@@ -130,13 +126,7 @@ document.onfullscreenchange = () =>
   );
 $("#about").addEventListener("click", () => sound("click"));
 $("#author").onclose = () => sound("click");
-let flip,
-  opening = false,
-  bookmark = 0,
-  turning = false,
-  queued = null,
-  gesture = null,
-  session = 0;
+let bookmark = 0;
 const stage = $("#stage");
 const key = "biblioteca-amor-teste-v1";
 try {
@@ -144,39 +134,80 @@ try {
 } catch {}
 if (!Number.isInteger(bookmark) || bookmark < 1 || bookmark > sample.length)
   bookmark = 0;
-function isMarked(i) {
-  return (
-    bookmark > 0 &&
-    (i === bookmark ||
-      (flip.getOrientation() === "landscape" && i > 0 && i + 1 === bookmark))
+// Only the settled spread is authoritative. Moving faces are disposable.
+const last = content.length - 1;
+const wide = matchMedia(
+  "(min-width: 760px) and (min-height: 540px) and (min-aspect-ratio: 1/1)",
+);
+let position = 0,
+  focusPage = 1,
+  opening = false,
+  motion = null,
+  pointer = null,
+  pending = null,
+  flight = null;
+function spread(n) {
+  return wide.matches && n > 0 && n < last && n % 2 === 0 ? n - 1 : n;
+}
+function destination(forward) {
+  return spread(
+    Math.max(
+      0,
+      Math.min(
+        last,
+        position + (forward ? (wide.matches && position > 0 ? 2 : 1) : -1),
+      ),
+    ),
+  );
+}
+function pair(n) {
+  return wide.matches
+    ? n === 0
+      ? [null, 0]
+      : n === last
+        ? [last, null]
+        : [n, n + 1]
+    : [n];
+}
+function face(n, side) {
+  if (n == null) return;
+  const node = document.createElement("div");
+  node.className =
+    "face " + side + (n === 0 || n === last ? " board" : " paper");
+  node.dataset.page = n;
+  node.innerHTML = content[n];
+  pages.append(node);
+  return node;
+}
+function draw(n) {
+  pages.replaceChildren();
+  pair(n).forEach((p, i) =>
+    face(p, wide.matches && i === 0 ? "--left" : "--right"),
   );
 }
 function update() {
-  let i = flip.getCurrentPageIndex();
-  const last = sample.length + 1;
-  $("#prev").disabled = i === 0;
-  $("#next").disabled = i === last;
+  const indices = pair(position).filter((n) => n !== null);
+  const marked = bookmark > 0 && indices.includes(bookmark);
+  $("#prev").disabled = opening || position === 0;
+  $("#next").disabled = opening || position === last;
   $("output").textContent =
-    i === 0
+    position === 0
       ? "Capa"
-      : i === last
+      : position === last
         ? "Fim"
-        : (flip.getOrientation() === "landscape" ? i + " – " + (i + 1) : i) +
-          " / " +
-          sample.length;
-  $("#mark").disabled = i === 0 || i === last;
-  $("#mark").setAttribute("aria-pressed", isMarked(i));
+        : indices.join(" – ") + " / " + sample.length;
+  $("#mark").disabled = opening || position === 0 || position === last;
+  $("#mark").setAttribute("aria-pressed", marked);
   $("#mark").setAttribute(
     "aria-label",
-    isMarked(i) ? "Remover marcador" : "Marcar página",
+    marked ? "Remover marcador" : "Marcar página",
   );
-  $("#hint").textContent = "Arraste o canto da página para folhear";
+  $("#hint").textContent = "Deslize pela borda ou use as setas";
 }
 $("#mark").onclick = () => {
-  if (turning || opening) return;
-  const i = flip.getCurrentPageIndex();
+  if (motion || opening) return;
+  bookmark = pair(position).includes(bookmark) ? 0 : position;
   sound("mark");
-  bookmark = isMarked(i) ? 0 : i;
   update();
   try {
     localStorage.setItem(key, bookmark);
@@ -187,82 +218,154 @@ $("#mark").onclick = () => {
     $("#hint").textContent = "Marcador válido só nesta sessão";
   }
 };
-// Only one queued intent. A burst cannot interrupt the sheet already in flight.
-function turn(forward) {
-  if (!reader.open || opening || gesture) return;
-  if (turning) {
-    queued = forward;
+function begin(target) {
+  const forward = target > position;
+  let outgoing, incoming;
+  pages.replaceChildren();
+  if (wide.matches) {
+    const [l, r] = pair(position),
+      [nl, nr] = pair(target);
+    face(forward ? l : nl, "--left");
+    face(forward ? nr : r, "--right");
+    outgoing = face(forward ? r : l, forward ? "--right" : "--left");
+    incoming = face(forward ? nl : nr, forward ? "--left" : "--right");
+  } else {
+    face(forward ? target : position, "--right");
+    const sheet = face(forward ? position : target, "--right");
+    if (forward) outgoing = sheet;
+    else incoming = sheet;
+  }
+  const rigid = [position, target].some((n) => n === 0 || n === last);
+  motion = {
+    target,
+    forward,
+    outgoing,
+    incoming,
+    rigid,
+    progress: 0,
+    frame: 0,
+  };
+  pages.setAttribute("aria-busy", "true");
+  paint(0);
+  sound("leaf");
+}
+function paint(t) {
+  const m = motion;
+  m.progress = t;
+  const bend = m.rigid ? 0 : Math.sin(Math.PI * t) * 4;
+  const angle = wide.matches ? 180 : 95;
+  const sign = m.forward ? -1 : 1;
+  for (const [node, degree] of [
+    [m.outgoing, sign * t * angle],
+    [m.incoming, -sign * (1 - t) * angle],
+  ]) {
+    if (!node) continue;
+    node.style.zIndex = 3;
+    node.style.transform =
+      "rotateY(" +
+      degree +
+      "deg) skewY(" +
+      (degree < 0 ? bend : -bend) +
+      "deg)";
+    node.style.setProperty("--shade", Math.sin(Math.PI * t) * 0.52);
+  }
+}
+function finish(commit) {
+  if (!motion) return;
+  cancelAnimationFrame(motion.frame);
+  if (commit) position = focusPage = motion.target;
+  motion = null;
+  pages.removeAttribute("aria-busy");
+  draw(position);
+  update();
+  const next = pending;
+  pending = null;
+  if (next !== null) turn(next);
+}
+function settle(commit) {
+  const current = motion,
+    from = current.progress,
+    to = commit ? 1 : 0;
+  if (reduced || Math.abs(to - from) < 0.001) {
+    finish(commit);
     return;
   }
-  if ($(forward ? "#next" : "#prev").disabled) return;
-  if (reduced) {
-    sound("leaf");
-    forward ? flip.turnToNextPage() : flip.turnToPrevPage();
-  } else forward ? flip.flipNext("bottom") : flip.flipPrev("bottom");
-}
-function phase(e) {
-  if (e.data === "read") {
-    turning = false;
-    const next = queued,
-      id = session;
-    queued = null;
-    if (next !== null)
-      requestAnimationFrame(() => {
-        if (id === session) turn(next);
-      });
-  } else if (!turning) {
-    turning = true;
-    sound("leaf");
+  const duration = (current.rigid ? 740 : 620) * Math.abs(to - from);
+  const start = performance.now();
+  function animate(now) {
+    if (motion !== current) return;
+    const t = Math.min(1, Math.max(0, (now - start) / duration));
+    paint(from + (to - from) * (t * t * (3 - 2 * t)));
+    if (t < 1) current.frame = requestAnimationFrame(animate);
+    else finish(commit);
   }
+  current.frame = requestAnimationFrame(animate);
 }
-function local(e) {
-  const box = pages.getBoundingClientRect();
-  return { x: e.clientX - box.left, y: e.clientY - box.top };
+function turn(forward) {
+  if (!reader.open || opening || pointer) return;
+  if (motion) {
+    pending = forward;
+    return;
+  }
+  const target = destination(forward);
+  if (target === position) return;
+  begin(target);
+  settle(true);
 }
-stage.onpointerdown = (e) => {
-  if (opening || turning || gesture || !e.isPrimary || e.button !== 0) return;
-  const pos = local(e),
-    forward = pos.x > pages.clientWidth / 2;
-  if ($(forward ? "#next" : "#prev").disabled) return;
-  gesture = { ...pos, forward, id: e.pointerId, drag: false };
-  stage.setPointerCapture(e.pointerId);
+// Capture only a real page edge. Never turn on a tap, vertical scroll or cancelled gesture.
+pages.onpointerdown = (e) => {
+  if (opening || motion || pointer || !e.isPrimary || e.button !== 0) return;
+  const page = e.target.closest(".face");
+  if (!page) return;
+  const box = page.getBoundingClientRect(),
+    fraction = (e.clientX - box.left) / box.width;
+  const forward = fraction > 0.7;
+  if (!forward && fraction > 0.3) return;
+  if (wide.matches && page.classList.contains("--right") !== forward) return;
+  if (destination(forward) === position) return;
+  pointer = {
+    id: e.pointerId,
+    x: e.clientX,
+    y: e.clientY,
+    width: box.width,
+    forward,
+  };
+  pages.setPointerCapture(e.pointerId);
 };
-stage.onpointermove = (e) => {
-  if (gesture?.id !== e.pointerId || reduced) return;
-  const pos = local(e);
-  if (!gesture.drag) {
-    if (Math.abs(pos.x - gesture.x) < 8) return;
-    gesture.drag = true;
-    flip.startUserTouch(gesture);
-    const x = gesture.forward ? pages.clientWidth - 1 : 1;
-    flip.userMove({ x, y: gesture.y }, true);
+pages.onpointermove = (e) => {
+  if (e.pointerId !== pointer?.id) return;
+  const delta = (pointer.x - e.clientX) * (pointer.forward ? 1 : -1);
+  if (!motion) {
+    if (Math.abs(e.clientY - pointer.y) > Math.max(delta, 9)) {
+      pointer = null;
+      return;
+    }
+    if (delta < 9) return;
+    begin(destination(pointer.forward));
   }
-  flip.userMove(pos, true);
+  if (!reduced)
+    paint(
+      Math.max(
+        0,
+        Math.min(0.96, delta / pointer.width / (wide.matches ? 1.6 : 1)),
+      ),
+    );
 };
 function release(e) {
-  if (gesture?.id !== e.pointerId) return;
-  const { forward, drag, x: gestureStartX } = gesture;
-  gesture = null;
-  if (!drag) {
-    if (e.type === "pointerup") turn(forward);
-    return;
-  }
-  const pos = local(e);
-  // A phone shows one page, so the physical spine lies at the edge.
-  if (
+  if (pointer?.id !== e.pointerId) return;
+  const p = pointer;
+  pointer = null;
+  const dx = (p.x - e.clientX) * (p.forward ? 1 : -1);
+  const commit =
     e.type === "pointerup" &&
-    (gestureStartX - pos.x) * (forward ? 1 : -1) > pages.clientWidth * 0.17
-  ) {
-    const spine =
-      flip.getOrientation() === "portrait" ? 0 : pages.clientWidth / 2;
-    const x = forward ? Math.min(spine - 3, pos.x) : Math.max(spine + 3, pos.x);
-    flip.userMove({ x, y: pos.y }, true);
-  }
-  flip.userStop(pos);
+    dx > Math.max(22, p.width * 0.15) &&
+    dx > Math.abs(p.y - e.clientY);
+  if (motion) settle(commit);
+  else if (commit) turn(p.forward);
 }
-stage.onpointerup =
-  stage.onpointercancel =
-  stage.onlostpointercapture =
+pages.onpointerup =
+  pages.onpointercancel =
+  pages.onlostpointercapture =
     release;
 $("#prev").onclick = () => turn(false);
 $("#next").onclick = () => turn(true);
@@ -272,148 +375,158 @@ reader.onkeydown = (e) => {
     if (!e.repeat) turn(e.key === "ArrowRight");
   }
 };
-$(".back").onclick = () => reader.close();
-let startTimer;
-reader.onclose = () => {
-  session++;
-  queued = null;
-  clearTimeout(startTimer);
-  if (gesture?.drag) flip.userStop(gesture);
-  gesture = null;
-  flip?.getRender().finishAnimation();
-  stage.getAnimations().forEach((a) => a.cancel());
-  turning = false;
-  sound("place");
+function stop() {
+  pending = null;
+  pointer = null;
+  if (motion) finish(false);
+  if (flight) {
+    flight.onfinish = null;
+    flight.cancel();
+  }
+  flight = null;
   opening = false;
+}
+function reset() {
+  if (!reader.open) return;
+  const desired = opening ? bookmark || 1 : focusPage;
+  stop();
+  focusPage = desired;
+  position = spread(desired);
+  draw(position);
+  update();
+}
+wide.addEventListener("change", reset);
+window.addEventListener("blur", () => {
+  if (pointer) reset();
+});
+$(".back").onclick = () => reader.close();
+reader.onclose = () => {
+  if (reader.open) return;
+  stop();
+  pages.replaceChildren();
+  sound("place");
   volume.style.visibility = "";
   if (!reduced)
     volume.animate(
       [
-        { transform: "translateY(-25%) scale(1.3)", opacity: 0 },
-        { transform: "none", opacity: 1 },
+        { transform: "translateY(-16%) scale(1.24) rotateY(16deg)" },
+        { transform: "none" },
       ],
-      { duration: 450 },
+      { duration: 460, easing: "ease-out" },
     );
   volume.focus({ preventScroll: true });
 };
 function openReader() {
-  if (opening || reader.open || !window.St) return;
+  if (reader.open || opening) return;
+  dismiss();
+  stop();
   opening = true;
-  session++;
   sound("take");
   volume.getAnimations().forEach((a) => a.cancel());
   const from = volume.getBoundingClientRect();
   reader.showModal();
-  if (!flip) {
-    flip = new St.PageFlip(pages, {
-      width: 300,
-      height: 460,
-      size: "stretch",
-      minWidth: 260,
-      minHeight: 398,
-      maxWidth: 800,
-      maxHeight: 1227,
-      autoSize: false,
-      showCover: true,
-      usePortrait: true,
-      flippingTime: reduced ? 30 : 860,
-      maxShadowOpacity: 0.65,
-      useMouseEvents: false,
-      showPageCorners: false,
-    });
-    flip.loadFromHTML(Array.from(pages.children));
-    flip.on("flip", update);
-    flip.on("changeOrientation", () => requestAnimationFrame(update));
-    flip.on("changeState", phase);
-  } else {
-    flip.update();
-    flip.turnToPage(0);
-  }
+  position = focusPage = 0;
+  draw(0);
   update();
-  const rect = stage.getBoundingClientRect(),
-    portrait = flip.getOrientation() === "portrait";
-  const width = Math.min(
-    rect.width / (portrait ? 1 : 2),
-    (rect.height * 300) / 460,
-  );
-  stage.style.transformOrigin =
-    rect.width / 2 + (portrait ? 0 : width / 2) + "px center";
-  const dx =
-    from.left +
-    from.width / 2 -
-    (rect.left + rect.width / 2 + (portrait ? 0 : width / 2));
-  const dy = from.top + from.height / 2 - (rect.top + rect.height / 2);
+  const box = pages.firstElementChild.getBoundingClientRect();
   volume.style.visibility = "hidden";
-  if (!reduced)
-    stage.animate(
-      [
-        {
-          transform:
-            "translate(" +
-            dx +
-            "px," +
-            dy +
-            "px) scale(" +
-            from.width / width +
-            ") rotateY(-8deg)",
-        },
-        {
-          transform:
-            "perspective(1200px) translateY(-4%) rotateY(-18deg) scale(1.06)",
-          offset: 0.67,
-        },
-        { transform: "none" },
-      ],
-      { duration: 740, easing: "cubic-bezier(.22,.68,.17,1)" },
-    );
-  startTimer = setTimeout(
-    () => {
-      opening = false;
-      if (bookmark > 0 && bookmark <= sample.length)
-        reduced ? flip.turnToPage(bookmark) : flip.flip(bookmark, "bottom");
-      else turn(true);
-    },
-    reduced ? 40 : 760,
+  const dx = from.x + from.width / 2 - box.x - box.width / 2;
+  const dy = from.y + from.height / 2 - box.y - box.height / 2;
+  function reveal() {
+    if (!reader.open) return;
+    flight = null;
+    opening = false;
+    begin(spread(bookmark || 1));
+    settle(true);
+  }
+  if (reduced) {
+    reveal();
+    return;
+  }
+  pages.firstElementChild.style.transformOrigin = "center";
+  flight = pages.firstElementChild.animate(
+    [
+      {
+        transform:
+          "translate(" +
+          dx +
+          "px," +
+          dy +
+          "px) scale(" +
+          from.width / box.width +
+          ") rotateY(-8deg)",
+      },
+      { transform: "translateY(-3%) rotateY(-17deg) scale(1.05)", offset: 0.7 },
+      { transform: "none" },
+    ],
+    { duration: 690, easing: "cubic-bezier(.23,.64,.2,1)" },
   );
+  flight.onfinish = reveal;
 }
-volume.onclick = $("#openBook").onclick = openReader;
+volume.onclick = openReader;
+// A featured intro and a neutral collection intro share the same loading gate.
 const loader = $("#loader");
-const start = performance.now();
-let finish;
-const countdown = new Promise((resolve) => {
-  finish = resolve;
-  setTimeout(resolve, reduced ? 0 : 5000);
-});
-$("#skip").onclick = finish;
-const timer = setInterval(() => {
-  $("#loader strong").textContent =
-    "0" + Math.max(0, 5 - Math.floor((performance.now() - start) / 1000));
-}, 100);
-Promise.allSettled([
-  countdown,
+if (
+  loader.dataset.theme === "collection" ||
+  new URLSearchParams(location.search).get("abertura") === "acervo"
+) {
+  loader.classList.add("collection");
+  $(".question").innerHTML = "Qual será <i>a próxima história?</i>";
+  $(".reveal").innerHTML =
+    '<div class="intro-books">' + "<b></b>".repeat(9) + "</div>";
+}
+async function prepare() {
+  const skipped = new Promise((resolve) => {
+    $("#skip").onclick = resolve;
+  });
+  const started = performance.now();
+  const assets = Promise.allSettled(
+    ["andorinha.svg", "fio.svg", "cloth.svg", "marca.svg"].map((file) => {
+      const image = new Image();
+      image.src = "assets/" + file;
+      return image.decode();
+    }),
+  );
+  const ready = Promise.allSettled([
+    assets,
+    document.fonts.ready,
+    document.fonts.load("italic 48px Book"),
+    document.fonts.load("14px Sans"),
+  ]);
+  const sampleFrame = () =>
+    new Promise((resolve) => requestAnimationFrame(resolve));
+  await Promise.race([
+    sampleFrame().then(sampleFrame),
+    new Promise((r) => setTimeout(r, 250)),
+  ]);
+  const slow = performance.now() - started > 100;
+  const seconds = 5 + Math.floor(Math.random() * 3) + Number(slow);
+  loader.style.setProperty("--time", seconds + "s");
+  loader.classList.add("running");
+  let timer;
+  const countdown = new Promise((resolve) => {
+    const end = performance.now() + seconds * 1000;
+    function tick() {
+      const left = Math.ceil((end - performance.now()) / 1000);
+      $("#loader strong").textContent = String(Math.max(0, left)).padStart(
+        2,
+        "0",
+      );
+      if (left <= 0) resolve();
+    }
 
-  document.fonts.ready,
-  ...["andorinha.svg", "fio.svg", "cloth.svg"].map((file) => {
-    const img = new Image();
-    img.src = "assets/" + file;
-    return img.decode();
-  }),
-]).then(() => {
+    tick();
+    timer = setInterval(tick, 90);
+    if (reduced) resolve();
+  });
+  await Promise.race([countdown, skipped]);
   clearInterval(timer);
+  $("#loader strong").textContent = "…";
+  await ready;
+  loader.inert = true;
+  loader.style.opacity = 0;
   main.inert = false;
   main.classList.add("ready");
-  loader.style.opacity = 0;
-  loader.inert = true;
-  setTimeout(
-    () => {
-      loader.remove();
-    },
-    reduced ? 0 : 550,
-  );
-});
-if (!window.St) {
-  volume.disabled = true;
-  $("#openBook").textContent = "Recarregar prévia";
-  $("#openBook").onclick = () => location.reload();
-  $(".edition").textContent = "Não foi possível carregar o leitor.";
+  setTimeout(() => loader.remove(), reduced ? 0 : 550);
 }
+prepare();

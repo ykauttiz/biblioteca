@@ -31,29 +31,90 @@ function buildShelf() {
     "--grain",
     "url(" + canvas.toDataURL() + ")",
   );
-  for (const side of [-1, 1]) {
-    const group = document.createElement("div");
-    group.className = side < 0 ? "left set" : "right set";
-    for (let i = 0; i < 32; i++) {
-      const spine = document.createElement("span");
-      const type = (i + (side === 1 ? 2 : 0)) % 6;
-      spine.className = "spine t" + type;
-      spine.style.cssText =
-        "--width:" +
-        (7 + rand() * 7) +
-        ";--h:" +
-        (58 + rand() * 33) +
-        "%;--tone:" +
-        (22 + rand() * 22) +
-        "%;--delay:" +
-        Math.min(12, i) * 36 +
-        "ms";
-      if ((i === 2 && side < 0) || (i === 4 && side > 0))
-        spine.classList.add("lean");
-      spine.innerHTML = "<i></i><b></b><em></em>";
-      group.append(spine);
-    }
-    document.querySelector("#row").append(group);
-  }
 }
 buildShelf();
+const lock =
+  '<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" fill="none"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>';
+const clues = [
+  "O título ainda é segredo.",
+  "Esta história espera sua vez.",
+  "Há uma página em branco aqui.",
+  "O próximo capítulo é um mistério.",
+];
+let selected, hideTimer;
+function dismiss() {
+  clearTimeout(hideTimer);
+  selected?.classList.remove("secret");
+  selected = null;
+  document.querySelector("#mystery").classList.remove("show");
+}
+function discover(book, n) {
+  dismiss();
+  selected = book;
+  book.classList.add("secret");
+  const message = document.querySelector("#mystery");
+  message.innerHTML =
+    lock +
+    "<div><strong>Em breve</strong><span>" +
+    clues[n % clues.length] +
+    "</span></div>";
+  message.classList.add("show");
+  sound("click");
+  hideTimer = setTimeout(dismiss, 2600);
+}
+// Match the number of physical spines to the usable space. No offscreen buttons.
+const groups = document.querySelectorAll(".set");
+const observer = new ResizeObserver((entries) => {
+  for (const { target: group, contentRect: rect } of entries) {
+    const j = Array.from(groups).indexOf(group);
+    const count = Math.max(
+      1,
+      Math.floor(
+        rect.width / (rect.width < 120 ? 32 : Math.max(36, rect.height * 0.18)),
+      ),
+    );
+    if (group.childElementCount === count) continue;
+    if (group.contains(selected)) dismiss();
+    group.replaceChildren();
+    for (let i = 0; i < count; i++) {
+      const n = i + j * 43;
+      const val = (k) => Math.abs(Math.sin(n * 21.243 + k * 71.7) * 493.41) % 1;
+      const spine = document.createElement("button");
+      spine.className = "spine t" + Math.floor(val(2) * 6);
+      if (!document.querySelector("main").classList.contains("ready"))
+        spine.classList.add("enter");
+      spine.style.cssText =
+        "--weight:" +
+        (0.72 + val(1) * 0.64) +
+        ";--h:" +
+        (62 + val(3) * 33) +
+        "%;--tone:" +
+        (24 + val(4) * 20) +
+        "%;--delay:" +
+        (40 * j + Math.abs(i - count / 2) * 22) +
+        "ms";
+      spine.setAttribute(
+        "aria-label",
+        "Volume misterioso " + (i + 1) + " · Em breve",
+      );
+      spine.innerHTML =
+        "<i></i><b></b><em></em><span>" + lock + "</span><strong>?</strong>";
+      spine.tabIndex = i === 0 ? 0 : -1;
+      spine.onkeydown = (e) => {
+        if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        const change = e.key === "ArrowRight" ? 1 : -1;
+        group.children[(i + change + count) % count].focus();
+      };
+      spine.onclick = () => discover(spine, n);
+      group.append(spine);
+    }
+  }
+});
+groups.forEach((group) => observer.observe(group));
+document.addEventListener("pointerdown", (e) => {
+  if (!e.target.closest(".spine")) dismiss();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") dismiss();
+});

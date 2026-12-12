@@ -14,7 +14,7 @@
 
 </div>
 
-A estante começa com uma pergunta. Duas andorinhas atravessam a tela, um fio se curva entre elas e a pergunta reaparece nas mãos do leitor.
+Três prateleiras. Um único volume em cores. Toque na capa de marfim para entrar ou experimente uma lombada cinza para descobrir uma pista.
 
 O primeiro livro de **Kauê Igor** ainda não tem título definitivo. Por enquanto, há seis páginas de teste para folhear. As lombadas cinza guardam lugar para as próximas obras do autor. A leitura é aberta, sem cadastro.
 
@@ -22,7 +22,7 @@ O primeiro livro de **Kauê Igor** ainda não tem título definitivo. Por enquan
 
 <img src="docs/leitor.webp" width="75%" alt="O livro aberto na primeira dupla de páginas de teste"> <img src="docs/celular.webp" width="21.6%" alt="Vista da estante no celular">
 
-[**Abrir a prévia**](https://ykauttiz.github.io/biblioteca/)　 ·　 [Ver a abertura em imagem](docs/abertura.webp)
+[Ver uma pista](docs/misterio.webp)　 ·　 [**Explorar a biblioteca**](https://ykauttiz.github.io/biblioteca/)　 ·　 [Ver a abertura alternativa](https://ykauttiz.github.io/biblioteca/?abertura=acervo)
 
 </div>
 
@@ -31,7 +31,8 @@ O primeiro livro de **Kauê Igor** ainda não tem título definitivo. Por enquan
 | Gesto | O que acontece |
 | --- | --- |
 | Toque na capa clara | O volume sai da estante e se abre. |
-| Arraste a folha | A dobra acompanha o movimento. Também é possível tocar nas laterais ou usar ← e →. |
+| Toque em uma lombada cinza | Aparecem o cadeado, uma interrogação e uma pista. O livro fica fechado. |
+| Arraste a partir da borda externa | A folha acompanha a mão. Para virar sem arrastar, use as setas da tela ou do teclado. |
 | Toque no marcador | O navegador guarda sua página para a próxima visita. Toque de novo para removê-la. |
 | Ative o alto-falante | Ouça a retirada do livro, o papel, o marcador e a volta à madeira. |
 | Escolha **Estante** ou pressione Esc | O livro volta ao lugar. |
@@ -39,13 +40,15 @@ O primeiro livro de **Kauê Igor** ainda não tem título definitivo. Por enquan
 <details>
 <summary><strong>Oficina de encadernação · arte e movimento</strong></summary>
 
-A abertura dura cinco segundos e pode ser pulada. O navegador desenha o fio em SVG, move as andorinhas e revela a estante sem carregar um vídeo. Quem prefere movimento reduzido entra direto na biblioteca.
+A abertura das andorinhas acompanha o destaque atual. A versão geral está disponível em `?abertura=acervo`. Para adotá-la como padrão, use `data-theme="collection"` no elemento `#loader`.
 
-- [Estante](shelf.js) — a textura da madeira e as dimensões das lombadas usam uma sequência determinística. Os exemplares cinza são decorativos e ficam fora da navegação por teclado.
+A contagem varia de cinco a oito segundos. O sorteio varia a cada visita e acrescenta um segundo se os primeiros quadros demorarem mais de 100 ms. O botão de pular dispensa a espera artística. A montagem aguarda também o carregamento das fontes e a decodificação das ilustrações. O navegador desenha o fio em SVG, move as andorinhas e revela a estante sem carregar um vídeo. Quem prefere movimento reduzido entra direto na biblioteca.
+
+- [Estante](shelf.js) — a textura da madeira e as dimensões das lombadas usam uma sequência determinística. Tab percorre os grupos e as setas laterais alternam entre lombadas. Enter revela a pista.
 - [Capa](style.css) — tipografia Cormorant Garamond, [andorinhas](assets/andorinha.svg) e [fio](assets/fio.svg) em traços vetoriais.
-- [Leitor](app.js) — as viradas são sequenciais. Durante uma animação, os botões guardam somente a última intenção. Fechar o leitor cancela a fila.
+- [Leitor](app.js) — cada virada usa faces inteiras em CSS 3D. A posição de leitura só muda quando a animação termina. Durante uma animação, os botões guardam somente a última intenção. Fechar o leitor cancela a fila.
 - [Som](sound.js) — envelopes curtos, ruído filtrado e notas sintetizadas com Web Audio. O som vem desligado.
-- [Teste](tests/reader.py) — abertura, navegação, marcador, arraste, comandos rápidos e reabertura.
+- [Teste](tests/reader.py) — abertura, volumes bloqueados, marcador, arraste, toques fora da folha, rajadas de comandos, capa, contracapa e reabertura.
 
 </details>
 
@@ -77,7 +80,6 @@ O GitHub Pages publica a raiz da branch `main`. O site funciona com arquivos est
 
 Autoria literária de Kauê Igor. A obra integral continua inédita. Os textos demonstrativos são exclusivos do protótipo do leitor.
 
-- [StPageFlip 2.0.7](https://github.com/Nodlik/StPageFlip) · [licença MIT](assets/flip-LICENSE.txt)
 - [Cormorant Garamond](assets/cormorant-garamond-LICENSE.txt) e [Manrope](assets/manrope-LICENSE.txt) · SIL Open Font License
 - Referências de projeto · [Penguin Cover Design Award](https://www.penguin.co.uk/about/work-with-us/cover-design-award/what-the-judges-are-looking-for) · [Codrops](https://tympanus.net/codrops/2013/07/11/animated-books-with-css-3d-transforms/) · [web.dev](https://web.dev/articles/animations-and-performance/)
 
