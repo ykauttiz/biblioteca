@@ -14,6 +14,8 @@ const icons = {
   next: "M9 5l7 7-7 7",
   prev: "M15 5l-7 7 7 7",
   mark: "M6 3h12v18l-6-4-6 4z",
+  focus: "M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6 M9 12h6m-3-3v6",
+  restart: "M4 6v5h5 M4.5 10a8 8 0 1 1 2.8 8.4",
   settings: "M10 3h4l.7 2.6 2 .9 2.4-1.1 2 3.4-1.8 1.9v2.6l1.8 1.9-2 3.4-2.4-1.1-2 .9L14 21h-4l-.7-2.6-2-.9-2.4 1.1-2-3.4 1.8-1.9v-2.6L2.9 8.8l2-3.4 2.4 1.1 2-.9z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
 };
 function icon(name) {
@@ -25,6 +27,8 @@ function icon(name) {
 }
 for (const id of ["expand", "mark", "next", "prev"])
   $("#" + id).innerHTML = icon(id);
+$("#focus-toggle").innerHTML = icon("focus");
+$("#restart").innerHTML = icon("restart");
 $(".back").insertAdjacentHTML("afterbegin", icon("prev"));
 $(".close").innerHTML = icon("close");
 
@@ -182,6 +186,7 @@ function face(n, side) {
     "face " + side + (n === 0 || n === last ? " board" : " paper");
   node.dataset.page = n;
   node.innerHTML = content[n];
+  syncRibbon(node);
   pages.append(node);
   return node;
 }
@@ -190,6 +195,53 @@ function draw(n) {
   pair(n).forEach((p, i) =>
     face(p, wide.matches && i === 0 ? "--left" : "--right"),
   );
+}
+const focusToggle = $("#focus-toggle");
+let focusTimer = 0;
+function wakeChrome() {
+  clearTimeout(focusTimer);
+  reader.classList.remove("quiet");
+  if (reader.classList.contains("focused")) {
+    focusTimer = setTimeout(() => {
+      if (reader.open && reader.classList.contains("focused")) reader.classList.add("quiet");
+    }, 3300);
+  }
+}
+function setFocusMode(active) {
+  reader.classList.toggle("focused", active);
+  focusToggle.setAttribute("aria-pressed", String(active));
+  wakeChrome();
+}
+focusToggle.onclick = () => {
+  setFocusMode(focusToggle.getAttribute("aria-pressed") !== "true");
+  sound("click");
+};
+reader.addEventListener("pointermove", e => {
+  if (e.pointerType === "mouse" && !e.target.closest("#pages")) wakeChrome();
+});
+reader.addEventListener("pointerdown", e => {
+  if (!e.target.closest("#pages")) wakeChrome();
+});
+reader.addEventListener("focusin", wakeChrome);
+reader.addEventListener("keydown", wakeChrome);
+reader.addEventListener("cancel", e => {
+  if (reader.classList.contains("focused")) {
+    e.preventDefault();
+    setFocusMode(false);
+  }
+});
+function syncRibbon(sheet) {
+  const faces = sheet ? [sheet] : pages.querySelectorAll(".face");
+  for (const node of faces) {
+    const marked = bookmark > 0 && Number(node.dataset.page) === bookmark;
+    let ribbon = node.querySelector(".page-ribbon");
+    if (marked && !ribbon) {
+      ribbon = document.createElement("span");
+      ribbon.className = "page-ribbon";
+      ribbon.setAttribute("aria-hidden", "true");
+      node.append(ribbon);
+    } else if (!marked) ribbon?.remove();
+  }
 }
 function update() {
   const indices = pair(position).filter((n) => n !== null);
@@ -208,11 +260,14 @@ function update() {
     "aria-label",
     marked ? "Remover marcador" : "Marcar página",
   );
+  $("#restart").hidden = bookmark === 0 || position === 0;
+  $("#restart").disabled = opening;
+  syncRibbon();
   $("#hint").textContent = "Toque ou arraste a página para folhear";
 }
 $("#mark").onclick = () => {
   if (motion || opening) return;
-  bookmark = pair(position).includes(bookmark) ? 0 : position;
+  bookmark = pair(position).includes(bookmark) ? 0 : focusPage;
   sound("mark");
   update();
   try {
@@ -223,6 +278,15 @@ $("#mark").onclick = () => {
   } catch {
     $("#hint").textContent = "Marcador válido só nesta sessão";
   }
+};
+$("#restart").onclick = () => {
+  if (opening || pointer || motion || position === 0) return;
+  position = focusPage = 0;
+  draw(0);
+  update();
+  $("#next").focus({ preventScroll: true });
+  $("#hint").textContent = "Capa · Seu marcador foi mantido";
+  sound("place");
 };
 function begin(target, requestedPage = target, fromShelf = false) {
   const forward = target > position;
@@ -252,7 +316,20 @@ function begin(target, requestedPage = target, fromShelf = false) {
     rigid,
     progress: 0,
     frame: 0,
+    fold: null,
   };
+  if (pointer && !rigid && !reducedMotion()) {
+    const sheet = outgoing || incoming;
+    if (sheet) {
+      const fold = document.createElement("span");
+      fold.className = "page-fold";
+      fold.setAttribute("aria-hidden", "true");
+      fold.dataset.edge = (wide.matches ? sheet.classList.contains("--left") : !forward) ? "left" : "right";
+      fold.dataset.corner = pointer.upper ? "top" : "bottom";
+      sheet.append(fold);
+      motion.fold = fold;
+    }
+  }
   pages.setAttribute("aria-busy", "true");
   paint(0);
   sound(rigid ? "hinge" : "lift");
@@ -264,6 +341,13 @@ function paint(t) {
     sound("sweep");
   }
   m.progress = t;
+  if (m.fold) {
+    // The lifted back of the sheet grows with the drag and flattens at the end.
+    const curl = Math.sin(Math.PI * t);
+    m.fold.style.setProperty("--fold-x", (6 + curl * 68) + "%");
+    m.fold.style.setProperty("--fold-y", (4 + curl * (32 + 13 * (m.slant || 0))) + "%");
+    m.fold.style.setProperty("--fold-opacity", String(Math.min(1, curl * 4)));
+  }
   const bend = m.rigid ? 0 : Math.sin(Math.PI * t) * (3 + (m.slant || 0) * 5);
   const angle = wide.matches ? 180 : 95;
   const sign = m.forward ? -1 : 1;
@@ -351,6 +435,7 @@ pages.onpointerdown = (e) => {
     y: e.clientY,
     width: box.width,
     height: box.height,
+    upper: e.clientY < box.top + box.height * 0.5,
     forward,
     started: performance.now(),
   };
@@ -397,10 +482,12 @@ function release(e) {
   const released = e.type === "pointerup";
   const tap = Math.hypot(dx, dy) < 8 && performance.now() - p.started < 550;
   if (!motion && !wide.matches && !tap && position > 0 && position < last) p.forward = dx > 0;
+  const travel = dx * (p.forward ? 1 : -1);
+  const speed = travel / Math.max(1, performance.now() - p.started);
   const commit =
     released &&
-    dx * (p.forward ? 1 : -1) > Math.max(22, p.width * 0.14) &&
-    Math.abs(dx) > Math.abs(dy);
+    Math.abs(dx) > Math.abs(dy) &&
+    (travel >= p.width * 0.30 || (travel >= Math.max(24, p.width * 0.16) && speed >= 0.48));
   if (motion) settle(commit);
   else if (released && (tap || commit)) turn(p.forward);
 }
@@ -444,6 +531,7 @@ $(".back").onclick = () => reader.close();
 reader.onclose = () => {
   if (reader.open) return;
   stop();
+  setFocusMode(false);
   pages.replaceChildren();
   volume.style.visibility = "";
   if (!reducedMotion()) {

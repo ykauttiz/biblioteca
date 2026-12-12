@@ -4,9 +4,9 @@ A Biblioteca deve parecer uma estante que dá vontade de tocar. O papel, o som e
 
 ## Próxima versão: melhorar o folhear
 
-1. **Canto de papel que acompanha o dedo.** Mostrar a dobra e o verso conforme o arraste, com um recuo natural quando a folha não vira.
-2. **Fita de cetim.** Representar o marcador como fita dentro da página e oferecer “Retomar” ou “Começar da capa”.
-3. **Modo foco.** Esconder os enfeites; controles reaparecem ao tocar ou pressionar Tab.
+1. **Aplicado · Dobra que acompanha o arraste.** Mostrar a dobra e o verso conforme o arraste, com um recuo natural quando a folha não vira.
+2. **Aplicado · Fita de cetim.** Representar o marcador como fita dentro da página e oferecer “Retomar” ou “Começar da capa”.
+3. **Aplicado · Modo foco.** Escurece a estante; controles voltam ao tocar fora da folha ou pressionar Tab.
 4. **Sumário discreto.** Abrir capítulos sem folhear até eles, com retorno fácil à página anterior.
 5. **Aparência da leitura.** Dar controle de margem e espaçamento além do tamanho de letra.
 6. **Abertura lembrada.** Após a primeira visita, oferecer entrada direta e deixar a abertura completa disponível para rever.
@@ -32,4 +32,4 @@ A Biblioteca deve parecer uma estante que dá vontade de tocar. O papel, o som e
 20. **Cartões de citação.** Compartilhar apenas trechos que o autor decidiu divulgar, nunca rascunhos ou anotações.
 21. **Mapa do acervo.** Deixar navegar pela estante ou por uma lista leve e acessível.
 
-Ordem recomendada: **dobra interativa, fita e modo foco** primeiro; depois, acabamento de papel e luz; catálogo e offline só quando houver conteúdo suficiente para precisarem existir.
+Próximo passo só se fizer falta na leitura: margens e espaçamento. Depois, acabamento de papel e luz. Catálogo e offline só quando houver mais obras.
