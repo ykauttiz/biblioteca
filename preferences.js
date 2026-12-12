@@ -78,8 +78,15 @@
     save();
   };
   small.addEventListener("change", apply);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) updateClock(); });
-  updateClock();
-  setInterval(updateClock, 1000 * 10);
+  let clockTimer;
+  function scheduleClock() {
+    clearTimeout(clockTimer);
+    if (document.hidden) return;
+    updateClock();
+    // Wake just after the next minute boundary instead of drifting with an interval.
+    clockTimer = setTimeout(scheduleClock, 60000 - Date.now() % 60000 + 30);
+  }
+  document.addEventListener("visibilitychange", scheduleClock);
+  scheduleClock();
   apply();
 })();

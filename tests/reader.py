@@ -1,5 +1,6 @@
 """Run with python tests/reader.py after installing Playwright and Chromium."""
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -11,6 +12,7 @@ with sync_playwright() as playwright:
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.set_default_timeout(6500)
+        page.clock.set_fixed_time(datetime(2026, 12, 12, 14, 27, tzinfo=timezone.utc))
         page.goto(url)
         if w != 1280:
             page.click("#skip")
