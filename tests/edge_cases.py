@@ -72,7 +72,7 @@ with sync_playwright() as playwright:
     gear.focus()
     q.keyboard.press("Enter")
     expect(q.locator("#preferences")).to_be_visible()
-    q.locator("#type-size").fill("155")
+    q.locator("#pref-size").fill("155")
     q.keyboard.press("Escape")
     expect(gear).to_be_focused()
     q.keyboard.press("ArrowRight")

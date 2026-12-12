@@ -16,7 +16,6 @@ const icons = {
   mark: "M6 3h12v18l-6-4-6 4z",
   focus: "M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6 M9 12h6m-3-3v6",
   restart: "M4 6v5h5 M4.5 10a8 8 0 1 1 2.8 8.4",
-  settings: "M10 3h4l.7 2.6 2 .9 2.4-1.1 2 3.4-1.8 1.9v2.6l1.8 1.9-2 3.4-2.4-1.1-2 .9L14 21h-4l-.7-2.6-2-.9-2.4 1.1-2-3.4 1.8-1.9v-2.6L2.9 8.8l2-3.4 2.4 1.1 2-.9z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
 };
 function icon(name) {
   return (
@@ -263,7 +262,7 @@ function update() {
   $("#restart").hidden = bookmark === 0 || position === 0;
   $("#restart").disabled = opening;
   syncRibbon();
-  $("#hint").textContent = "Toque ou arraste a página para folhear";
+  $("#hint").textContent = prefs.tap ? "Toque ou arraste a página para folhear" : "Arraste a página para folhear";
 }
 $("#mark").onclick = () => {
   if (motion || opening) return;
@@ -316,20 +315,9 @@ function begin(target, requestedPage = target, fromShelf = false) {
     rigid,
     progress: 0,
     frame: 0,
-    fold: null,
+    curl:null
   };
-  if (pointer && !rigid && !reducedMotion()) {
-    const sheet = outgoing || incoming;
-    if (sheet) {
-      const fold = document.createElement("span");
-      fold.className = "page-fold";
-      fold.setAttribute("aria-hidden", "true");
-      fold.dataset.edge = (wide.matches ? sheet.classList.contains("--left") : !forward) ? "left" : "right";
-      fold.dataset.corner = pointer.upper ? "top" : "bottom";
-      sheet.append(fold);
-      motion.fold = fold;
-    }
-  }
+  if (!rigid && !reducedMotion()) motion.curl=createFold(motion,wide.matches);
   pages.setAttribute("aria-busy", "true");
   paint(0);
   sound(rigid ? "hinge" : "lift");
@@ -341,14 +329,7 @@ function paint(t) {
     sound("sweep");
   }
   m.progress = t;
-  if (m.fold) {
-    // The lifted back of the sheet grows with the drag and flattens at the end.
-    const curl = Math.sin(Math.PI * t);
-    m.fold.style.setProperty("--fold-x", (6 + curl * 68) + "%");
-    m.fold.style.setProperty("--fold-y", (4 + curl * (32 + 13 * (m.slant || 0))) + "%");
-    m.fold.style.setProperty("--fold-opacity", String(Math.min(1, curl * 4)));
-  }
-  const bend = m.rigid ? 0 : Math.sin(Math.PI * t) * (3 + (m.slant || 0) * 5);
+  if (m.curl) return m.curl(t);
   const angle = wide.matches ? 180 : 95;
   const sign = m.forward ? -1 : 1;
   for (const [node, degree] of [
@@ -357,14 +338,9 @@ function paint(t) {
   ]) {
     if (!node) continue;
     node.style.zIndex = 3;
-    node.style.transform =
-      "rotateY(" +
-      degree +
-      "deg) skewY(" +
-      (degree < 0 ? bend : -bend) +
-      "deg)";
+    node.style.transform = "rotateY("+degree+"deg)";
     node.style.setProperty("--shade", Math.sin(Math.PI * t) * 0.55);
-    node.style.setProperty("--curl", (50 - bend * 3) + "%");
+
   }
 }
 function finish(commit) {
@@ -391,7 +367,7 @@ function settle(commit) {
     finish(commit);
     return;
   }
-  const duration = (current.rigid ? 740 : 620) * Math.abs(to - from);
+  const duration = (current.rigid ? 740 : 620) * prefs.speed / 100 * Math.abs(to - from);
   const start = performance.now();
   function animate(now) {
     if (motion !== current) return;
@@ -435,7 +411,6 @@ pages.onpointerdown = (e) => {
     y: e.clientY,
     width: box.width,
     height: box.height,
-    upper: e.clientY < box.top + box.height * 0.5,
     forward,
     started: performance.now(),
   };
@@ -489,7 +464,7 @@ function release(e) {
     Math.abs(dx) > Math.abs(dy) &&
     (travel >= p.width * 0.30 || (travel >= Math.max(24, p.width * 0.16) && speed >= 0.48));
   if (motion) settle(commit);
-  else if (released && (tap || commit)) turn(p.forward);
+  else if (released && ((tap && prefs.tap) || commit)) turn(p.forward);
 }
 pages.onpointerup =
   pages.onpointercancel =
@@ -691,7 +666,7 @@ async function prepare() {
 
     tick();
     timer = setInterval(tick, 90);
-    if (reducedMotion()) resolve();
+    if (reducedMotion() || !prefs.intro) resolve();
   });
   await Promise.race([countdown, skipped]);
   clearInterval(timer);

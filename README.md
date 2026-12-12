@@ -20,7 +20,7 @@ O primeiro livro de **Kauê Igor** ainda não tem título definitivo. Por enquan
 
 <div align="center">
 
-<img src="docs/leitor.webp" width="75%" alt="O livro aberto na primeira dupla de páginas de teste"> <img src="docs/celular.webp" width="21.6%" alt="Vista da estante no celular">
+<img src="docs/folha.webp" width="75%" alt="A página dobrada durante um arraste no leitor"> <img src="docs/celular.webp" width="21.6%" alt="Vista da estante no celular">
 
 [Ver uma pista](docs/misterio.webp)　 ·　 [**Explorar a biblioteca**](https://ykauttiz.github.io/biblioteca/)　 ·　 [Ver a abertura alternativa](https://ykauttiz.github.io/biblioteca/?abertura=acervo)
 
@@ -41,9 +41,30 @@ A [prévia em texto](leitura.html) não precisa de JavaScript e pode ser aberta 
 | Ative o modo foco no leitor | O cenário escurece e os controles ficam discretos enquanto você lê. Toque fora da página, use Tab ou saia do modo com Esc. |
 | Toque no alto-falante | Ative ou silencie todos os sons. Em uma visita nova, o som fica desligado até você ativá-lo. |
 | Toque na engrenagem | Escolha tamanho da letra, tom do papel, qualidade, movimento reduzido e volumes separados. |
-| Consulte o relógio da estante | Veja a hora do aparelho convertida para o fuso de Brasília. |
+| Consulte o relógio da estante | Veja a hora de Brasília na estante e no leitor. Os segundos são opcionais. |
 | Selecione a assinatura no rodapé | Leia a apresentação de Kauê Igor. |
 | Escolha **Estante** ou pressione Esc | O livro volta ao lugar. |
+
+## Quatro tempos de leitura
+
+<img align="right" width="185" src="docs/ajustes.webp" alt="Menu de configuração da trilha sonora">
+
+Abra a engrenagem, escolha **Áudio** e toque no alto-falante. Em **Automática**, uma música dá lugar à próxima aos poucos, no horário de Brasília. Para ouvir a madrugada à luz do dia, selecione **Madrugada**.
+
+| Início | Faixa instrumental | Pulso |
+| --- | --- | --- |
+| 00h | [Casa adormecida](assets/music/madrugada.mp3) | 54 bpm |
+| 06h | [Primeira luz](assets/music/manha.mp3) | 78 bpm |
+| 12h | [Janelas abertas](assets/music/tarde.mp3) | 88 bpm |
+| 18h | [Depois da chuva](assets/music/noite.mp3) | 66 bpm |
+
+As quatro peças foram compostas para o projeto. Só a faixa escolhida é solicitada quando o áudio está ativo. A música para quando a aba fica em segundo plano. Para ouvir apenas o papel, deixe o volume da música em zero.
+
+**Leitura** permite ajustar a letra de 80% a 155%, o espaço entre linhas, a fonte, o papel e a duração da virada. Desative **Virar com um toque** para folhear por arraste, botões ou teclado.
+
+**Visual** reúne qualidade automática, baixa, média ou alta, partículas, tremor, relógio, dicas, abertura e animações. O leitor respeita o movimento reduzido do sistema.
+
+<br clear="all">
 
 <details>
 <summary><strong>Oficina de encadernação · arte e movimento</strong></summary>
@@ -54,9 +75,9 @@ A contagem varia de cinco a oito segundos. O botão de pular dispensa a espera a
 
 - [Estante](shelf.js) — a textura da madeira e as dimensões das lombadas usam uma sequência determinística. Tab percorre os grupos e as setas laterais alternam entre lombadas. Enter revela a pista.
 - [Capa](style.css) — tipografia Cormorant Garamond, [andorinhas](assets/andorinha.svg) e [fio](assets/fio.svg) em traços vetoriais.
-- [Leitor](app.js) — cada virada usa faces inteiras em CSS 3D. A posição de leitura só muda quando a animação termina. Ao arrastar, a dobra e a sombra seguem a progressão do gesto. Soltar cedo ou cancelar deixa a página no lugar. Durante uma animação, os botões guardam somente a última intenção. Fechar o leitor cancela a fila.
+- [Leitor](app.js) — a capa gira em 3D. A [dobra da folha](fold.js) recorta a página e reflete o verso conforme a posição e a direção do gesto. A posição de leitura só muda quando a animação termina. Ao arrastar, a dobra e a sombra seguem a progressão do gesto. Soltar cedo ou cancelar deixa a página no lugar. Durante uma animação, os botões guardam somente a última intenção. Fechar o leitor cancela a fila.
 - [Som](sound.js) — envelopes curtos, ruído filtrado e notas sintetizadas com Web Audio. A abertura começa em silêncio. Escolha **Ouvir abertura** para ativá-la. Navegadores que pausam o contexto ao trocar de app podem exigir um novo gesto. O gesto de virar uma folha controla o início, a passagem pelo meio e o pouso do papel.
-- [Ajustes](preferences.js) — preferências locais, relógio no fuso de Brasília e quatro atmosferas. A trilha é opcional, gerada no navegador e pausada em segundo plano; o relógio depende da hora do aparelho.
+- [Ajustes](preferences.js) — o [painel](controls.js) salva preferências neste navegador. O relógio usa America/Sao_Paulo e confere a hora no servidor a cada 15 minutos e ao voltar à aba. Sem resposta válida, usa a hora do dispositivo com a última correção disponível.
 - [Teste](tests/reader.py) — abertura, volumes bloqueados, marcador, arraste, toques fora da folha, rajadas de comandos, capa, contracapa e reabertura.
 
 </details>
@@ -77,6 +98,7 @@ python -m pip install playwright
 python -m playwright install chromium
 python tests/reader.py
 python tests/edge_cases.py
+python tests/preferences.py
 ```
 
 O teste simula 1280 × 800, 390 × 844, 320 × 568 e 844 × 390. A variável opcional `CHROMIUM` aceita o caminho para um executável instalado.
