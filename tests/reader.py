@@ -66,6 +66,13 @@ with sync_playwright() as playwright:
         first = "1 – 2 / 6" if w == 1280 else "1 / 6"
         second = "3 – 4 / 6" if w == 1280 else "2 / 6"
         expect(counter).to_have_text(first)
+        page.click("#index-open")
+        expect(page.locator("#index-links button")).to_have_count(6)
+        page.locator("#index-links button").nth(4).click()
+        expect(counter).to_contain_text("5")
+        page.click("#index-open")
+        page.locator("#index-links button").first.click()
+        expect(counter).to_have_text(first)
         page.locator("#reader .preferences").click()
         expect(page.locator("#preferences")).to_be_visible()
         expect(page.locator("#pref-size")).to_have_value("155")

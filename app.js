@@ -251,6 +251,9 @@ function syncRibbon(sheet) {
 function update() {
   const indices = pair(position).filter((n) => n !== null);
   const marked = bookmark > 0 && indices.includes(bookmark);
+  $("#index-open").disabled = opening;
+  const progress = position === last ? 1 : Math.max(...indices) / sample.length;
+  $("#index-open").style.setProperty("--read", (progress * 100) + "%");
   $("#prev").disabled = opening || position === 0;
   $("#next").disabled = opening || position === last;
   $("output").textContent =
@@ -259,6 +262,7 @@ function update() {
       : position === last
         ? "Fim"
         : indices.join(" – ") + " / " + sample.length;
+  $("#index-open").setAttribute("aria-label","Abrir índice de páginas · " + $("output").textContent);
   $("#mark").disabled = opening || position === 0 || position === last;
   $("#mark").setAttribute("aria-pressed", marked);
   $("#mark").setAttribute(
@@ -294,6 +298,34 @@ $("#restart").onclick = () => {
   $("#hint").textContent = "Capa · Seu marcador foi mantido";
   sound("place");
 };
+$("#index-open").onclick = () => {
+  if (opening || pointer || motion) return;
+  const menu = $("#page-index");
+  const links = sample.map(([title], index) => {
+    const page = index + 1;
+    const link = document.createElement("button");
+    link.type = "button";
+    link.textContent = String(page).padStart(2,"0") + "   " + title + (bookmark === page ? " · fita" : "");
+    if (page === focusPage) link.setAttribute("aria-current","page");
+    link.onclick = () => {
+      menu.close();
+      if (!reader.open || opening || pointer || motion) return;
+      const target = spread(page);
+      if (target === position) {
+        focusPage = page;
+        update();
+      } else {
+        begin(target,page);
+        settle(true);
+      }
+      $("#hint").textContent = "Página " + page + " · " + title;
+    };
+    return link;
+  });
+  $("#index-links").replaceChildren(...links);
+  menu.showModal();
+};
+reader.addEventListener("close", () => $("#page-index").close());
 function begin(target, requestedPage = target, fromShelf = false) {
   const forward = target > position;
   let outgoing, incoming;

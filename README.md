@@ -46,6 +46,8 @@ Três prateleiras, uma capa de marfim e duas andorinhas. Abra o livro em cores p
 
 </details>
 
+Toque no número da página para abrir o **índice da prévia**. Escolha uma das seis páginas pelo título. A linha sob a numeração acompanha a posição de leitura e a fita permanece onde você a deixou.
+
 ## Uma trilha para cada horário
 
 <img align="right" width="185" src="docs/ajustes.webp" alt="Menu de configuração da trilha sonora">

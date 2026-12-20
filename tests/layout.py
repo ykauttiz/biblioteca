@@ -23,6 +23,8 @@ def audit(page, selector):
         if (r.left < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5 || r.top < -0.5)
           errors.push("clip " + name(n));
         for (const m of nodes.slice(nodes.indexOf(n) + 1)) {
+          // Texto interno e botão formam um único alvo de toque.
+          if (n.contains(m) || m.contains(n)) continue;
           const a = m.getBoundingClientRect();
           if (Math.min(r.right,a.right) - Math.max(r.left,a.left) > 1 &&
               Math.min(r.bottom,a.bottom) - Math.max(r.top,a.top) > 1)

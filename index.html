@@ -13,14 +13,14 @@
       content="Biblioteca de Kauê Igor. Conheça a prévia interativa do primeiro livro sobre o amor."
     />
     <link rel="icon" href="assets/marca.svg" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=b58686101079" />
 
     <script defer src="shelf.js"></script>
     <link rel="stylesheet" href="preferences.css" />
     <script defer src="fold.js"></script>
     <script defer src="preferences.js"></script>
     <script defer src="sound.js"></script>
-    <script defer src="app.js"></script>
+    <script defer src="app.js?v=d531df6c0f1e"></script>
     <script defer src="controls.js"></script>
   </head>
   <body>
@@ -157,7 +157,7 @@
           title="Página anterior"
           aria-label="Página anterior"
         ></button
-        ><output></output
+        ><button type="button" id="index-open" title="Índice de páginas" aria-label="Abrir índice de páginas" aria-haspopup="dialog"><output></output></button
         ><button
           class="circle"
           id="next"
@@ -174,6 +174,11 @@
       </div>
       <time class="clock" title="Horário de Brasília"></time>
       <div id="hint" role="status">Toque ou arraste a página para folhear</div>
+    </dialog>
+    <dialog id="page-index" aria-labelledby="index-title">
+      <h2 id="index-title">Índice da prévia</h2>
+      <div id="index-links"></div>
+      <form method="dialog"><button type="submit">Voltar à leitura</button></form>
     </dialog>
     <dialog id="preferences" aria-labelledby="pref-title">
       <div class="prefHead">
