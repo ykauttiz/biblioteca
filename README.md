@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="assets/marca.svg" width="47" alt="">
+<img src="assets/marca.svg" width="48" alt="">
 
 # Biblioteca
 
 *Há um livro fora de ordem. É o único em cores.*
 
-[**Entrar na estante →**](https://ykauttiz.github.io/biblioteca/)
+[**Entrar na estante ↗**](https://ykauttiz.github.io/biblioteca/)　·　[Leitura em texto](https://ykauttiz.github.io/biblioteca/leitura.html)　·　[Abertura alternativa](https://ykauttiz.github.io/biblioteca/?abertura=acervo)
 
 [![Uma capa de papel marfim entre lombadas cinza. Duas andorinhas vermelhas atravessam um fio.](docs/estante.webp)](https://ykauttiz.github.io/biblioteca/)
 
@@ -14,23 +14,22 @@
 
 </div>
 
-Três prateleiras. Um único volume em cores. Toque na capa de marfim para entrar ou experimente uma lombada cinza para descobrir uma pista.
+Três prateleiras, uma capa de marfim e duas andorinhas. Abra o livro em cores para folhear seis páginas de teste. As lombadas cinza escondem pistas sobre os próximos volumes. O primeiro livro de **Kauê Igor** ainda não tem título definitivo.
 
-O primeiro livro de **Kauê Igor** ainda não tem título definitivo. Por enquanto, há seis páginas de teste para folhear. As lombadas cinza guardam lugar para as próximas obras do autor. A leitura é aberta, sem cadastro.
+## Primeira leitura
+
+1. Abra a capa clara. Arraste uma folha pela borda ou use as setas do teclado.
+2. Toque no marcador e volte à estante. Ao reabrir o livro, procure a fita na página guardada.
+3. Escolha uma lombada cinza para revelar [uma pista](docs/misterio.webp). Se preferir ler sem animação, use a [versão em texto](leitura.html), que funciona sem JavaScript.
 
 <div align="center">
 
-<img src="docs/folha.webp" width="75%" alt="A página dobrada durante um arraste no leitor"> <img src="docs/celular.webp" width="21.6%" alt="Vista da estante no celular">
-
-[Ver uma pista](docs/misterio.webp)　 ·　 [**Explorar a biblioteca**](https://ykauttiz.github.io/biblioteca/)　 ·　 [Ver a abertura alternativa](https://ykauttiz.github.io/biblioteca/?abertura=acervo)
+<img src="docs/folha.webp" width="75%" alt="Dobra da página durante o arraste"> <img src="docs/celular.webp" width="21.6%" alt="Estante na tela do celular">
 
 </div>
 
-[Ideias e próximos volumes](docs/ideias.md)
-
-A [prévia em texto](leitura.html) não precisa de JavaScript e pode ser aberta mesmo se o leitor animado não carregar.
-
-## Dentro da estante
+<details>
+<summary><strong>Gestos, teclado e modo foco</strong></summary>
 
 | Gesto | O que acontece |
 | --- | --- |
@@ -45,7 +44,9 @@ A [prévia em texto](leitura.html) não precisa de JavaScript e pode ser aberta 
 | Toque em Kauê Igor acima da estante ou no © do rodapé | Leia a apresentação de Kauê Igor. |
 | Escolha **Estante** ou pressione Esc | O livro volta ao lugar. |
 
-## Quatro tempos de leitura
+</details>
+
+## Uma trilha para cada horário
 
 <img align="right" width="185" src="docs/ajustes.webp" alt="Menu de configuração da trilha sonora">
 
@@ -66,6 +67,10 @@ As quatro peças foram compostas para o projeto. Só a faixa escolhida é solici
 
 <br clear="all">
 
+## Nos bastidores
+
+[Ideias e próximos volumes](docs/ideias.md) · [Auditoria do leitor](docs/auditoria.md)
+
 <details>
 <summary><strong>Oficina de encadernação · arte e movimento</strong></summary>
 
@@ -85,10 +90,10 @@ A contagem varia de cinco a oito segundos. O botão de pular dispensa a espera a
 <details>
 <summary><strong>Executar e testar</strong></summary>
 
-Rode na raiz do projeto e acesse [localhost:8000](http://localhost:8000).
+Rode na raiz do projeto e acesse [127.0.0.1:8000](http://127.0.0.1:8000).
 
 ```sh
-python -m http.server 8000
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
 Em outro terminal, execute o teste de navegador.
