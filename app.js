@@ -98,6 +98,7 @@ for (let i = 0; i < 24; i++) {
   $("#stars").append(star);
 }
 volume.onpointermove = (e) => {
+  if (reducedMotion() || e.pointerType !== "mouse") return;
   const box = volume.getBoundingClientRect();
   volume.style.setProperty(
     "--y",
@@ -108,6 +109,10 @@ volume.onpointermove = (e) => {
     (0.5 - (e.clientY - box.top) / box.height) * 19 + "deg",
   );
 };
+volume.addEventListener("pointerleave", () => {
+  volume.style.removeProperty("--x");
+  volume.style.removeProperty("--y");
+});
 $("#signature").onclick = $("#author-name").onclick = () => {
   dismiss();
   sound("click");
@@ -407,12 +412,16 @@ function settle(commit) {
     finish(commit);
     return;
   }
-  const duration = (current.rigid ? 740 : 620) * prefs.speed / 100 * Math.abs(to - from);
+  // Smooth a short release without stretching a nearly finished drag.
+  const distance = Math.abs(to - from);
+  const duration = Math.max(1, (current.rigid ? 710 : 560) * prefs.speed / 100 * Math.sqrt(distance));
   const start = performance.now();
   function animate(now) {
     if (motion !== current) return;
     const t = Math.min(1, Math.max(0, (now - start) / duration));
-    paint(from + (to - from) * (t * t * (3 - 2 * t)));
+    // A dragged page already has momentum. A tap must first lift the paper.
+    const phase = from > 0 ? 1 - (1 - t) ** 3 : t * t * (3 - 2 * t);
+    paint(from + (to - from) * phase);
     if (t < 1) current.frame = requestAnimationFrame(animate);
     else finish(commit);
   }
@@ -647,7 +656,7 @@ function openReader() {
       },
       { transform: "none" },
     ],
-    { duration: 1140, easing: "cubic-bezier(.32,.04,.26,1)", fill: "both" },
+    { duration: 990, easing: "cubic-bezier(.29,.06,.23,1)", fill: "both" },
   );
   flight.onfinish = reveal;
 }
