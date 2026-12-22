@@ -33,7 +33,7 @@
     <script defer src="controls.js?v=leitor-3"></script>
     <link rel="stylesheet" href="caderno.css?v=4" />
     <script defer src="caderno.js?v=5"></script>
-    <link rel="stylesheet" href="editorial.css?v=1" />
+    <link rel="stylesheet" href="editorial.css?v=2" />
   </head>
   <body>
     <main inert>
@@ -58,6 +58,7 @@
         </nav>
       </header>
       <section class="heading">
+        <div class="editorial-title">
         <span class="editorial-kicker" aria-hidden="true">ACERVO LITERÁRIO · EDIÇÃO DIGITAL</span>
         <h1>
           <button
@@ -70,6 +71,7 @@
           </button>
         </h1>
         <p class="editorial-caption">Histórias para ler devagar.</p>
+        </div>
       </section>
       <div class="case" role="group" aria-label="Acervo">
         <section class="shelf" aria-label="Prateleira superior">
@@ -78,6 +80,7 @@
         </section>
         <section class="shelf featured" aria-label="Prateleira de destaque">
           <div class="set"></div>
+          <span class="shelf-glimmer" aria-hidden="true"></span>
           <button id="volume" aria-label="O lado das setas · Abrir livro">
             <span class="cover"></span>
           </button>

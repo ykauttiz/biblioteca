@@ -53,7 +53,7 @@ with sync_playwright() as pw:
     page.click('[data-desk-tab="data"]')
     page.once('dialog', lambda dialog: dialog.accept())
     page.click('#desk-clear')
-    page.reload()
+    page.goto((ROOT / 'index.html').as_uri())
     page.wait_for_selector('main.ready')
     page.click('#desk-open')
     expect(page.locator('#desk-progress')).to_contain_text('Sua leitura começa aqui')

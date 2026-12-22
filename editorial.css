@@ -29,3 +29,24 @@ main #stars b{animation-iteration-count:3}
 @media(max-width:700px){dialog::backdrop,#desk::backdrop{backdrop-filter:none}}
 @media(prefers-reduced-motion:reduce){main #stars b,main .cover:after{animation:none!important}}
 :root[data-quality="low"] main #stars b,:root[data-motion="reduced"] main #stars b{animation:none}
+
+/* Motion layer: decorative only, never changes book geometry. */
+.editorial-title{display:grid;justify-items:center;gap:3px;min-width:0}
+.editorial-title h1{margin:0}
+.shelf-glimmer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.shelf-glimmer::before{content:"";position:absolute;inset:0;width:35%;background:linear-gradient(100deg,transparent,#e8b87724,transparent);opacity:0;transform:translateX(-120%)}
+@keyframes editorial-glimmer{0%{opacity:0;transform:translateX(-120%)}25%{opacity:1}85%{opacity:.5}100%{opacity:0;transform:translateX(390%)}}
+@keyframes editorial-reveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes editorial-dialog{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes editorial-halo{0%,100%{opacity:.55}50%{opacity:1}}
+:root:not([data-motion="reduced"],[data-quality="low"]) .ready .shelf-glimmer::before{animation:editorial-glimmer 2.8s .65s both}
+:root:not([data-motion="reduced"],[data-quality="low"]) .ready #volume::after{animation:editorial-halo 3s 2}
+:root:not([data-motion="reduced"]) .ready .editorial-kicker{animation:editorial-reveal .65s .25s both}
+:root:not([data-motion="reduced"]) .ready .editorial-caption{animation:editorial-reveal .65s .5s both}
+:root:not([data-motion="reduced"]) :is(#desk,#author,#preferences)[open]{animation:editorial-dialog .28s var(--ease) both}
+:root:not([data-motion="reduced"]) #desk section:not([hidden]){animation:editorial-reveal .2s ease-out both}
+@media(hover:hover) and (pointer:fine){#desk button:not(:disabled){transition:background-color .18s,border-color .18s,transform .18s}#desk button:not(:disabled):hover{transform:translateY(-1px)}#desk button:not(:disabled):active{transform:translateY(0)}}
+@media(max-height:850px){.editorial-title{gap:1px}.editorial-caption{display:none}}
+@media(max-height:680px){.editorial-kicker{display:none}}
+@media(prefers-reduced-motion:reduce){.shelf-glimmer{display:none}}
+:root[data-motion="reduced"] .shelf-glimmer,:root[data-quality="low"] .shelf-glimmer{display:none}
