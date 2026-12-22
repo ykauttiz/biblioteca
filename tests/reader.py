@@ -5,7 +5,8 @@ from pathlib import Path
 import json
 from playwright.sync_api import sync_playwright, expect
 
-PAGE_COUNT = len(json.loads((Path(__file__).resolve().parents[1] / "obra.js").read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))["pages"])
+EDITION = json.loads((Path(__file__).resolve().parents[1] / "obra.js").read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))
+PAGE_COUNT = len(EDITION["pages"])
 
 url = os.getenv("BIBLIOTECA_URL") or (Path(__file__).resolve().parents[1] / "index.html").as_uri()
 with sync_playwright() as playwright:
@@ -72,7 +73,7 @@ with sync_playwright() as playwright:
         page.click("#index-open")
         expect(page.locator("#index-links button")).to_have_count(7)
         page.locator("#index-links button").nth(4).click()
-        expect(counter).to_contain_text("45")
+        expect(counter).to_contain_text(str(EDITION["chapters"][4][0]))
         page.click("#index-open")
         page.locator("#index-links button").first.click()
         expect(counter).to_have_text(first)

@@ -7,9 +7,9 @@ from zipfile import ZipFile
 
 root = Path(__file__).resolve().parents[1]
 book = root / "obra"
-edition = json.loads((root / "obra.js").read_text().split("=", 1)[1].strip().rstrip(";"))
+edition = json.loads((root / "obra.js").read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))
 pages = edition["pages"]
-plain = (root / "leitura.html").read_text()
+plain = (root / "leitura.html").read_text(encoding="utf-8")
 source = sorted(book.glob("[0-9][0-9].txt"))
 assert len(source) == len(edition["chapters"])
 assert len(pages) % 2 == 0
@@ -25,7 +25,7 @@ with ZipFile(book / "o-lado-das-setas.epub") as epub:
     assert epub.testzip() is None
     assert epub.read("EPUB/media/capa.jpg") == (book / "capa.jpg").read_bytes()
     for n, (file, (start, label)) in enumerate(zip(source, edition["chapters"]), 1):
-        title, *text = file.read_text().strip().split("\n\n")
+        title, *text = file.read_text(encoding="utf-8").strip().split("\n\n")
         text = [" ".join(p.split()) for p in text]
         assert label.endswith(title) and start % 2 == 1
         group = [html for chapter, html in pages if chapter == label]

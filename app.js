@@ -119,7 +119,8 @@ syncFullscreen();
 $("#author").onclose = () => sound("click");
 let bookmark = 0;
 const stage = $("#stage");
-const key = "biblioteca-setas-v1";
+// Page numbers changed in the final edition. Do not silently reuse an old folio.
+const key = "biblioteca-setas-final-v2";
 try {
   bookmark = Number(localStorage.getItem(key)) || 0;
 } catch {}
@@ -137,6 +138,7 @@ let position = 0,
   pointer = null,
   pending = null,
   flight = null;
+let readerClean = true;
 function spread(n) {
   return wide.matches && n > 0 && n < last && n % 2 === 0 ? n - 1 : n;
 }
@@ -223,6 +225,9 @@ reader.addEventListener("cancel", e => {
   if (reader.classList.contains("focused")) {
     e.preventDefault();
     setFocusMode(false);
+  } else {
+    e.preventDefault();
+    closeReader();
   }
 });
 function syncRibbon(sheet) {
@@ -331,12 +336,35 @@ $("#index-open").onclick = () => {
   menu.scrollTop=0;
   sound("click");
 };
-reader.addEventListener("close", () => $("#page-index").close());
+
 function begin(target, requestedPage = target, fromShelf = false) {
   rememberScroll();
   const forward = target > position;
+  const rigid = [position, target].some(n => n === 0 || n === last);
   let outgoing, incoming;
   pages.replaceChildren();
+  if (rigid) {
+    // A cover is a rigid board, not a curled paper leaf. Crossfade whole
+    // spreads so both book ends work on a phone and on a double spread.
+    const make = (n, layer) => pair(n).map((p, i) => {
+      const el = face(p, wide.matches && i === 0 ? "--left" : "--right");
+      if (el) {
+        el.classList.add(layer);
+        el.setAttribute("aria-hidden", "true");
+        el.inert = true;
+      }
+      return el;
+    }).filter(Boolean);
+    const previousFaces = make(position, "rigid-from");
+    const nextFaces = make(target, "rigid-to");
+    motion = {target, requestedPage, fromShelf, forward, rigid, previousFaces,
+      nextFaces, progress: 0, frame: 0, curl: null};
+    $("#index-open").disabled = $("#mark").disabled = $("#restart").disabled = true;
+    pages.setAttribute("aria-busy", "true");
+    paint(0);
+    sound("hinge");
+    return;
+  }
   if (wide.matches) {
     const [l, r] = pair(position),
       [nl, nr] = pair(target);
@@ -350,7 +378,6 @@ function begin(target, requestedPage = target, fromShelf = false) {
     if (forward) outgoing = sheet;
     else incoming = sheet;
   }
-  const rigid = [position, target].some((n) => n === 0 || n === last);
   motion = {
     target,
     requestedPage,
@@ -371,6 +398,14 @@ function begin(target, requestedPage = target, fromShelf = false) {
 }
 function paint(t) {
   const m = motion;
+  if (!m) return;
+  if (m.rigid) {
+    const progress = Math.max(0, Math.min(1, t));
+    m.progress = progress;
+    for (const el of m.previousFaces) el.style.opacity = String(1 - progress);
+    for (const el of m.nextFaces) el.style.opacity = String(progress);
+    return;
+  }
   if (!m.rigid && !m.swept && t >= 0.34) {
     m.swept = true;
     sound("sweep");
@@ -485,6 +520,7 @@ pages.onpointermove = (e) => {
       destination(pointer.forward) === position
     ) {
       pointer = null;
+      if (pages.hasPointerCapture(e.pointerId)) pages.releasePointerCapture(e.pointerId);
       return;
     }
     begin(destination(pointer.forward));
@@ -537,7 +573,11 @@ function stop() {
   if (activePointer && pages.hasPointerCapture(activePointer.id)) {
     pages.releasePointerCapture(activePointer.id);
   }
-  if (motion) finish(false);
+  // Do not call finish(): that redraws and dispatches a queued turn.
+  // The caller either draws a new settled spread or empties the dialog.
+  if (motion) cancelAnimationFrame(motion.frame);
+  motion = null;
+  pages.removeAttribute("aria-busy");
   if (flight) {
     flight.onfinish = null;
     flight.cancel();
@@ -548,7 +588,7 @@ function stop() {
 function reset() {
   if (!reader.open) return;
   if (!motion) rememberScroll();
-  const desired = opening ? bookmark || 1 : motion?.fromShelf ? motion.requestedPage : focusPage;
+  const desired = opening ? bookmark || 1 : motion?.fromShelf ? motion.requestedPage : position === 0 || position === last ? position : focusPage;
   stop();
   focusPage = desired;
   position = spread(desired);
@@ -557,7 +597,7 @@ function reset() {
 }
 wide.addEventListener("change", reset);
 function interruptGesture() {
-  if (pointer) reset();
+  if (pointer || motion || opening) reset();
 }
 window.addEventListener("blur", interruptGesture);
 document.addEventListener("visibilitychange", () => {
@@ -577,38 +617,43 @@ function refreshMotionPreference() {
 }
 motionMedia.addEventListener("change", refreshMotionPreference);
 reader.addEventListener("reading-settings", refreshMotionPreference);
-$(".back").onclick = () => reader.close();
-reader.onclose = () => {
-  if (reader.open) return;
+function cleanupClosedReader() {
+  if (reader.open || readerClean) return;
+  readerClean = true;
   stop();
   offsets.clear();
+  if (menu.open) menu.close();
   setFocusMode(false);
+  clearTimeout(focusTimer);
   pages.replaceChildren();
+  position = 0;
+  focusPage = 1;
   volume.style.visibility = "";
-  if (!reducedMotion()) {
-    const landing = volume.animate(
-      [
-        { transform: "translateY(-16%) scale(1.24) rotateY(16deg)" },
-        { transform: "none" },
-      ],
-      { duration: 460, easing: "ease-out" },
-    );
-    landing.onfinish = () => {
-      if (!reader.open) sound("place");
-    };
-  } else sound("place");
-  volume.focus({ preventScroll: true });
-};
+  volume.style.removeProperty("--x");
+  volume.style.removeProperty("--y");
+  // Let the shelf keep its own natural pose. Avoid a second animation
+  // that can continue into the next reader session.
+  sound("place");
+  volume.focus({preventScroll: true});
+}
+function closeReader() {
+  if (!reader.open) return;
+  stop();
+  reader.close();
+  cleanupClosedReader();
+}
+$(".back").onclick = closeReader;
+reader.onclose = cleanupClosedReader;
 function openReader() {
   if (reader.open || opening) return;
   dismiss();
   stop();
   opening = true;
   sound("take");
-  volume.getAnimations().forEach((a) => a.cancel());
   const from = volume.querySelector(".cover").getBoundingClientRect();
   stageSize = null;
   reader.showModal();
+  readerClean = false;
   position = focusPage = 0;
   draw(0);
   update();
@@ -617,8 +662,12 @@ function openReader() {
   const dx = from.x + from.width / 2 - box.x - box.width / 2;
   const dy = from.y + from.height / 2 - box.y - box.height / 2;
   function reveal() {
-    if (!reader.open) return;
-    flight = null;
+    if (!reader.open || !opening) return;
+    if (flight) {
+      flight.onfinish = null;
+      flight.cancel();
+      flight = null;
+    }
     opening = false;
     const desired = bookmark || 1;
     begin(spread(desired), desired, true);
@@ -663,7 +712,8 @@ function openReader() {
     ],
     { duration: 990, easing: "cubic-bezier(.29,.06,.23,1)", fill: "both" },
   );
-  flight.onfinish = reveal;
+  const activeFlight = flight;
+  flight.onfinish = () => { if (flight === activeFlight) reveal(); };
 }
 volume.onclick = openReader;
 // A featured intro and a neutral collection intro share the same loading gate.
