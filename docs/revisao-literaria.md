@@ -35,3 +35,5 @@ A geração nesta revisão confere, em memória, que as páginas reconstituem to
 EPUB: gerado (777256 bytes).
 
 Segunda conferência: fotografia do ônibus e exposição em sequência cronológica; localização do computador esclarecida; desfecho sem repetição de movimento. Todos os 15 CRCs do EPUB anterior verificados e EPUB reempacotado a partir dos mesmos parágrafos.
+
+Ajustes técnicos: os quatro testes com contador fixo agora calculam o total a partir de obra.js; o gerador explicita UTF-8 também no Windows. A mudança foi preparada para revisão, sem alterar a branch main. Os testes de navegador ainda precisam ser executados.

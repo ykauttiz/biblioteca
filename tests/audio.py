@@ -2,9 +2,12 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import json
 from threading import Thread
 import os
 from playwright.sync_api import sync_playwright, expect
+
+PAGE_COUNT = len(json.loads((Path(__file__).resolve().parents[1] / "obra.js").read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))["pages"])
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -75,16 +78,16 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     page.locator(".spine").first.tap()
     audible("Lombada")
     page.tap("#volume")
-    expect(page.locator("output")).to_have_text("1 / 84")
+    expect(page.locator("output")).to_have_text(f"1 / {PAGE_COUNT}")
     page.wait_for_timeout(400)
     page.tap("#next")
     audible("Papel")
-    expect(page.locator("output")).to_have_text("2 / 84")
+    expect(page.locator("output")).to_have_text(f"2 / {PAGE_COUNT}")
     page.tap("#reader-sound")
     expect(page.locator("#sound")).to_have_attribute("aria-pressed","false")
     silent()
     page.tap("#prev")
-    expect(page.locator("output")).to_have_text("1 / 84")
+    expect(page.locator("output")).to_have_text(f"1 / {PAGE_COUNT}")
     silent()
     page.tap("#reader-sound")
     audible("Retomada")

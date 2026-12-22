@@ -2,8 +2,11 @@
 import mimetypes
 import os
 from pathlib import Path
+import json
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
+
+PAGE_COUNT = len(json.loads((Path(__file__).resolve().parents[1] / "obra.js").read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))["pages"])
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://biblioteca.test/"
@@ -67,7 +70,7 @@ with sync_playwright() as playwright:
         assert q.evaluate("audioStarts()") == 0
     q.locator("#volume").focus()
     q.keyboard.press("Enter")
-    expect(q.locator("output")).to_have_text("1 / 84")
+    expect(q.locator("output")).to_have_text(f"1 / {PAGE_COUNT}")
     gear = q.locator("#reader .preferences")
     gear.focus()
     q.keyboard.press("Enter")
@@ -76,7 +79,7 @@ with sync_playwright() as playwright:
     q.keyboard.press("Escape")
     expect(gear).to_be_focused()
     q.keyboard.press("ArrowRight")
-    expect(q.locator("output")).to_have_text("2 / 84")
+    expect(q.locator("output")).to_have_text(f"2 / {PAGE_COUNT}")
     assert q.evaluate("document.documentElement.scrollWidth===innerWidth")
     q.keyboard.press("Escape")
     expect(q.locator("#volume")).to_be_focused()
@@ -90,7 +93,7 @@ with sync_playwright() as playwright:
     q.click("#skip")
     expect(q.locator("#loader")).to_have_count(0)
     q.click("#volume")
-    expect(q.locator("output")).to_have_text("1 / 84")
+    expect(q.locator("output")).to_have_text(f"1 / {PAGE_COUNT}")
     box = q.locator("#pages").bounding_box()
     x, y = box["x"] + box["width"] * .84, box["y"] + box["height"] * .64
     q.mouse.move(x,y)
@@ -100,8 +103,8 @@ with sync_playwright() as playwright:
     q.set_viewport_size({"width":390,"height":703})
     expect(q.locator("#pages")).not_to_have_attribute("aria-busy","true")
     q.mouse.up()
-    expect(q.locator("output")).to_have_text("1 / 84")
+    expect(q.locator("output")).to_have_text(f"1 / {PAGE_COUNT}")
     q.click("#next")
-    expect(q.locator("output")).to_have_text("2 / 84")
+    expect(q.locator("output")).to_have_text(f"2 / {PAGE_COUNT}")
     q.close()
     print(ENGINE, "OK: texto sem JS, falha de script, áudio optativo, foco e interrupção de gesto.")

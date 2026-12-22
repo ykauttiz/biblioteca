@@ -3,8 +3,11 @@ import os
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import json
 from threading import Thread
 from playwright.sync_api import sync_playwright, expect
+
+PAGE_COUNT = len(json.loads((Path(__file__).resolve().parents[1] / "obra.js").read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))["pages"])
 
 root = Path(__file__).resolve().parents[1]
 handler = partial(SimpleHTTPRequestHandler, directory=str(root))
@@ -42,7 +45,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     page.wait_for_selector("main.ready")
     assert page.evaluate("[prefs.size,prefs.line,prefs.paper,prefs.quality,prefs.seconds,prefs.track]") == [155,155,'dark','high',True,'madrugada']
     page.tap("#volume")
-    expect(page.locator("output")).to_have_text("1 / 84")
+    expect(page.locator("output")).to_have_text(f"1 / {PAGE_COUNT}")
     box = page.locator("#pages").bounding_box()
     page.mouse.move(box['x']+box['width']*.95,box['y']+box['height']*.85)
     page.mouse.down()
@@ -50,14 +53,14 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     expect(page.locator(".lifted")).to_have_count(1)
     assert page.locator(".flat").evaluate("e=>e.style.clipPath.startsWith('polygon')")
     page.mouse.up()
-    expect(page.locator("output")).to_have_text("2 / 84")
+    expect(page.locator("output")).to_have_text(f"2 / {PAGE_COUNT}")
     assert page.locator("article").evaluate("e=>e.scrollHeight>e.clientHeight && getComputedStyle(e).overflowY==='auto'")
     page.locator("article").evaluate("e => e.scrollTop = 160")
     assert page.locator("article").evaluate("e=>e.scrollTop===160")
     page.click("#reader .gear")
     page.click("#defaults")
     page.click("#done")
-    expect(page.locator("output")).to_have_text("2 / 84")
+    expect(page.locator("output")).to_have_text(f"2 / {PAGE_COUNT}")
     assert page.evaluate("prefs.track==='auto' && prefs.size===100")
     assert not errors,errors
     print("OK — clock, audio, preferences and curl")
