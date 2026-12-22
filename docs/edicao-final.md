@@ -27,3 +27,10 @@ A edição usa relatos e trechos recuperáveis, não a totalidade das conversas 
 - Marcadores usam uma nova chave porque o conteúdo mudou de posição; a fita antiga não é reaproveitada numa página incorreta. Preferências de leitura permanecem.
 - Cache versionado de JS, CSS e texto. A capa original e o EPUB foram preservados quanto à identidade visual.
 - Teste de navegador criado, mas execução depende de acesso ao ambiente do projeto. Não confundir teste escrito com teste executado.
+
+## Verificação realizada após a gravação
+- 752 parágrafos correspondem, um a um, nos sete capítulos em TXT, leitor, HTML contínuo e EPUB.
+- 24.202 palavras, 100 páginas, sumário, assinatura única e fim conferidos.
+- CRC de 15 entradas do EPUB e identidade binária da capa conferidos.
+- Sintaxe JavaScript válida; 11 verificações de lógica executadas em ambiente simulado usando as funções reais do app.js: cancelamento de animação, gesto e fila, restauração da estante, limpeza idempotente, evento atrasado e transição sem rotação da capa.
+- A execução visual no Chromium ainda não foi confirmada. O teste tests/cover_regression.py foi incluído para quatro tamanhos e dois modos de movimento.
