@@ -9,6 +9,8 @@ on:
       - 'shelf.js'
       - 'fold.js'
       - 'controls.js'
+      - 'caderno.js'
+      - 'caderno.css'
       - 'sound.js'
       - 'preferences.js'
       - 'preferences.css'
@@ -38,6 +40,10 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Reader regression suite
         run: |
-          for test in reader edge_cases cover_regression preferences layout audio; do
-            python "tests/$test.py"
+          failed=0
+          for test in reader edge_cases cover_regression preferences layout audio caderno; do
+            echo "::group::$test"
+            python "tests/$test.py" || failed=1
+            echo "::endgroup::"
           done
+          exit "$failed"

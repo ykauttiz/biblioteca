@@ -77,6 +77,10 @@ As quatro peças foram compostas para o projeto. Só a faixa escolhida é solici
 
 26.147 palavras, 108 páginas interativas e quatorze capítulos. O texto foi reorganizado e recebeu sete novas cenas, preservando a abertura e o desfecho. [Notas da revisão ampliada](docs/edicao-ampliada.md).
 
+## Meu caderno
+
+Abra **Meu caderno** no rodapé ou **Busca e caderno de leitura** no índice do leitor. Busque palavras sem acentos, abra a página encontrada, copie trechos, registre e edite anotações particulares, retome o último ponto de leitura e estime o tempo restante. A fita manual continua independente. Os dados ficam neste navegador e podem ser exportados ou restaurados em JSON; não há conta, rastreamento nem sincronização remota.
+
 ## Nos bastidores
 
 [Ideias e próximos volumes](docs/ideias.md) · [Auditoria do leitor](docs/auditoria.md) · [Revisão literária](docs/revisao-literaria.md) · [Revisão autoral e desfecho](docs/revisao-autoral.md) · [Edição final](docs/edicao-final.md) · [Revisão de acabamento](docs/revisao-de-acabamento.md)
@@ -118,6 +122,7 @@ python tests/cover_regression.py
 python tests/preferences.py
 python tests/layout.py
 python tests/audio.py
+python tests/caderno.py
 ```
 
 Para atualizar o romance, edite os capítulos em [obra](obra) e execute `python obra/edicao.py --epub` com o Pandoc instalado. O teste `book.py` compara cada parágrafo com as três edições.

@@ -6,7 +6,8 @@ import json
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 
-PAGE_COUNT = len(json.loads((Path(__file__).resolve().parents[1] / "obra.js").read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))["pages"])
+EDITION = json.loads((Path(__file__).resolve().parents[1] / "obra.js").read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))
+PAGE_COUNT = len(EDITION["pages"])
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://biblioteca.test/"
@@ -39,8 +40,8 @@ with sync_playwright() as playwright:
         serve(q, ("app.js",) if scripts else ())
         q.goto(BASE)
         q.get_by_role("link", name="Ler em texto").click()
-        expect(q.get_by_role("heading", name="O lado das setas")).to_be_visible()
-        expect(q.get_by_role("heading", name="VII · O passageiro que faltava")).to_be_visible()
+        expect(q.get_by_role("heading", name="O lado das setas", exact=True)).to_be_visible()
+        expect(q.get_by_role("heading", name=EDITION["chapters"][-1][1], exact=True)).to_be_visible()
         q.close()
 
     q = browser.new_page(reduced_motion="reduce", viewport={"width":320,"height":568})

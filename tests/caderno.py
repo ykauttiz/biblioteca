@@ -1,0 +1,45 @@
+"""Regression: search, private notes, progress, export, and reload."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parents[1]
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce", accept_downloads=True)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto((ROOT / "index.html").as_uri())
+    page.wait_for_selector("main.ready")
+    page.click("#desk-open")
+    expect(page.locator("#desk")).to_be_visible()
+    page.fill("#desk-query", "onibus")
+    expect(page.locator("#desk-results article").first).to_be_visible()
+    page.locator("#desk-results button").first.click()
+    expect(page.locator("#reader")).to_be_visible()
+    page.wait_for_function("!opening && !motion && position > 0")
+    page.click("#next")
+    page.wait_for_function("!motion")
+    expected_page = page.evaluate("focusPage")
+    page.click("#index-open")
+    page.click("#desk-from-reader")
+    page.click('[data-desk-tab="notes"]')
+    page.fill("#desk-note", "<script>texto privado</script>")
+    page.click("#desk-save")
+    expect(page.locator("#desk-note-list")).to_contain_text("<script>texto privado</script>")
+    expect(page.locator("#desk-note-list script")).to_have_count(0)
+    page.click('[data-desk-tab="data"]')
+    with page.expect_download() as info:
+        page.click("#desk-export")
+    assert info.value.suggested_filename == "biblioteca-caderno.json"
+    page.reload()
+    page.wait_for_selector("main.ready")
+    page.click("#desk-open")
+    expect(page.locator("#desk-progress")).to_contain_text(f"Página {expected_page} de")
+    page.click('[data-desk-tab="notes"]')
+    expect(page.locator("#desk-note-list")).to_contain_text("texto privado")
+    page.click("#desk-resume")
+    page.wait_for_function("!opening && !motion")
+    assert page.evaluate("focusPage") == expected_page
+    assert not errors, errors
+    browser.close()
+print("OK — caderno, busca sem acentos, persistência, exportação e retomada")

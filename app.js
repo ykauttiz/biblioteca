@@ -139,6 +139,7 @@ let position = 0,
   pending = null,
   flight = null;
 let readerClean = true;
+let openingTarget = 1;
 function spread(n) {
   return wide.matches && n > 0 && n < last && n % 2 === 0 ? n - 1 : n;
 }
@@ -180,7 +181,7 @@ function face(n, side) {
     };
     article.onscroll = () => {
       track();
-      if (!motion && !opening && reader.open && pair(position).includes(n)) focusPage=n;
+      if (!motion && !opening && reader.open && pair(position).includes(n)) { focusPage=n; document.dispatchEvent(new Event("biblioteca-scroll")); }
     };
     track();
   }
@@ -269,6 +270,7 @@ function update() {
   $("#restart").disabled = opening;
   syncRibbon();
   $("#hint").textContent = "Role para ler · Deslize para virar · Número abre o índice";
+  document.dispatchEvent(new Event("biblioteca-position"));
 }
 $("#mark").onclick = () => {
   if (motion || pointer || opening) return;
@@ -299,7 +301,7 @@ $("#dedication").textContent=edition.dedication;
 $("#notice").textContent=edition.notice;
 function jumpTo(page) {
   if (!Number.isInteger(page) || page<1 || page>leaves.length) return;
-  menu.close();
+  if (menu.open) menu.close();
   if (!reader.open || opening || pointer || motion) return;
   const target = spread(page);
   if (target === position) {
@@ -561,6 +563,7 @@ pages.onpointerup =
 $("#prev").onclick = () => turn(false);
 $("#next").onclick = () => turn(true);
 reader.onkeydown = (e) => {
+  if (document.querySelector("#desk")?.open || menu.open || document.querySelector("#preferences")?.open) return;
   if (!e.target.closest("input,select,textarea") && ["ArrowRight", "ArrowLeft"].includes(e.key)) {
     e.preventDefault();
     if (!e.repeat) turn(e.key === "ArrowRight");
@@ -588,7 +591,7 @@ function stop() {
 function reset() {
   if (!reader.open) return;
   if (!motion) rememberScroll();
-  const desired = opening ? bookmark || 1 : motion?.fromShelf ? motion.requestedPage : position === 0 || position === last ? position : focusPage;
+  const desired = opening ? openingTarget : motion?.fromShelf ? motion.requestedPage : position === 0 || position === last ? position : focusPage;
   stop();
   focusPage = desired;
   position = spread(desired);
@@ -644,10 +647,11 @@ function closeReader() {
 }
 $(".back").onclick = closeReader;
 reader.onclose = cleanupClosedReader;
-function openReader() {
+function openReader(requestedPage) {
   if (reader.open || opening) return;
   dismiss();
   stop();
+  openingTarget = Number.isInteger(requestedPage) && requestedPage >= 1 && requestedPage <= leaves.length ? requestedPage : bookmark || 1;
   opening = true;
   sound("take");
   const from = volume.querySelector(".cover").getBoundingClientRect();
@@ -669,7 +673,7 @@ function openReader() {
       flight = null;
     }
     opening = false;
-    const desired = bookmark || 1;
+    const desired = openingTarget;
     begin(spread(desired), desired, true);
     settle(true);
   }
