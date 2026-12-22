@@ -79,7 +79,9 @@ As quatro peças foram compostas para o projeto. Só a faixa escolhida é solici
 
 ## Meu caderno
 
-Abra **Meu caderno** no rodapé ou **Busca e caderno de leitura** no índice do leitor. Busque palavras sem acentos, abra a página encontrada, copie trechos, registre e edite anotações particulares, retome o último ponto de leitura e estime o tempo restante. A fita manual continua independente. Os dados ficam neste navegador e podem ser exportados ou restaurados em JSON; não há conta, rastreamento nem sincronização remota.
+Abra **Meu caderno** no rodapé ou **Busca e caderno de leitura** no índice do leitor. Busque palavras sem acentos, abra a página encontrada, copie ou guarde trechos destacados, compartilhe links para páginas específicas, registre e edite anotações particulares, retome o último ponto de leitura e estime o tempo restante e consulte o número de páginas abertas. A fita manual continua independente. Os dados ficam neste navegador e podem ser exportados ou restaurados em JSON; as anotações também podem ser baixadas em TXT; não há conta, rastreamento nem sincronização remota.
+
+[Revisão técnica do leitor](docs/revisao-tecnica-v2.md)
 
 ## Nos bastidores
 

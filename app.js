@@ -641,6 +641,7 @@ function cleanupClosedReader() {
 }
 function closeReader() {
   if (!reader.open) return;
+  document.dispatchEvent(new Event("biblioteca-closing"));
   stop();
   reader.close();
   cleanupClosedReader();
@@ -793,6 +794,9 @@ async function prepare() {
   if (moveFocus) volume.focus({ preventScroll: true });
   sound("shelf");
   sound.ready();
-  setTimeout(() => loader.remove(), reducedMotion() ? 0 : 730);
+  setTimeout(() => {
+    loader.remove();
+    document.dispatchEvent(new Event("biblioteca-ready"));
+  }, reducedMotion() ? 0 : 730);
 }
 prepare();

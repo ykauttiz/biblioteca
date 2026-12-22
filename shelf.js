@@ -7,6 +7,7 @@ function buildShelf() {
   canvas.width = 900;
   canvas.height = 160;
   const ctx = canvas.getContext("2d");
+  if (!ctx) return;
   ctx.fillStyle = "#5d3926";
   ctx.fillRect(0, 0, 900, 160);
   for (let i = 0; i < 1500; i++) {
@@ -27,10 +28,9 @@ function buildShelf() {
       rand() > 0.5 ? "rgba(243,184,123,.085)" : "rgba(14,5,0,.13)";
     ctx.stroke();
   }
-  document.documentElement.style.setProperty(
-    "--grain",
-    "url(" + canvas.toDataURL() + ")",
-  );
+  try {
+    document.documentElement.style.setProperty("--grain", "url(" + canvas.toDataURL() + ")");
+  } catch { /* the CSS wood gradient remains usable */ }
 }
 buildShelf();
 const lock =

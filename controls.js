@@ -261,8 +261,11 @@ async function sync() {
   if (!/^https?:$/.test(location.protocol) || Date.now() - checked < 60000)
     return;
   checked = Date.now();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3000);
   try {
     const response = await fetch("index.html?clock=" + checked, {
+      signal: controller.signal,
       method: "HEAD",
       cache: "no-store",
     });
@@ -278,7 +281,7 @@ async function sync() {
       offset = stamp + 500 + age * 1000 - (now + checked) / 2;
       tick();
     }
-  } catch {}
+  } catch {} finally { clearTimeout(timeout); }
 }
 document.addEventListener("visibilitychange", () => {
   tick();

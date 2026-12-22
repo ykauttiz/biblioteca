@@ -10,3 +10,8 @@ Base 0c57cc3. A primeira suíte ampliada falhou por esperar sete capítulos em v
 
 ## Limites
 Dados locais não sincronizam dispositivos. A estimativa de leitura é aproximada. Exportação não inclui preferências globais nem fita manual. Testes de navegador, em especial os novos cenários, devem ser verificados no GitHub Actions. Não se afirma compatibilidade completa com leitores de tela ou aparelhos físicos.
+
+## Segunda passagem
+- Caderno disponível no rodapé também em celulares; resultados destacam a palavra localizada, permitem salvar o trecho e copiar links por página com identificador de edição. Estatística de páginas abertas, distinta de páginas efetivamente lidas; exportação TXT adicional.
+- A rolagem atualiza a memória imediatamente e grava com debounce; fechamento e pagehide preservam o estado. Links de uma edição incompatível não abrem uma página aleatória.
+- Validação numérica de preferências, fallback de textura sem Canvas e limite de três segundos para a sincronização HTTP do relógio.

@@ -48,7 +48,7 @@ for (const [k, min, max] of [
   ["effects", 0, 100],
   ["line", 115, 155],
 ])
-  prefs[k] = Math.min(max, Math.max(min, prefs[k]));
+  prefs[k] = Number.isFinite(prefs[k]) ? Math.min(max, Math.max(min, prefs[k])) : defaults[k];
 for (const [k, values] of Object.entries({
   track: ["auto", ...Object.keys(tracks)],
   paper: ["ivory", "white", "dark"],
