@@ -152,12 +152,17 @@
       const item=card(n.page?"Página "+n.page:"Anotação sem página nesta edição",n.text);
       const actions=document.createElement("div");actions.className="desk-actions";
       if(validPage(n.page))actions.append(button("Abrir página",()=>go(n.page)),button("Copiar link",()=>copyText(pageLink(n.page),"Link da página copiado.")));
-      actions.append(button("Editar",()=>{el("desk-note").value=n.text;editing=n.id;el("desk-save").textContent="Salvar alteração";el("desk-note").focus();}),button("Excluir",()=>{if(!confirm("Excluir esta anotação?"))return;state.notes=state.notes.filter(x=>x.id!==n.id);if(editing===n.id)resetEdit();persist();notes();summary();status("Anotação excluída.");}));
+      actions.append(button("Editar",()=>{el("desk-note").value=n.text;editing=n.id;el("desk-save").textContent="Salvar alteração";saveDraft();el("desk-note").focus();}),button("Excluir",()=>{if(!confirm("Excluir esta anotação?"))return;state.notes=state.notes.filter(x=>x.id!==n.id);if(editing===n.id)resetEdit();persist();notes();summary();status("Anotação excluída.");}));
       item.append(actions);list.append(item);
     }
   }
   let editing=null;
-  function resetEdit(){editing=null;el("desk-note").value="";el("desk-save").textContent="Guardar anotação";}
+  const draftKey=key+"-draft";
+  function saveDraft(){try{localStorage.setItem(draftKey,JSON.stringify({text:el("desk-note").value.slice(0,2000),editing}));}catch{}}
+  try{const draft=JSON.parse(localStorage.getItem(draftKey));if(typeof draft?.text==="string"){el("desk-note").value=draft.text.slice(0,2000);editing=state.notes.some(n=>n.id===draft.editing)?draft.editing:null;if(editing!==null)el("desk-save").textContent="Salvar alteração";}}catch{}
+  el("desk-note").addEventListener("input",saveDraft);
+  addEventListener("pagehide",saveDraft);
+  function resetEdit(){editing=null;el("desk-note").value="";el("desk-save").textContent="Guardar anotação";saveDraft();}
   function tab(name){
     for(const b of desk.querySelectorAll("[data-desk-tab]"))b.setAttribute("aria-pressed",String(b.dataset.deskTab===name));
     for(const id of ["search","notes","data"])el("desk-"+id).hidden=id!==name;

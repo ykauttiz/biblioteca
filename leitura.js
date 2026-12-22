@@ -20,7 +20,11 @@
     paragraph: Number.isInteger(saved?.paragraph) && saved.paragraph >= 0 ? saved.paragraph : null
   };
   const paragraphs = sections.map(s => [...s.querySelectorAll("p")]);
-  const save = () => { try { localStorage.setItem(key, JSON.stringify(state)); } catch {} };
+  const indicator=document.createElement("span");
+  indicator.setAttribute("role","status");
+  indicator.style.cssText="font-size:11px;color:var(--muted);flex-basis:100%;text-align:right";
+  bar.append(indicator);
+  const save = () => { try { localStorage.setItem(key, JSON.stringify(state)); indicator.textContent="Progresso salvo neste navegador"; } catch {indicator.textContent="Não foi possível salvar neste navegador";} };
   const header = () => bar.getBoundingClientRect().height + 12;
   function apply() {
     root.dataset.readingTheme = state.theme;
@@ -74,6 +78,7 @@
   }
   addEventListener("scroll",schedule,{passive:true});
   addEventListener("resize",schedule);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){update();clearTimeout(timer);save();}});
   addEventListener("pagehide",()=>{update();clearTimeout(timer);save();});
   if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{root.style.scrollPaddingTop=header()+"px";schedule();}).observe(bar);
   schedule();
