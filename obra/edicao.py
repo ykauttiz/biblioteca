@@ -5,7 +5,7 @@ import json, re, math
 
 root = Path(__file__).resolve().parents[1]
 here = root / 'obra'
-chapters = [p.read_text().strip().split('\n\n') for p in sorted(here.glob('[0-9][0-9].txt'))]
+chapters = [p.read_text(encoding='utf-8').strip().split('\n\n') for p in sorted(here.glob('[0-9][0-9].txt'))]
 title = 'O lado das setas'
 author = 'Kauê Igor'
 dedication = 'Para quem já ensaiou a conversa inteira e, na hora, pediu um copo d’água.'
@@ -57,7 +57,7 @@ for number,(name,*paras) in enumerate(chapters,1):
 if len(pages)%2:
     pages.append(['Colofão', '<h2>'+title+'</h2>'+paragraph(dedication)+paragraph(notice)+paragraph('Primeira edição digital · © Kauê Igor')])
 data = dict(title=title,author=author,chapters=toc,pages=pages,dedication=dedication,notice=notice)
-(root/'obra.js').write_text('const edition = '+json.dumps(data,ensure_ascii=False,indent=1)+';\n')
+(root/'obra.js').write_text('const edition = '+json.dumps(data,ensure_ascii=False,indent=1)+';\n', encoding='utf-8')
 links=''.join(f'<li><a href="#c{i}">{name}</a></li>' for i,(_,name) in enumerate(toc,1))
 (root/'leitura.html').write_text(f'''<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -71,7 +71,7 @@ links=''.join(f'<li><a href="#c{i}">{name}</a></li>' for i,(_,name) in enumerate
 <nav aria-label="Sumário" id="sumario"><ol>{links}</ol></nav>
 {''.join(sections)}{signature}
 <p><a href="#sumario">Voltar ao sumário</a> · <a href="index.html">Estante</a></p></main></body></html>
-''')
+''', encoding='utf-8')
 print(len(pages),toc,sum(len(' '.join(c[1:]).split()) for c in chapters))
 
 if __name__ == '__main__' and '--epub' in __import__('sys').argv:
@@ -84,4 +84,4 @@ if __name__ == '__main__' and '--epub' in __import__('sys').argv:
                     '--metadata','lang=pt-BR','--metadata','title='+title,
                     '--metadata','author='+author,'--metadata','toc-title=Sumário',
                     '--epub-cover-image='+str(here/'capa.jpg'),
-                    '-o',str(here/'o-lado-das-setas.epub')],input=book,text=True,check=True)
+                    '-o',str(here/'o-lado-das-setas.epub')],input=book,text=True,encoding='utf-8',check=True)

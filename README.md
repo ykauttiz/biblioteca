@@ -75,7 +75,7 @@ As quatro peças foram compostas para o projeto. Só a faixa escolhida é solici
 
 ## Nos bastidores
 
-[Ideias e próximos volumes](docs/ideias.md) · [Auditoria do leitor](docs/auditoria.md)
+[Ideias e próximos volumes](docs/ideias.md) · [Auditoria do leitor](docs/auditoria.md) · [Revisão literária](docs/revisao-literaria.md)
 
 <details>
 <summary><strong>Oficina de encadernação · arte e movimento</strong></summary>
