@@ -25,6 +25,8 @@ with sync_playwright() as pw:
     page.goto((ROOT / "leitura.html").as_uri())
     page.click("#reading-resume")
     page.wait_for_function("""() => Math.abs(document.querySelectorAll("#plain-reader section")[2].querySelector("p").getBoundingClientRect().top-document.querySelector(".reading-bar").offsetHeight-12)<30""")
+    assert page.evaluate("JSON.parse(localStorage.getItem(\"biblioteca-settings-v1\")).size") == 105
+    assert page.evaluate("JSON.parse(localStorage.getItem(\"biblioteca-settings-v1\")).paper") == "ivory"
     page.set_viewport_size({"width": 320, "height": 640})
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors

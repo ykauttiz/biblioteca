@@ -26,7 +26,8 @@
   indicator.style.cssText="font-size:11px;color:var(--muted);flex-basis:100%;text-align:right";
   indicator.textContent="Salvamento local automático";
   bar.append(indicator);
-  const save = () => { try { const current=storage.read(key);if(current&&typeof current==="object"){if(themes.includes(current.theme))state.theme=current.theme;if(Number.isFinite(current.size))state.size=clamp(current.size,17,30);}localStorage.setItem(key, JSON.stringify(state)); if(indicator.textContent!=="Progresso salvo neste navegador")indicator.textContent="Progresso salvo neste navegador"; } catch {indicator.textContent="Não foi possível salvar neste navegador";} };
+  let positionDirty=false;
+  const save = () => { try { const current=storage.read(key);if(current&&typeof current==="object"){if(themes.includes(current.theme))state.theme=current.theme;if(Number.isFinite(current.size))state.size=clamp(current.size,17,30);}if(positionDirty){localStorage.setItem(key, JSON.stringify(state));positionDirty=false;} if(indicator.textContent!=="Progresso salvo neste navegador")indicator.textContent="Progresso salvo neste navegador"; } catch {indicator.textContent="Não foi possível salvar neste navegador";} };
   const header = () => bar.getBoundingClientRect().height + 12;
   function apply() {
     root.dataset.readingTheme = state.theme;
@@ -65,6 +66,7 @@
     const section = sections[i];
     let lo=0, hi=paragraphs[i].length;
     while(lo<hi){const mid=(lo+hi)>>1;if(paragraphs[i][mid].getBoundingClientRect().bottom<=line)lo=mid+1;else hi=mid;}
+    if(lastInteraction&&!document.hidden)positionDirty=true;
     state.chapter=section.id;
     state.paragraph=lo<paragraphs[i].length?lo:null;
     state.offset=clamp((line-section.getBoundingClientRect().top)/Math.max(1,section.offsetHeight),0,1);

@@ -189,12 +189,24 @@ function apply() {
 function save(k, v) {
   prefs[k] = v;
   try {
-    localStorage.setItem(prefKey, JSON.stringify(prefs));
+    BibliotecaStorage.merge(prefKey,{[k]:v});
   } catch {}
   if(k==="paper"||k==="size"){const mapped=BibliotecaStorage.continuousPreferences(prefs);BibliotecaStorage.merge(BibliotecaStorage.keys.continuous,k==="paper"?{theme:mapped.theme}:{size:mapped.size});}
   apply();
   if (k === "tap" && reader.open) update();
 }
+addEventListener("storage",e=>{
+  if(e.key!==prefKey)return;
+  const current=BibliotecaStorage.read(prefKey);
+  if(!current){Object.assign(prefs,defaults);}
+  else {
+    for(const k of Object.keys(defaults))if(typeof current[k]===typeof defaults[k])prefs[k]=current[k];
+    if(!Number.isFinite(prefs.size))prefs.size=defaults.size;
+    prefs.size=Math.max(80,Math.min(155,prefs.size));
+    if(!["ivory","white","dark"].includes(prefs.paper))prefs.paper=defaults.paper;
+  }
+  apply();renderControls();
+});
 motionMedia.addEventListener("change", apply);
 $("#defaults").onclick = () => {
   Object.assign(prefs, defaults);
