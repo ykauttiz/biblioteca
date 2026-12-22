@@ -3,9 +3,6 @@
   "use strict";
   const main = document.querySelector("main"), root = document.documentElement;
   if (!main) return;
-  const stats = document.querySelector("#feature-stats");
-  if (stats && typeof edition !== "undefined") stats.textContent = edition.chapters.length + " capítulos · " + edition.pages.length + " páginas";
-  document.querySelector("#feature-read")?.addEventListener("click", () => document.querySelector("#volume")?.click());
   const media = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
   let frame = 0, x = 0, y = 0;
   const enabled = () => media.matches && !document.hidden && root.dataset.motion !== "reduced" && root.dataset.quality !== "low" && main.classList.contains("ready") && !document.querySelector("dialog[open]");
