@@ -22,6 +22,8 @@ on:
       - 'index.html'
       - 'leitura.css'
       - 'leitura.js'
+      - 'offline.js'
+      - 'sw.js'
       - 'editorial.css'
       - 'atmosphere.js'
       - 'tests/**'
@@ -48,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [reader, edge_cases, cover_regression, preferences, layout, audio, caderno, continuous]
+        test: [reader, edge_cases, cover_regression, preferences, layout, audio, caderno, continuous, offline]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
