@@ -191,6 +191,7 @@ function save(k, v) {
   try {
     localStorage.setItem(prefKey, JSON.stringify(prefs));
   } catch {}
+  if(k==="paper"||k==="size"){const mapped=BibliotecaStorage.continuousPreferences(prefs);BibliotecaStorage.merge(BibliotecaStorage.keys.continuous,k==="paper"?{theme:mapped.theme}:{size:mapped.size});}
   apply();
   if (k === "tap" && reader.open) update();
 }
@@ -201,6 +202,7 @@ $("#defaults").onclick = () => {
     localStorage.removeItem(prefKey);
     localStorage.removeItem("biblioteca-preferences-v1");
   } catch {}
+  BibliotecaStorage.merge(BibliotecaStorage.keys.continuous,BibliotecaStorage.continuousPreferences(defaults));
   apply();
   renderControls();
   if (reader.open) update();

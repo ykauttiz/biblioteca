@@ -26,7 +26,7 @@
   indicator.style.cssText="font-size:11px;color:var(--muted);flex-basis:100%;text-align:right";
   indicator.textContent="Salvamento local automático";
   bar.append(indicator);
-  const save = () => { try { localStorage.setItem(key, JSON.stringify(state)); if(indicator.textContent!=="Progresso salvo neste navegador")indicator.textContent="Progresso salvo neste navegador"; } catch {indicator.textContent="Não foi possível salvar neste navegador";} };
+  const save = () => { try { const current=storage.read(key);if(current&&typeof current==="object"){if(themes.includes(current.theme))state.theme=current.theme;if(Number.isFinite(current.size))state.size=clamp(current.size,17,30);}localStorage.setItem(key, JSON.stringify(state)); if(indicator.textContent!=="Progresso salvo neste navegador")indicator.textContent="Progresso salvo neste navegador"; } catch {indicator.textContent="Não foi possível salvar neste navegador";} };
   const header = () => bar.getBoundingClientRect().height + 12;
   function apply() {
     root.dataset.readingTheme = state.theme;
@@ -85,17 +85,18 @@
   importInteractivePosition();
   resume.hidden=!state.chapter;
   resume.addEventListener("click",()=>{importInteractivePosition();restore({...state});});
-  theme.addEventListener("click",()=>{state.theme=themes[(themes.indexOf(state.theme)+1)%themes.length];apply();save();});
+  theme.addEventListener("click",()=>{state.theme=themes[(themes.indexOf(state.theme)+1)%themes.length];storage.merge(storage.keys.settings,{paper:storage.interactivePreferences(state).paper});storage.merge(key,{theme:state.theme});apply();save();});
   for(const [id,delta] of [["reading-smaller",-1],["reading-larger",1]]) {
     document.querySelector("#"+id).addEventListener("click",()=>{
       const inBook=sections.some(s=>{const r=s.getBoundingClientRect();return r.top<=header()&&r.bottom>header();});
       if(inBook)update();
       const position={...state};
-      state.size=clamp(state.size+delta,17,30);apply();
+      state.size=clamp(state.size+delta,17,30);storage.merge(storage.keys.settings,{size:storage.interactivePreferences(state).size});storage.merge(key,{size:state.size});apply();
       if(inBook)restore(position);
       save();schedule();
     });
   }
+  addEventListener("storage",e=>{if(e.key!==key)return;const current=storage.read(key);if(!current)return;const before={...state};if(themes.includes(current.theme))state.theme=current.theme;if(Number.isFinite(current.size))state.size=clamp(current.size,17,30);if(before.theme!==state.theme||before.size!==state.size){apply();if(before.size!==state.size&&sections.some(s=>{const r=s.getBoundingClientRect();return r.top<=header()&&r.bottom>header();}))restore(before);}});
   addEventListener("scroll",schedule,{passive:true});
   addEventListener("resize",schedule);
   document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(timer);save();publishPosition();}});

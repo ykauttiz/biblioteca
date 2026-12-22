@@ -13,3 +13,9 @@ data.set(s.keys.progress,"{");
 assert.equal(s.position(),null);
 assert.equal(s.publish({...p,updated:300}),true);
 console.log("OK — shared storage");
+
+assert.deepEqual(s.continuousPreferences({paper:"ivory",size:100}),{theme:"paper",size:21});
+assert.deepEqual(s.interactivePreferences({theme:"night",size:30}),{paper:"dark",size:143});
+assert.equal(s.merge(s.keys.settings,{size:110}),true);
+assert.equal(s.merge(s.keys.settings,{paper:"dark"}),true);
+assert.deepEqual(s.read(s.keys.settings),{size:110,paper:"dark"});
