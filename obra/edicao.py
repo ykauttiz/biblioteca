@@ -11,7 +11,7 @@ author = 'Kauê Igor'
 dedication = 'Para quem já ensaiou a conversa inteira e, na hora, pediu um copo d’água.'
 notice = 'Romance de ficção inspirado em experiências e lembranças. Nomes, lugares, diálogos e acontecimentos foram recriados, combinados ou inventados. As passagens intituladas “Outra voz” são cenas imaginadas, não depoimentos nem registros dos pensamentos de pessoas reais.'
 signature = '<span class="autograph">Kauê Igor</span>'
-roman = 'I II III IV V VI VII'.split()
+roman = 'I II III IV V VI VII VIII IX X XI XII XIII XIV'.split()
 pages = []
 sections = []
 toc = []

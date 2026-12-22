@@ -120,7 +120,7 @@ $("#author").onclose = () => sound("click");
 let bookmark = 0;
 const stage = $("#stage");
 // Page numbers changed in the final edition. Do not silently reuse an old folio.
-const key = "biblioteca-setas-acabamento-v3";
+const key = "biblioteca-setas-ampliada-v1";
 try {
   bookmark = Number(localStorage.getItem(key)) || 0;
 } catch {}
@@ -754,7 +754,7 @@ async function prepare() {
     new Promise((r) => setTimeout(r, 250)),
   ]);
   const slow = performance.now() - started > 100;
-  const seconds = 5 + Math.floor(Math.random() * 3) + Number(slow);
+  const seconds = 3 + Number(slow);
   loader.style.setProperty("--time", seconds + "s");
   loader.classList.add("running");
   sound.start();
