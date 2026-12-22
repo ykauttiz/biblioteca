@@ -3,9 +3,11 @@
   "use strict";
   const main = document.querySelector("main"), root = document.documentElement;
   if (!main) return;
+  const stats = document.querySelector("#feature-stats");
+  if (stats && typeof edition !== "undefined") stats.textContent = edition.chapters.length + " capítulos · " + edition.pages.length + " páginas";
   document.querySelector("#feature-read")?.addEventListener("click", () => document.querySelector("#volume")?.click());
   const media = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
-  let frame = 0, x = 50, y = 35;
+  let frame = 0, x = 0, y = 0;
   const enabled = () => media.matches && !document.hidden && root.dataset.motion !== "reduced" && root.dataset.quality !== "low" && main.classList.contains("ready") && !document.querySelector("dialog[open]");
   function reset() {
     if (frame) cancelAnimationFrame(frame);
@@ -16,15 +18,15 @@
   }
   main.addEventListener("pointermove", e => {
     if (e.pointerType !== "mouse" || !enabled()) return;
-    const rect = main.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    x = Math.max(0, Math.min(100, (e.clientX-rect.left)/rect.width*100));
-    y = Math.max(0, Math.min(100, (e.clientY-rect.top)/rect.height*100));
+    x = e.clientX;
+    y = e.clientY;
     if (!frame) frame = requestAnimationFrame(() => {
       frame = 0;
       if (!enabled()) return reset();
-      main.style.setProperty("--light-x", x.toFixed(1)+"%");
-      main.style.setProperty("--light-y", y.toFixed(1)+"%");
+      const rect = main.getBoundingClientRect();
+      if (!rect.width || !rect.height) return reset();
+      main.style.setProperty("--light-x", Math.max(0,Math.min(100,(x-rect.left)/rect.width*100)).toFixed(1)+"%");
+      main.style.setProperty("--light-y", Math.max(0,Math.min(100,(y-rect.top)/rect.height*100)).toFixed(1)+"%");
       main.classList.add("atmosphere-active");
     });
   }, {passive:true});

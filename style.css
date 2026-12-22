@@ -1321,7 +1321,6 @@ footer small {
   font-display: swap;
   font-family: Signature;
   src: url(assets/caveat-latin-500-normal.woff2);
-  font-display: swap;
 }
 #signature {
   display: flex;

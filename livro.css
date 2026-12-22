@@ -108,3 +108,8 @@
 @media (max-height:480px) and (orientation:landscape) {
   #reader #pages .face.board { width: 100%; left: 0; right: auto; max-width: none; }
 }
+
+/* Continuous edition */
+#plain-reader section{content-visibility:auto;contain-intrinsic-size:auto 2400px}
+#plain-reader .front img{border-radius:2px 6px 6px 2px}
+#plain-reader a{text-underline-offset:.25em}

@@ -13,6 +13,7 @@ with sync_playwright() as pw:
     page.wait_for_selector("main.ready")
     expect(page.locator(".shelf-glimmer")).to_be_hidden()
     expect(page.locator("#feature-read")).to_be_visible()
+    expect(page.locator("#feature-stats")).to_have_text(page.evaluate("edition.chapters.length + ' capítulos · ' + edition.pages.length + ' páginas'"))
     page.click("#feature-read")
     expect(page.locator("#reader")).to_be_visible()
     page.wait_for_function("!opening && !motion")
