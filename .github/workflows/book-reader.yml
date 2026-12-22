@@ -24,6 +24,7 @@ on:
       - 'leitura.js'
       - 'offline.js'
       - 'sw.js'
+      - 'storage.js'
       - 'editorial.css'
       - 'atmosphere.js'
       - 'tests/**'
@@ -43,6 +44,7 @@ jobs:
         run: |
           python tests/book.py
           python tests/cache_manifest.py
+          node tests/storage.cjs
           for file in *.js; do node --check "$file"; done
   browser:
     name: Browser / ${{ matrix.test }}

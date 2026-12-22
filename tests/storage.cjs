@@ -1,0 +1,15 @@
+const assert=require("node:assert/strict");
+const data=new Map();
+global.window={};
+global.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+require("../storage.js");
+const s=window.BibliotecaStorage;
+const p={source:"continuous",anchor:"Um parágrafo de teste",updated:200};
+assert.equal(s.publish(p),true);
+assert.equal(s.publish({...p,source:"interactive",updated:100}),false);
+assert.deepEqual(s.position(),p);
+assert.equal(s.publish({...p,anchor:"x"}),false);
+data.set(s.keys.progress,"{");
+assert.equal(s.position(),null);
+assert.equal(s.publish({...p,updated:300}),true);
+console.log("OK — shared storage");

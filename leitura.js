@@ -7,7 +7,8 @@
   const theme = document.querySelector("#reading-theme");
   const sections = [...document.querySelectorAll("#plain-reader section")];
   if (!bar || !progress || !resume || !theme || !sections.length) return;
-  const key = "biblioteca-continuous-v1";
+  const storage=window.BibliotecaStorage;
+  const key = storage.keys.continuous;
   const themes = ["dark", "paper", "night"];
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
   let saved;
@@ -46,12 +47,11 @@
   let frame = 0, timer = 0, pendingPosition = null;
   let lastInteraction=0;
   addEventListener("scroll",()=>{if(!document.hidden)lastInteraction=Date.now();},{passive:true});
-  const sharedKey="biblioteca-shared-position-v1";
-  function shared(){try{return JSON.parse(localStorage.getItem(sharedKey));}catch{return null;}}
+  const shared=storage.position;
   function publishPosition(){
     if(!pendingPosition)return;
     const position=pendingPosition;pendingPosition=null;
-    try{const old=shared();if((old?.updated||0)>position.updated)return;localStorage.setItem(sharedKey,JSON.stringify(position));}catch{}
+    storage.publish(position);
   }
   function update() {
     frame = 0;

@@ -4,7 +4,8 @@
   const desk = document.querySelector("#desk");
   if (!desk || typeof edition === "undefined") return;
   const el = id => document.getElementById(id);
-  const key = "biblioteca-caderno-v1";
+  const storage=window.BibliotecaStorage;
+  const key = storage.keys.notebook;
   const editionId = "setas-ampliada-2026-12";
   const maxPage = edition.pages.length;
   const normalize = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
@@ -73,7 +74,7 @@
     state.progress={page,anchor:anchorFor(page),fraction};
     if(!state.visited.includes(page))state.visited.push(page);
     if(save)persist();
-    const anchor=anchorFor(page);if(!restoring&&share&&!document.hidden&&anchor.length>=12)try{localStorage.setItem("biblioteca-shared-position-v1",JSON.stringify({source:"interactive",anchor,updated:Date.now()}));}catch{}
+    const anchor=anchorFor(page);if(!restoring&&share&&!document.hidden)storage.publish({source:"interactive",anchor,updated:Date.now()});
   }
   document.addEventListener("biblioteca-position",()=>{clearTimeout(scrollTimer);if(!desk.open)pausedCapture=false;capture();});
   document.addEventListener("biblioteca-scroll",()=>{if(!desk.open)pausedCapture=false;capture(null,false);clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>persist(),250);});
@@ -102,7 +103,7 @@
     if(reader.open){jumpTo(page);if(pendingRestore)document.dispatchEvent(new Event("biblioteca-position"));}
     else openReader(page);
   }
-  function sharedPage(){try{const p=JSON.parse(localStorage.getItem("biblioteca-shared-position-v1"));return p?.source==="continuous"&&typeof p.anchor==="string"&&p.anchor.length<=180?resolvePage({anchor:p.anchor},"shared"):null;}catch{return null;}}
+  function sharedPage(){try{const p=storage.position();return p?.source==="continuous"&&typeof p.anchor==="string"&&p.anchor.length<=180?resolvePage({anchor:p.anchor},"shared"):null;}catch{return null;}}
   function summary(){
     const shared=sharedPage();const p=shared?{page:shared,fraction:0}:state.progress, read=p?cumulative[p.page-1]+pageText[p.page-1].words*p.fraction:0;
     const percent=Math.round(read/Math.max(1,totalWords)*100);
@@ -202,7 +203,7 @@
   function download(text,name,type){
     const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cópia preparada.");
   }
-  const backupKeys=["biblioteca-caderno-v1","biblioteca-caderno-v1-draft","biblioteca-continuous-v1","biblioteca-shared-position-v1","biblioteca-setas-ampliada-v1","biblioteca-settings-v1","biblioteca-preferences-v1","biblioteca-muted"];
+  const backupKeys=Object.values(storage.keys);
 
   el("desk-backup").addEventListener("click",()=>{
     try{const data={};for(const k of backupKeys){const value=localStorage.getItem(k);if(value!==null)data[k]=value;}
@@ -242,6 +243,6 @@
   },{once:true});
   el("desk-clear").addEventListener("click",()=>{
     if(!confirm("Apagar todas as anotações e o progresso do caderno?"))return;
-    clearTimeout(scrollTimer);pausedCapture=true;try{localStorage.removeItem("biblioteca-shared-position-v1");}catch{}state=empty();resetEdit();persist();summary();notes();status(storageAvailable?"Caderno apagado.":"Caderno limpo apenas nesta sessão.");
+    clearTimeout(scrollTimer);pausedCapture=true;try{localStorage.removeItem(storage.keys.progress);}catch{}state=empty();resetEdit();persist();summary();notes();status(storageAvailable?"Caderno apagado.":"Caderno limpo apenas nesta sessão.");
   });
 })();
