@@ -47,7 +47,7 @@ with sync_playwright() as pw:
     for width, height in SIZES:
         page.set_viewport_size(dict(width=width, height=height))
         page.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
-        audit(page, 'main header button,.brand,#author-name,#volume,#signature,footer time,.edition')
+        audit(page, 'main header button,.brand,#author-name,#volume,#signature,footer time,.edition,#feature-read')
         page.tap("#volume")
         if page.locator("#mark").get_attribute("aria-pressed") == "false":
             page.tap("#mark")

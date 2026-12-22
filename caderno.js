@@ -29,7 +29,7 @@
       const matches = pageText.flatMap((p,i)=>p.paragraphs.some(t=>t.startsWith(item.anchor))?[i+1]:[]);
       if (matches.length===1) return matches[0];
     }
-    return sourceEdition === editionId && validPage(item.page) ? item.page : null;
+    return null;
   }
   function validate(raw) {
     if (!raw || raw.version!==1 || typeof raw.edition!=="string" || !Array.isArray(raw.notes) || raw.notes.length>500) throw Error("Formato de caderno inválido.");
@@ -190,7 +190,7 @@
   el("desk-export-text").addEventListener("click",()=>download("CADERNO DE LEITURA — O lado das setas\n\n"+state.notes.map(n=>(n.page?"Página "+n.page:"Sem página")+"\n"+n.text).join("\n\n"),"biblioteca-anotacoes.txt","text/plain;charset=utf-8"));
   el("desk-import").addEventListener("change",async e=>{
     const input=e.currentTarget,file=input.files?.[0];if(!file)return;
-    try{if(file.size>2_000_000)throw Error("Arquivo muito grande.");const clean=validate(JSON.parse(await file.text()));if(!confirm("Substituir o caderno atual pela cópia?"))return;pausedCapture=true;state=clean;resetEdit();persist();summary();notes();status(storageAvailable?"Cópia restaurada.":"Cópia restaurada somente nesta sessão.");}
+    try{if(file.size>2_000_000)throw Error("Arquivo muito grande.");const clean=validate(JSON.parse(await file.text()));if(!confirm("Substituir o caderno atual pela cópia?"))return;clearTimeout(scrollTimer);pausedCapture=true;state=clean;resetEdit();persist();summary();notes();status(storageAvailable?"Cópia restaurada.":"Cópia restaurada somente nesta sessão.");}
     catch(err){status("Não foi possível restaurar: "+err.message);}finally{input.value="";}
   });
   document.addEventListener("biblioteca-ready",()=>{

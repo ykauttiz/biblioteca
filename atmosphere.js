@@ -30,7 +30,8 @@
   }, {passive:true});
   main.addEventListener("pointerleave", reset);
   document.addEventListener("visibilitychange", reset);
-  media.addEventListener("change", reset);
+  if (media.addEventListener) media.addEventListener("change", reset);
+  else media.addListener?.(reset);
   new MutationObserver(reset).observe(root,{attributes:true,attributeFilter:["data-quality","data-motion"]});
   document.querySelectorAll("dialog").forEach(d => new MutationObserver(reset).observe(d,{attributes:true,attributeFilter:["open"]}));
 })();
