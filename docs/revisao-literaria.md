@@ -6,13 +6,13 @@ Revisão integral dos sete capítulos na perspectiva de continuidade, com reescr
 
 | Capítulo | Palavras antes (aprox.) | Palavras depois (aprox.) |
 |---|---:|---:|
-| I | 2471 | 3525 |
+| I | 2471 | 3542 |
 | II | 2788 | 3782 |
 | III | 2455 | 3361 |
-| IV | 2859 | 3666 |
-| V | 3087 | 3976 |
+| IV | 2859 | 3668 |
+| V | 3087 | 3989 |
 | VI | 2853 | 3995 |
-| VII | 3778 | 5347 |
+| VII | 3778 | 5341 |
 
 Contagem por espaços, incluindo títulos dos capítulos. 114 páginas interativas. Sumário e parágrafos gerados da mesma fonte.
 
@@ -32,4 +32,6 @@ Contagem por espaços, incluindo títulos dos capítulos. 114 páginas interativ
 
 A geração nesta revisão confere, em memória, que as páginas reconstituem todos os parágrafos e que cada capítulo inicia em página ímpar. A execução dos testes de navegador e do teste Python completo não foi realizada neste ambiente remoto. Antes de integrar, executar `python obra/edicao.py --epub` e `python tests/book.py`, além dos testes de interface descritos no README.
 
-EPUB: gerado (777119 bytes).
+EPUB: gerado (777256 bytes).
+
+Segunda conferência: fotografia do ônibus e exposição em sequência cronológica; localização do computador esclarecida; desfecho sem repetição de movimento. Todos os 15 CRCs do EPUB anterior verificados e EPUB reempacotado a partir dos mesmos parágrafos.
