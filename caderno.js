@@ -37,10 +37,16 @@
     if(raw.edition===editionId && Array.isArray(raw.visited)) clean.visited=[...new Set(raw.visited.filter(validPage))].slice(0,maxPage);
     const p=resolvePage(raw.progress,raw.edition);
     if(p) clean.progress={page:p,anchor:anchorFor(p),fraction:raw.edition===editionId && Number.isFinite(raw.progress.fraction)?Math.max(0,Math.min(1,raw.progress.fraction)):0};
+    const usedIds=new Set();
+    const reserved=new Set(raw.notes.filter(n=>Number.isSafeInteger(n?.id)&&n.id>0).map(n=>n.id));
+    let nextId=1;
     for(const n of raw.notes){
       if(!n || typeof n.text!=="string" || !n.text.trim() || n.text.length>2000) throw Error("Anotação inválida.");
       const page=resolvePage(n,raw.edition);
-      clean.notes.push({id:clean.notes.length+1,page:page||null,anchor:page?anchorFor(page):"",text:n.text.trim()});
+      let id=n.id;
+      if(!Number.isSafeInteger(id)||id<1||usedIds.has(id)){while(reserved.has(nextId)||usedIds.has(nextId))nextId++;id=nextId++;}
+      usedIds.add(id);
+      clean.notes.push({id,page:page||null,anchor:page?anchorFor(page):"",text:n.text.trim()});
     }
     return clean;
   }
@@ -117,7 +123,8 @@
   function pageLink(page){const url=new URL("https://ykauttiz.github.io/biblioteca/");url.searchParams.set("pagina",String(page));url.searchParams.set("edicao",editionId);return url.href;}
   function saveNote(text,page){
     if(state.notes.length>=500){status("Limite de 500 anotações. Exporte o caderno.");return false;}
-    state.notes.push({id:Math.max(0,...state.notes.map(n=>n.id))+1,page,anchor:anchorFor(page),text:text.slice(0,2000)});
+    let id=1;const ids=new Set(state.notes.map(n=>n.id));while(ids.has(id))id++;
+    state.notes.push({id,page,anchor:anchorFor(page),text:text.slice(0,2000)});
     const saved=persist();summary();status(saved?"Anotação guardada neste navegador.":"Anotação guardada apenas nesta sessão.");return true;
   }
   function highlight(node,text,q){
@@ -158,7 +165,7 @@
   }
   let editing=null;
   const draftKey=key+"-draft";
-  function saveDraft(){try{localStorage.setItem(draftKey,JSON.stringify({text:el("desk-note").value.slice(0,2000),editing}));}catch{}}
+  function saveDraft(){try{const text=el("desk-note").value.slice(0,2000);if(!text && editing===null)localStorage.removeItem(draftKey);else localStorage.setItem(draftKey,JSON.stringify({text,editing}));}catch{status("Não foi possível salvar o rascunho neste navegador.");}}
   try{const draft=JSON.parse(localStorage.getItem(draftKey));if(typeof draft?.text==="string"){el("desk-note").value=draft.text.slice(0,2000);editing=state.notes.some(n=>n.id===draft.editing)?draft.editing:null;if(editing!==null)el("desk-save").textContent="Salvar alteração";}}catch{}
   el("desk-note").addEventListener("input",saveDraft);
   addEventListener("pagehide",saveDraft);
@@ -173,7 +180,7 @@
     if(desk.open)return;
     if(reader.open && (motion||opening||pointer))return;
     if(menu.open)menu.close();
-    capture();summary();tab("search");status(storageAvailable?"":"Armazenamento indisponível. Exporte o caderno antes de sair.");
+    capture();summary();tab(el("desk-note").value?"notes":"search");status(storageAvailable?"":"Armazenamento indisponível. Exporte o caderno antes de sair.");
     desk.showModal();desk.scrollTop=0;
   }
   el("desk-open").addEventListener("click",open);
@@ -186,7 +193,7 @@
     const existing=state.notes.find(n=>n.id===editing);
     if(existing)existing.text=text;
     else{const page=currentPage()||state.progress?.page||1;if(!saveNote(text,page))return;}
-    const saved=persist();resetEdit();notes();summary();status(saved?"Anotação guardada neste navegador.":"Anotação guardada apenas nesta sessão.");
+    const saved=persist();if(saved)resetEdit();notes();summary();status(saved?"Anotação guardada neste navegador.":"Anotação guardada apenas nesta sessão.");
   });
   function download(text,name,type){
     const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cópia preparada.");

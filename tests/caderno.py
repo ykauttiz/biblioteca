@@ -43,6 +43,11 @@ with sync_playwright() as pw:
     expect(page.locator("#desk-progress")).to_contain_text(f"Página {expected_page} de")
     page.click('[data-desk-tab="notes"]')
     expect(page.locator("#desk-note-list")).to_contain_text("texto privado")
+    page.fill("#desk-note", "Rascunho não confirmado")
+    page.reload()
+    page.wait_for_selector("main.ready")
+    page.click("#desk-open")
+    expect(page.locator("#desk-note")).to_have_value("Rascunho não confirmado")
     page.click("#desk-resume")
     page.wait_for_function("!opening && !motion")
     assert page.evaluate("focusPage") == expected_page

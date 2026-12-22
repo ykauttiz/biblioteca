@@ -23,8 +23,9 @@
   const indicator=document.createElement("span");
   indicator.setAttribute("role","status");
   indicator.style.cssText="font-size:11px;color:var(--muted);flex-basis:100%;text-align:right";
+  indicator.textContent="Salvamento local automático";
   bar.append(indicator);
-  const save = () => { try { localStorage.setItem(key, JSON.stringify(state)); indicator.textContent="Progresso salvo neste navegador"; } catch {indicator.textContent="Não foi possível salvar neste navegador";} };
+  const save = () => { try { localStorage.setItem(key, JSON.stringify(state)); if(indicator.textContent!=="Progresso salvo neste navegador")indicator.textContent="Progresso salvo neste navegador"; } catch {indicator.textContent="Não foi possível salvar neste navegador";} };
   const header = () => bar.getBoundingClientRect().height + 12;
   function apply() {
     root.dataset.readingTheme = state.theme;
@@ -37,7 +38,7 @@
   function restore(position) {
     const i = sections.findIndex(s => s.id === position.chapter);
     if (i < 0) return;
-    const p = paragraphs[i][position.paragraph];
+    const p = Number.isInteger(position.paragraph) ? paragraphs[i][position.paragraph] : null;
     const section = sections[i];
     const top = p ? p.getBoundingClientRect().top : section.getBoundingClientRect().top + section.offsetHeight * position.offset;
     window.scrollTo(0, top + scrollY - header());
