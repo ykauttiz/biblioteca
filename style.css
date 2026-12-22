@@ -1,13 +1,16 @@
 @font-face {
+  font-display: swap;
   font-family: Book;
   src: url(assets/cormorant-garamond-latin-500-normal.woff2);
 }
 @font-face {
+  font-display: swap;
   font-family: Book;
   font-style: italic;
   src: url(assets/cormorant-garamond-latin-500-italic.woff2);
 }
 @font-face {
+  font-display: swap;
   font-family: Sans;
   src: url(assets/manrope-latin-500-normal.woff2);
 }
@@ -1315,6 +1318,7 @@ footer small {
   font-size: min(8.8vw, 8dvh);
 }
 @font-face {
+  font-display: swap;
   font-family: Signature;
   src: url(assets/caveat-latin-500-normal.woff2);
   font-display: swap;

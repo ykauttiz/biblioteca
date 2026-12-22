@@ -10,12 +10,12 @@ function buildShelf() {
   if (!ctx) return;
   ctx.fillStyle = "#5d3926";
   ctx.fillRect(0, 0, 900, 160);
-  for (let i = 0; i < 1500; i++) {
+  for (let i = 0; i < 640; i++) {
     const y = rand() * 180 - 10,
       freq = rand() * 2 + 1,
       phase = rand() * 5;
     ctx.beginPath();
-    for (let x = 0; x <= 900; x += 6)
+    for (let x = 0; x <= 900; x += 10)
       ctx.lineTo(
         x,
         y +
@@ -32,7 +32,8 @@ function buildShelf() {
     document.documentElement.style.setProperty("--grain", "url(" + canvas.toDataURL() + ")");
   } catch { /* the CSS wood gradient remains usable */ }
 }
-buildShelf();
+if (typeof requestIdleCallback === "function") requestIdleCallback(buildShelf, {timeout: 1200});
+else setTimeout(buildShelf, 0);
 const lock =
   '<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" fill="none"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>';
 // Stable shelf clues, independent of how many neighbours fit on this screen.

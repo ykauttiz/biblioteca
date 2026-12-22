@@ -8,8 +8,9 @@
   const editionId = "setas-ampliada-2026-12";
   const maxPage = edition.pages.length;
   const normalize = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+  const parser = new DOMParser();
   const pageText = edition.pages.map(([chapter, html]) => {
-    const doc = new DOMParser().parseFromString(html, "text/html");
+    const doc = parser.parseFromString(html, "text/html");
     const paragraphs = [...doc.querySelectorAll("p")].map(p => p.textContent.trim());
     const text = paragraphs.join(" ");
     return {chapter, paragraphs, text, normalized:normalize(text), words:text.trim().split(/\s+/).filter(Boolean).length};
@@ -23,6 +24,7 @@
   const anchorFor = p => pageText[p-1]?.paragraphs[0]?.slice(0,180) || "";
   function resolvePage(item, sourceEdition) {
     if (!item || typeof item !== "object") return null;
+    if (sourceEdition === editionId && validPage(item.page)) return item.page;
     if (typeof item.anchor === "string" && item.anchor.length >= 12) {
       const matches = pageText.flatMap((p,i)=>p.paragraphs.some(t=>t.startsWith(item.anchor))?[i+1]:[]);
       if (matches.length===1) return matches[0];

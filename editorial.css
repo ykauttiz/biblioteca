@@ -1,0 +1,31 @@
+/* Editorial refinement: geometry of the physical reader remains unchanged. */
+:root{--gold:#e9c99a;--night:#100e0c;--editorial-muted:#bda991;--grain:linear-gradient(90deg,#42291d,#69452e,#42291d)}
+body{background:var(--night)}
+main:not(#plain-reader){background:radial-gradient(ellipse at 50% 27%,#49372b 0%,#241c17 43%,#100e0c 85%)}
+main .brand{letter-spacing:-.025em;color:#f3e3c8}
+main .heading{text-align:center}
+.editorial-kicker{font:10px/1.3 Sans,system-ui,sans-serif;letter-spacing:.25em;color:#d8bd97}
+.editorial-caption{font:italic 500 clamp(14px,2.2vw,21px)/1.15 Book,Georgia,serif;color:#d6bfa2;margin:0}
+main .heading h1{color:#f6e6cd;text-shadow:0 3px 18px #0005}
+main .case{border:1px solid #9e724b65;box-shadow:0 18px 40px #0008,inset 0 1px 1px #d5aa7566}
+main .spine{border-top:1px solid #c7a98035}
+main .featured{background-color:#33251a22}
+main .circle,#reader .circle{transition:background-color .18s,border-color .18s,color .18s,opacity .18s}
+main .cover:after{animation-iteration-count:1}
+main #stars b{animation-iteration-count:3}
+#desk,#page-index,#author,#preferences{border-color:#b18c624f;box-shadow:0 22px 70px #0008}
+#desk .desk-summary{background:linear-gradient(135deg,#b58a4b12,#ffffff03)}
+#desk .desk-card{border-bottom-color:#b18c6233}
+#desk .desk-card p{line-height:1.6}
+#desk .desk-tabs button[aria-pressed=true]{box-shadow:inset 0 -2px #d8b07c}
+#desk-from-reader{color:#f1d2a3;border:1px solid #b18c6266;border-radius:7px;padding:8px 12px;width:100%}
+#desk-from-reader:hover{background:#b18c621a}
+#reader article h2{letter-spacing:-.025em}
+#plain-reader section{content-visibility:auto;contain-intrinsic-size:auto 2400px}
+#plain-reader .front img{border-radius:2px 6px 6px 2px}
+#plain-reader a{text-underline-offset:.25em}
+@media(max-height:760px){.editorial-caption{display:none}.editorial-kicker{font-size:9px;letter-spacing:.16em}}
+@media(max-height:540px),(max-width:360px){.editorial-kicker{display:none}}
+@media(max-width:700px){dialog::backdrop,#desk::backdrop{backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){main #stars b,main .cover:after{animation:none!important}}
+:root[data-quality="low"] main #stars b,:root[data-motion="reduced"] main #stars b{animation:none}
