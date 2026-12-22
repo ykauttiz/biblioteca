@@ -50,3 +50,8 @@ main #stars b{animation-iteration-count:3}
 @media(max-height:680px){.editorial-kicker{display:none}}
 @media(prefers-reduced-motion:reduce){.shelf-glimmer{display:none}}
 :root[data-motion="reduced"] .shelf-glimmer,:root[data-quality="low"] .shelf-glimmer{display:none}
+
+/* Cursor-responsive light, no transformed interactive hit targets. */
+main.atmosphere-active .shelf-glimmer{background:radial-gradient(ellipse at var(--light-x,50%) var(--light-y,35%),#e8b87720,transparent 55%)}
+@media(prefers-reduced-motion:reduce){main.atmosphere-active .shelf-glimmer{background:none}}
+:root[data-quality="low"] main.atmosphere-active .shelf-glimmer,:root[data-motion="reduced"] main.atmosphere-active .shelf-glimmer{background:none}

@@ -19,6 +19,8 @@ on:
       - 'style.css'
       - 'livro.css'
       - 'index.html'
+      - 'editorial.css'
+      - 'atmosphere.js'
       - 'tests/**'
       - '.github/workflows/book-reader.yml'
 permissions:
@@ -57,3 +59,23 @@ jobs:
         env:
           TEST: ${{ matrix.test }}
         run: python "tests/$TEST.py"
+
+  compatibility:
+    name: Compatibility / ${{ matrix.engine }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps ${{ matrix.engine }}
+      - run: python tests/compatibility.py
+        env:
+          ENGINE: ${{ matrix.engine }}
