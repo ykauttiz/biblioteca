@@ -34,6 +34,9 @@ with sync_playwright() as pw:
     with page.expect_download() as info:
         page.click("#desk-export")
     assert info.value.suggested_filename == "biblioteca-caderno.json"
+    with page.expect_download() as backup:
+        page.click("#desk-backup")
+    assert backup.value.suggested_filename == "biblioteca-backup.json"
     with page.expect_download() as txt:
         page.click("#desk-export-text")
     assert txt.value.suggested_filename == "biblioteca-anotacoes.txt"

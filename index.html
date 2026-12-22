@@ -32,7 +32,7 @@
     <script defer src="app.js?v=leitor-3"></script>
     <script defer src="controls.js?v=leitor-3"></script>
     <link rel="stylesheet" href="caderno.css?v=4" />
-    <script defer src="caderno.js?v=draft-4"></script>
+    <script defer src="caderno.js?v=backup-1"></script>
     <link rel="stylesheet" href="editorial.css?v=8" />
     <script defer src="atmosphere.js?v=5"></script>
   </head>
@@ -213,7 +213,7 @@
       <div class="desk-tabs" role="group" aria-label="Seções do caderno"><button type="button" data-desk-tab="search" aria-pressed="true">Buscar</button><button type="button" data-desk-tab="notes" aria-pressed="false">Anotações</button><button type="button" data-desk-tab="data" aria-pressed="false">Dados</button></div>
       <section id="desk-search" aria-label="Busca no livro"><label for="desk-query">Palavra ou expressão</label><input id="desk-query" type="search" maxlength="100" placeholder="Ex.: estrelas, ônibus, memória" autocomplete="off"><p id="desk-count" role="status"></p><div id="desk-results"></div></section>
       <section id="desk-notes" aria-label="Anotações particulares" hidden><label for="desk-note">Sua anotação</label><textarea id="desk-note" maxlength="2000" rows="4" placeholder="Uma reflexão, uma ideia, algo que você queira guardar."></textarea><button type="button" id="desk-save">Guardar anotação</button><div id="desk-note-list"></div></section>
-      <section id="desk-data" aria-label="Dados locais" hidden><p>O progresso e as anotações ficam neste navegador. Nenhum dado é enviado a um servidor. Exporte uma cópia antes de limpar os dados.</p><button type="button" id="desk-export">Exportar caderno (JSON)</button><button type="button" id="desk-export-text">Exportar anotações (TXT)</button><label for="desk-import">Restaurar cópia (substitui o caderno após confirmação)</label><input id="desk-import" type="file" accept=".json,application/json"><button type="button" id="desk-clear">Apagar dados do caderno</button></section>
+      <section id="desk-data" aria-label="Dados locais" hidden><p>O progresso e as anotações ficam neste navegador. Nenhum dado é enviado a um servidor. Exporte uma cópia antes de limpar os dados.</p><button type="button" id="desk-export">Exportar caderno (JSON)</button><button type="button" id="desk-backup">Exportar backup completo</button><label for="desk-restore-all">Restaurar backup completo</label><input id="desk-restore-all" type="file" accept=".json,application/json"><button type="button" id="desk-export-text">Exportar anotações (TXT)</button><label for="desk-import">Restaurar cópia (substitui o caderno após confirmação)</label><input id="desk-import" type="file" accept=".json,application/json"><button type="button" id="desk-clear">Apagar dados do caderno</button></section>
       <p id="desk-status" role="status" aria-live="polite"></p>
       <div class="desk-formats"><a href="leitura.html">Texto contínuo</a><a href="obra/o-lado-das-setas.epub" download>Baixar EPUB</a></div>
     </dialog>

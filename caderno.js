@@ -54,6 +54,7 @@
   catch { storageAvailable=false; }
   function status(message){el("desk-status").textContent=message;}
   function persist(){
+    if(restoring)return true;
     try { localStorage.setItem(key, JSON.stringify(state)); storageAvailable=true; }
     catch { storageAvailable=false; }
     return storageAvailable;
@@ -167,7 +168,7 @@
   }
   let editing=null;
   const draftKey=key+"-draft";
-  function saveDraft(){try{const text=el("desk-note").value.slice(0,2000);if(!text && editing===null)localStorage.removeItem(draftKey);else localStorage.setItem(draftKey,JSON.stringify({text,editing}));}catch{status("Não foi possível salvar o rascunho neste navegador.");}}
+  function saveDraft(){if(restoring)return;try{const text=el("desk-note").value.slice(0,2000);if(!text && editing===null)localStorage.removeItem(draftKey);else localStorage.setItem(draftKey,JSON.stringify({text,editing}));}catch{status("Não foi possível salvar o rascunho neste navegador.");}}
   try{const draft=JSON.parse(localStorage.getItem(draftKey));if(typeof draft?.text==="string"){el("desk-note").value=draft.text.slice(0,2000);editing=state.notes.some(n=>n.id===draft.editing)?draft.editing:null;if(editing!==null)el("desk-save").textContent="Salvar alteração";}}catch{}
   el("desk-note").addEventListener("input",saveDraft);
   addEventListener("pagehide",saveDraft);
@@ -200,6 +201,32 @@
   function download(text,name,type){
     const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cópia preparada.");
   }
+  const backupKeys=["biblioteca-caderno-v1","biblioteca-caderno-v1-draft","biblioteca-continuous-v1","biblioteca-shared-position-v1","biblioteca-setas-ampliada-v1","biblioteca-settings-v1","biblioteca-preferences-v1"];
+  let restoring=false;
+  el("desk-backup").addEventListener("click",()=>{
+    try{const data={};for(const k of backupKeys){const value=localStorage.getItem(k);if(value!==null)data[k]=value;}
+      data[key]=JSON.stringify(state);
+      data[draftKey]=JSON.stringify({text:el("desk-note").value.slice(0,2000),editing});
+      download(JSON.stringify({format:"biblioteca-backup",version:1,data},null,2),"biblioteca-backup.json","application/json");
+    }catch{status("Não foi possível preparar o backup completo.");}
+  });
+  el("desk-restore-all").addEventListener("change",async e=>{
+    const input=e.currentTarget,file=input.files?.[0];if(!file)return;
+    try{
+      if(file.size>4_000_000)throw Error("Arquivo muito grande.");
+      const backup=JSON.parse(await file.text());
+      if(backup?.format!=="biblioteca-backup"||backup.version!==1||!backup.data||typeof backup.data!=="object"||Array.isArray(backup.data))throw Error("Backup inválido.");
+      const data=backup.data;
+      for(const [k,v] of Object.entries(data)){if(!backupKeys.includes(k)||typeof v!=="string")throw Error("Dados inválidos.");JSON.parse(v);}
+      if(typeof data[key]!=="string")throw Error("Caderno ausente.");
+      const clean=validate(JSON.parse(data[key]));
+      if(!confirm("Restaurar o backup completo e substituir os dados locais?"))return;
+      const old=new Map(backupKeys.map(k=>[k,localStorage.getItem(k)]));
+      try{for(const k of backupKeys){if(Object.hasOwn(data,k))localStorage.setItem(k,k===key?JSON.stringify(clean):data[k]);else localStorage.removeItem(k);}}
+      catch(err){for(const [k,v] of old){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch{}}throw err;}
+      restoring=true;pausedCapture=true;clearTimeout(scrollTimer);location.reload();
+    }catch(err){status("Não foi possível restaurar: "+err.message);}finally{input.value="";}
+  });
   el("desk-export").addEventListener("click",()=>download(JSON.stringify(state,null,2),"biblioteca-caderno.json","application/json"));
   el("desk-export-text").addEventListener("click",()=>download("CADERNO DE LEITURA — O lado das setas\n\n"+state.notes.map(n=>(n.page?"Página "+n.page:"Sem página")+"\n"+n.text).join("\n\n"),"biblioteca-anotacoes.txt","text/plain;charset=utf-8"));
   el("desk-import").addEventListener("change",async e=>{
