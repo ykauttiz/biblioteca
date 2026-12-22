@@ -23,3 +23,7 @@ Foram consultadas análises, não uma leitura integral das obras. Os relatos rec
 
 ## Estatísticas
 23766 palavras (separadas por espaços, sem títulos), 98 páginas, 752 parágrafos, sete capítulos, quatro interlúdios. Fonte, leitor, HTML e EPUB gerados em conjunto.
+
+
+## Leitor
+A revisão mantém as correções anteriores de capa e contracapa, sem reescrever as animações. As URLs de scripts e a chave de marcador foram versionadas porque a paginação mudou de 100 para 98. Preferências de leitura são preservadas. A execução do workflow anterior (50972446749) terminou com sucesso; esse resultado não constitui teste da nova edição.

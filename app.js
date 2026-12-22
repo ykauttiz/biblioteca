@@ -120,7 +120,7 @@ $("#author").onclose = () => sound("click");
 let bookmark = 0;
 const stage = $("#stage");
 // Page numbers changed in the final edition. Do not silently reuse an old folio.
-const key = "biblioteca-setas-final-v2";
+const key = "biblioteca-setas-acabamento-v3";
 try {
   bookmark = Number(localStorage.getItem(key)) || 0;
 } catch {}
