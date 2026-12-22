@@ -42,6 +42,7 @@ jobs:
       - name: Integrity and syntax
         run: |
           python tests/book.py
+          python tests/cache_manifest.py
           for file in *.js; do node --check "$file"; done
   browser:
     name: Browser / ${{ matrix.test }}

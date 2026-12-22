@@ -21,9 +21,10 @@ try:
         expect(page.locator("#plain-reader section")).to_have_count(14)
         page.click("#reading-theme")
         expect(page.locator("html")).to_have_attribute("data-reading-theme","paper")
-        page.goto(url+"index.html")
+        page.goto(url+"index.html?pagina=10&edicao=setas-ampliada-2026-12")
         page.wait_for_selector("main.ready")
-        expect(page.locator("#volume")).to_be_visible()
+        page.wait_for_function("reader.open && !opening && !motion && focusPage===10")
+        assert page.evaluate("navigator.serviceWorker.controller !== null")
         browser.close()
 finally:
     server.shutdown()
