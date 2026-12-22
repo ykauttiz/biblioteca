@@ -53,6 +53,7 @@
   try { const saved=localStorage.getItem(key); if(saved) state=validate(JSON.parse(saved)); }
   catch { storageAvailable=false; }
   function status(message){el("desk-status").textContent=message;}
+  let restoring=false;
   function persist(){
     if(restoring)return true;
     try { localStorage.setItem(key, JSON.stringify(state)); storageAvailable=true; }
@@ -72,7 +73,7 @@
     state.progress={page,anchor:anchorFor(page),fraction};
     if(!state.visited.includes(page))state.visited.push(page);
     if(save)persist();
-    const anchor=anchorFor(page);if(share&&anchor.length>=12)try{localStorage.setItem("biblioteca-shared-position-v1",JSON.stringify({source:"interactive",anchor,updated:Date.now()}));}catch{}
+    const anchor=anchorFor(page);if(!restoring&&share&&anchor.length>=12)try{localStorage.setItem("biblioteca-shared-position-v1",JSON.stringify({source:"interactive",anchor,updated:Date.now()}));}catch{}
   }
   document.addEventListener("biblioteca-position",()=>{clearTimeout(scrollTimer);if(!desk.open)pausedCapture=false;capture();});
   document.addEventListener("biblioteca-scroll",()=>{if(!desk.open)pausedCapture=false;capture(null,false);clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>persist(),250);});
@@ -202,7 +203,7 @@
     const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cópia preparada.");
   }
   const backupKeys=["biblioteca-caderno-v1","biblioteca-caderno-v1-draft","biblioteca-continuous-v1","biblioteca-shared-position-v1","biblioteca-setas-ampliada-v1","biblioteca-settings-v1","biblioteca-preferences-v1"];
-  let restoring=false;
+
   el("desk-backup").addEventListener("click",()=>{
     try{const data={};for(const k of backupKeys){const value=localStorage.getItem(k);if(value!==null)data[k]=value;}
       data[key]=JSON.stringify(state);
@@ -217,7 +218,7 @@
       const backup=JSON.parse(await file.text());
       if(backup?.format!=="biblioteca-backup"||backup.version!==1||!backup.data||typeof backup.data!=="object"||Array.isArray(backup.data))throw Error("Backup inválido.");
       const data=backup.data;
-      for(const [k,v] of Object.entries(data)){if(!backupKeys.includes(k)||typeof v!=="string")throw Error("Dados inválidos.");JSON.parse(v);}
+      for(const [k,v] of Object.entries(data)){if(!backupKeys.includes(k)||typeof v!=="string")throw Error("Dados inválidos.");const parsed=JSON.parse(v);if(k===key+"-draft"&&(typeof parsed?.text!=="string"||parsed.text.length>2000))throw Error("Rascunho inválido.");if(k==="biblioteca-shared-position-v1"&&(!["interactive","continuous"].includes(parsed?.source)||typeof parsed.anchor!=="string"||parsed.anchor.length>180))throw Error("Posição inválida.");}
       if(typeof data[key]!=="string")throw Error("Caderno ausente.");
       const clean=validate(JSON.parse(data[key]));
       if(!confirm("Restaurar o backup completo e substituir os dados locais?"))return;

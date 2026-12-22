@@ -1,6 +1,6 @@
 "use strict";
-const CACHE="biblioteca-offline-2026-12-22-2";
-const FILES=["index.html","leitura.html","obra/capa.jpg","obra/o-lado-das-setas.epub","assets/marca.svg","assets/cormorant-garamond-latin-500-normal.woff2","style.css?v=editorial-7","shelf.js?v=editorial-8","preferences.css","fold.js","preferences.js?v=leitor-3","sound.js","livro.css?v=editorial-7","obra.js?v=edicao-ampliada-1","app.js?v=leitor-3","controls.js?v=leitor-3","caderno.css?v=4","caderno.js?v=backup-1","editorial.css?v=8","atmosphere.js?v=5","assets/andorinha.svg","leitura.css?v=2","leitura.js?v=6","assets/cloth.svg","assets/estrada.svg","assets/fio.svg","assets/caveat-latin-500-normal.woff2","assets/cormorant-garamond-latin-500-italic.woff2","assets/manrope-latin-500-normal.woff2","offline.js"];
+const CACHE="biblioteca-offline-2026-12-22-3";
+const FILES=["index.html","leitura.html","obra/capa.jpg","obra/o-lado-das-setas.epub","assets/marca.svg","assets/cormorant-garamond-latin-500-normal.woff2","style.css?v=editorial-7","shelf.js?v=editorial-8","preferences.css","fold.js","preferences.js?v=leitor-3","sound.js","livro.css?v=editorial-7","obra.js?v=edicao-ampliada-1","app.js?v=leitor-3","controls.js?v=leitor-3","caderno.css?v=4","caderno.js?v=backup-2","editorial.css?v=8","atmosphere.js?v=5","assets/andorinha.svg","leitura.css?v=2","leitura.js?v=7","assets/cloth.svg","assets/estrada.svg","assets/fio.svg","assets/caveat-latin-500-normal.woff2","assets/cormorant-garamond-latin-500-italic.woff2","assets/manrope-latin-500-normal.woff2","offline.js"];
 const scoped=p=>new URL(p,self.registration.scope).href;
 self.addEventListener("install",event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
