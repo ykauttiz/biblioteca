@@ -43,10 +43,16 @@
     const top = p ? p.getBoundingClientRect().top : section.getBoundingClientRect().top + section.offsetHeight * position.offset;
     window.scrollTo(0, top + scrollY - header());
   }
-  let frame = 0, timer = 0;
+  let frame = 0, timer = 0, pendingPosition = null;
+  let lastInteraction=0;
+  addEventListener("scroll",()=>{if(!document.hidden)lastInteraction=Date.now();},{passive:true});
   const sharedKey="biblioteca-shared-position-v1";
   function shared(){try{return JSON.parse(localStorage.getItem(sharedKey));}catch{return null;}}
-  function publishPosition(){const i=sections.findIndex(s=>s.id===state.chapter);const p=paragraphs[i]?.[state.paragraph];if(!p)return;try{localStorage.setItem(sharedKey,JSON.stringify({source:"continuous",anchor:p.textContent.trim().slice(0,180)}));}catch{}}
+  function publishPosition(){
+    if(!pendingPosition)return;
+    const position=pendingPosition;pendingPosition=null;
+    try{const old=shared();if((old?.updated||0)>position.updated)return;localStorage.setItem(sharedKey,JSON.stringify(position));}catch{}
+  }
   function update() {
     frame = 0;
     const line = header();
@@ -63,6 +69,8 @@
     state.paragraph=lo<paragraphs[i].length?lo:null;
     state.offset=clamp((line-section.getBoundingClientRect().top)/Math.max(1,section.offsetHeight),0,1);
     resume.hidden=false;
+    const p=paragraphs[i][state.paragraph];
+    if(p&&lastInteraction)pendingPosition={source:"continuous",anchor:p.textContent.trim().slice(0,180),updated:lastInteraction};
     clearTimeout(timer);timer=setTimeout(()=>{save();publishPosition();},250);
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(update);}
@@ -87,8 +95,8 @@
   }
   addEventListener("scroll",schedule,{passive:true});
   addEventListener("resize",schedule);
-  document.addEventListener("visibilitychange",()=>{if(document.hidden){update();clearTimeout(timer);save();}});
-  addEventListener("pagehide",()=>{update();clearTimeout(timer);save();});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(timer);save();publishPosition();}});
+  addEventListener("pagehide",()=>{clearTimeout(timer);save();publishPosition();});
   if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{root.style.scrollPaddingTop=header()+"px";schedule();}).observe(bar);
   schedule();
 })();

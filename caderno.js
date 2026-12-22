@@ -59,7 +59,7 @@
     return storageAvailable;
   }
   function currentPage(){return reader.open && validPage(focusPage) && position>0 && position<last ? focusPage : null;}
-  function capture(fraction=null,save=true){
+  function capture(fraction=null,save=true,share=true){
     if(pausedCapture || !reader.open || opening || motion || position===0) return;
     const page=position===last?maxPage:currentPage();
     if(!page)return;
@@ -71,14 +71,14 @@
     state.progress={page,anchor:anchorFor(page),fraction};
     if(!state.visited.includes(page))state.visited.push(page);
     if(save)persist();
-    const anchor=anchorFor(page);if(anchor.length>=12)try{localStorage.setItem("biblioteca-shared-position-v1",JSON.stringify({source:"interactive",anchor}));}catch{}
+    const anchor=anchorFor(page);if(share&&anchor.length>=12)try{localStorage.setItem("biblioteca-shared-position-v1",JSON.stringify({source:"interactive",anchor,updated:Date.now()}));}catch{}
   }
   document.addEventListener("biblioteca-position",()=>{clearTimeout(scrollTimer);if(!desk.open)pausedCapture=false;capture();});
   document.addEventListener("biblioteca-scroll",()=>{if(!desk.open)pausedCapture=false;capture(null,false);clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>persist(),250);});
-  document.addEventListener("biblioteca-closing",()=>{clearTimeout(scrollTimer);capture();persist();pendingRestore=null;});
+  document.addEventListener("biblioteca-closing",()=>{clearTimeout(scrollTimer);capture(null,true,false);persist();pendingRestore=null;});
   reader.addEventListener("close",()=>{clearTimeout(scrollTimer);persist();pendingRestore=null;});
   // Persist on leaving the page even if the scroll debounce has not fired.
-  addEventListener("pagehide",()=>{clearTimeout(scrollTimer);capture(null,false);persist();});
+  addEventListener("pagehide",()=>{clearTimeout(scrollTimer);capture(null,false,false);persist();});
   let pendingRestore=null;
   document.addEventListener("biblioteca-position",()=>{
     if(!pendingRestore || opening || motion || !reader.open || !pair(position).includes(pendingRestore.page))return;
@@ -182,7 +182,7 @@
     if(desk.open)return;
     if(reader.open && (motion||opening||pointer))return;
     if(menu.open)menu.close();
-    capture();summary();tab(el("desk-note").value?"notes":"search");status(storageAvailable?"":"Armazenamento indisponível. Exporte o caderno antes de sair.");
+    capture(null,true,false);summary();tab(el("desk-note").value?"notes":"search");status(storageAvailable?"":"Armazenamento indisponível. Exporte o caderno antes de sair.");
     desk.showModal();desk.scrollTop=0;
   }
   el("desk-open").addEventListener("click",open);

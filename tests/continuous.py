@@ -21,6 +21,10 @@ with sync_playwright() as pw:
     page.reload()
     expect(page.locator("#reading-theme")).to_have_text("Papel")
     expect(page.locator("#reading-resume")).to_be_visible()
+    page.evaluate("""() => { const p=document.querySelectorAll("#plain-reader section")[2].querySelector("p"); localStorage.setItem("biblioteca-shared-position-v1",JSON.stringify({source:"interactive",anchor:p.textContent.trim().slice(0,180),updated:Date.now()})); }""")
+    page.goto((ROOT / "leitura.html").as_uri())
+    page.click("#reading-resume")
+    page.wait_for_function("""() => Math.abs(document.querySelectorAll("#plain-reader section")[2].querySelector("p").getBoundingClientRect().top-document.querySelector(".reading-bar").offsetHeight-12)<30""")
     page.set_viewport_size({"width": 320, "height": 640})
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
