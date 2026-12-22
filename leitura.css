@@ -13,3 +13,7 @@
 @media(max-width:650px){#plain-reader{padding:0 20px 45px}.reading-brand{display:none}.reading-bar{gap:6px}.reading-tools{gap:5px}.reading-tools button{padding:6px 9px}.front{grid-template-columns:1fr;text-align:center;gap:26px}.front img{width:min(52%,190px);margin:auto}.reading-actions{justify-content:center}#sumario{padding:20px;margin-bottom:55px}#sumario ol{grid-template-columns:1fr}section p{font-size:calc(var(--reading-size) - 2px)}#plain-reader section{margin-bottom:65px}}
 @media(prefers-reduced-motion:no-preference){.front{animation:appear .55s ease-out}@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
 @media print{.reading-bar,.reading-actions,.reading-end{display:none}body{background:white;color:black}#plain-reader{max-width:none}section h2{color:black}section p{font-size:12pt}}
+
+.reading-tools button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+@media(max-width:360px){.reading-bar{justify-content:center}.reading-tools{flex-wrap:wrap;justify-content:center}}
