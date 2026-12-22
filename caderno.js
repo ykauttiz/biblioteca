@@ -62,7 +62,7 @@
   }
   function currentPage(){return reader.open && validPage(focusPage) && position>0 && position<last ? focusPage : null;}
   function capture(fraction=null,save=true,share=true){
-    if(pausedCapture || !reader.open || opening || motion || position===0) return;
+    if(restoring || pausedCapture || !reader.open || opening || motion || position===0) return;
     const page=position===last?maxPage:currentPage();
     if(!page)return;
     const article=pages.querySelector('[data-page="'+page+'"] article');
@@ -73,7 +73,7 @@
     state.progress={page,anchor:anchorFor(page),fraction};
     if(!state.visited.includes(page))state.visited.push(page);
     if(save)persist();
-    const anchor=anchorFor(page);if(!restoring&&share&&anchor.length>=12)try{localStorage.setItem("biblioteca-shared-position-v1",JSON.stringify({source:"interactive",anchor,updated:Date.now()}));}catch{}
+    const anchor=anchorFor(page);if(!restoring&&share&&!document.hidden&&anchor.length>=12)try{localStorage.setItem("biblioteca-shared-position-v1",JSON.stringify({source:"interactive",anchor,updated:Date.now()}));}catch{}
   }
   document.addEventListener("biblioteca-position",()=>{clearTimeout(scrollTimer);if(!desk.open)pausedCapture=false;capture();});
   document.addEventListener("biblioteca-scroll",()=>{if(!desk.open)pausedCapture=false;capture(null,false);clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>persist(),250);});
@@ -102,7 +102,7 @@
     if(reader.open){jumpTo(page);if(pendingRestore)document.dispatchEvent(new Event("biblioteca-position"));}
     else openReader(page);
   }
-  function sharedPage(){try{const p=JSON.parse(localStorage.getItem("biblioteca-shared-position-v1"));return p?.source==="continuous"?resolvePage({anchor:p.anchor},"shared"):null;}catch{return null;}}
+  function sharedPage(){try{const p=JSON.parse(localStorage.getItem("biblioteca-shared-position-v1"));return p?.source==="continuous"&&typeof p.anchor==="string"&&p.anchor.length<=180?resolvePage({anchor:p.anchor},"shared"):null;}catch{return null;}}
   function summary(){
     const shared=sharedPage();const p=shared?{page:shared,fraction:0}:state.progress, read=p?cumulative[p.page-1]+pageText[p.page-1].words*p.fraction:0;
     const percent=Math.round(read/Math.max(1,totalWords)*100);

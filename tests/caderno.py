@@ -40,14 +40,10 @@ with sync_playwright() as pw:
     with page.expect_download() as txt:
         page.click("#desk-export-text")
     assert txt.value.suggested_filename == "biblioteca-anotacoes.txt"
-    backup_path=ROOT / "tests" / "temporary-backup.json"
-    backup.value.save_as(backup_path)
-    try:
-        page.once("dialog", lambda dialog: dialog.accept())
-        page.set_input_files("#desk-restore-all", str(backup_path))
-        page.wait_for_selector("main.ready")
-    finally:
-        backup_path.unlink(missing_ok=True)
+    page.once("dialog", lambda dialog: dialog.accept())
+    with page.expect_navigation(wait_until="load"):
+        page.set_input_files("#desk-restore-all", str(backup.value.path()))
+    page.wait_for_selector("main.ready")
     page.reload()
     page.wait_for_selector("main.ready")
     page.click("#desk-open")

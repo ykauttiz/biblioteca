@@ -12,6 +12,12 @@ class Assets(HTMLParser):
             assert value in files, f"Missing offline asset: {value}"
 for name in ("index.html","leitura.html"):
     Assets().feed((root/name).read_text())
+for css in [p for p in files if p.split("?")[0].endswith(".css")]:
+    path=root/css.split("?")[0]
+    for asset in re.findall(r"url\(\s*[\x27\x22]?([^\x27\x22)]+)",path.read_text()):
+        if asset.startswith(("data:","https:","http:","#")): continue
+        resolved=(path.parent/asset.strip().split("?")[0]).resolve().relative_to(root).as_posix()
+        assert resolved in {p.split("?")[0] for p in files}, f"Missing CSS asset: {resolved}"
 for name in files:
     assert (root/name.split("?")[0]).is_file(),name
 print("OK — offline manifest")
