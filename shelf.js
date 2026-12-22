@@ -228,7 +228,7 @@ const observer = new ResizeObserver((entries) => {
         1,
         Math.floor(
           rect.width /
-            (rect.width < 120 ? 32 : Math.max(36, rect.height * 0.18)),
+            (rect.width < 120 ? 32 : Math.max(48, rect.height * 0.26)),
         ),
       ),
     );

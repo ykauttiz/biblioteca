@@ -3,6 +3,7 @@
   "use strict";
   const main = document.querySelector("main"), root = document.documentElement;
   if (!main) return;
+  document.querySelector("#feature-read")?.addEventListener("click", () => document.querySelector("#volume")?.click());
   const media = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
   let frame = 0, x = 50, y = 35;
   const enabled = () => media.matches && !document.hidden && root.dataset.motion !== "reduced" && root.dataset.quality !== "low" && main.classList.contains("ready") && !document.querySelector("dialog[open]");
