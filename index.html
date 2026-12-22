@@ -10,7 +10,7 @@
     <meta name="theme-color" content="#161210" />
     <meta
       name="description"
-      content="Biblioteca de Kauê Igor. Conheça a prévia interativa do primeiro livro sobre o amor."
+      content="Biblioteca de Kauê Igor. Leia O lado das setas, um romance de formação sobre o primeiro amor, a distância e o medo de recomeçar."
     />
     <link rel="icon" href="assets/marca.svg" />
     <link rel="stylesheet" href="style.css?v=90ed2783a00d" />
@@ -20,7 +20,9 @@
     <script defer src="fold.js"></script>
     <script defer src="preferences.js"></script>
     <script defer src="sound.js"></script>
-    <script defer src="app.js?v=b6664c74ef03"></script>
+    <link rel="stylesheet" href="livro.css">
+    <script defer src="obra.js"></script>
+    <script defer src="app.js?v=setas1"></script>
     <script defer src="controls.js"></script>
   </head>
   <body>
@@ -64,7 +66,7 @@
         </section>
         <section class="shelf featured" aria-label="Prateleira de destaque">
           <div class="set"></div>
-          <button id="volume" aria-label="Sobre o amor · Abrir livro de teste">
+          <button id="volume" aria-label="O lado das setas · Abrir livro">
             <span class="cover"></span>
           </button>
           <div class="set"></div>
@@ -77,7 +79,7 @@
       </div>
       <footer>
         <time class="clock" id="brasilia" title="Horário de Brasília"></time>
-        <div class="edition"><span></span>1 prévia disponível</div>
+        <div class="edition"><span></span>1 livro disponível</div>
         <button
           id="signature"
           aria-label="© 2026 Kauê Igor · Sobre o autor"
@@ -111,13 +113,13 @@
         em alguma dessas páginas, você encontre palavras para algo que também
         sente.
       </p>
-      <p>O primeiro livro será sobre o amor. O título ainda está em aberto.</p>
-      <p><a href="leitura.html">Ler a prévia em texto</a></p>
+      <p>Meu primeiro livro, <em>O lado das setas</em>, acompanha um rapaz que sabe construir uma cidade inteira no computador e mal consegue dizer oi na escola.</p>
+      <p><a href="leitura.html">Ler em texto contínuo</a></p>
     </dialog>
-    <dialog id="reader" aria-label="Prévia de teste">
+    <dialog id="reader" aria-label="O lado das setas">
       <header>
         <button class="back" aria-label="Voltar à estante">Estante</button>
-        <span class="label">Prévia de teste</span>
+        <span class="label">O lado das setas</span>
         <div
           class="reader-tools"
           role="group"
@@ -174,11 +176,17 @@
         ></button>
       </div>
       <time class="clock" title="Horário de Brasília"></time>
-      <div id="hint" role="status">Toque ou arraste a página para folhear</div>
+      <div id="hint" role="status">Role para ler e deslize para folhear</div>
     </dialog>
     <dialog id="page-index" aria-labelledby="index-title">
-      <h2 id="index-title">Índice da prévia</h2>
+      <h2 tabindex="-1" autofocus id="index-title">O lado das setas</h2>
+      <p class="byline">Kauê Igor · Romance de formação</p>
+      <form id="jump"><label for="folio">Página</label>
+        <input id="folio" inputmode="numeric" type="number" min="1" required>
+        <span id="total"></span><button type="submit">Ir</button></form>
       <div id="index-links"></div>
+      <details class="colophon"><summary>Dedicatória e nota de leitura</summary><p id="dedication"></p><p id="notice"></p></details>
+      <div class="formats"><a href="leitura.html">Texto contínuo</a><a download href="obra/o-lado-das-setas.epub">Baixar EPUB</a></div>
       <form method="dialog"><button type="submit">Voltar à leitura</button></form>
     </dialog>
     <dialog id="preferences" aria-labelledby="pref-title">
@@ -214,7 +222,7 @@
           alt=""
         />
       </div>
-      <div class="question">Onde começa <i>o amor?</i></div>
+      <div class="question">Como se faz <i>para voltar?</i></div>
       <div class="count" hidden>
         <span>Preparando a biblioteca</span>
         <div class="track"></div>

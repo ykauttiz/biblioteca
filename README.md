@@ -4,21 +4,25 @@
 
 # Biblioteca
 
-*Há um livro fora de ordem. É o único em cores.*
+**KAUÊ IGOR**　·　VOLUME 01　·　ROMANCE DE FORMAÇÃO
 
-[**Entrar na estante ↗**](https://ykauttiz.github.io/biblioteca/)　·　[Leitura em texto](https://ykauttiz.github.io/biblioteca/leitura.html)　·　[Abertura alternativa](https://ykauttiz.github.io/biblioteca/?abertura=acervo)
+<a href="https://ykauttiz.github.io/biblioteca/"><img src="obra/capa.jpg" width="245" alt="O lado das setas, de Kauê Igor. Um ônibus vermelho sobe a serra ao entardecer."></a>
 
-[![Uma capa de papel marfim entre lombadas cinza. Duas andorinhas vermelhas atravessam um fio.](docs/estante.webp)](https://ykauttiz.github.io/biblioteca/)
+## O lado das setas
 
-**VOLUME 01**　 /　 *Sobre o amor*　 /　 PRÉVIA
+*Na semana em que me ofereceram dinheiro pelo computador da minha infância, passei duas noites procurando uma seta.*
+
+[**Abrir a estante ↗**](https://ykauttiz.github.io/biblioteca/)　·　[Leitura contínua](https://ykauttiz.github.io/biblioteca/leitura.html)　·　[Baixar EPUB](https://ykauttiz.github.io/biblioteca/obra/o-lado-das-setas.epub)
 
 </div>
 
-Três prateleiras, uma capa de marfim e duas andorinhas. Abra o livro em cores para folhear seis páginas de teste. As lombadas cinza escondem pistas sobre os próximos volumes. O primeiro livro de **Kauê Igor** ainda não tem título definitivo.
+Falta a tecla da esquerda. O comprador paga o mesmo preço sem ela, mas o rapaz insiste em procurar. No fundo de uma gaveta, encontra o mapa de uma cidade que duas crianças inventaram. Anos depois, ele ainda sabe o caminho de cor. O que faria se pudesse voltar?
+
+[![Um livro em cores entre três fileiras de lombadas cinza](docs/estante.webp)](https://ykauttiz.github.io/biblioteca/)
 
 ## Primeira leitura
 
-1. Abra a capa clara. Arraste uma folha pela borda ou use as setas do teclado.
+1. Toque na capa do ônibus. Role para ler até o fim da página. Arraste na horizontal para virar a folha ou use as setas do teclado.
 2. Toque no marcador e volte à estante. Ao reabrir o livro, procure a fita na página guardada.
 3. Escolha uma lombada cinza para revelar [uma pista](docs/misterio.webp). Se preferir ler sem animação, use a [versão em texto](leitura.html), que funciona sem JavaScript.
 
@@ -33,7 +37,7 @@ Três prateleiras, uma capa de marfim e duas andorinhas. Abra o livro em cores p
 
 | Gesto | O que acontece |
 | --- | --- |
-| Toque na capa clara | O volume sai da estante e se abre. |
+| Toque na capa do ônibus | O volume sai da estante e se abre. |
 | Toque em uma lombada cinza | Só a fileira tocada treme. Cada volume guarda uma pista própria entre 118 pequenas histórias. |
 | Arraste a página ou toque nela | Na tela pequena, toque à direita para avançar e à esquerda para voltar. No computador, toque na folha que deseja virar. As setas também funcionam. |
 | Toque no marcador | Uma fita marca a folha. Ao reabrir, você volta à página guardada. O botão de voltar à capa mantém a fita. |
@@ -46,7 +50,7 @@ Três prateleiras, uma capa de marfim e duas andorinhas. Abra o livro em cores p
 
 </details>
 
-Toque no número da página para abrir o **índice da prévia**. Escolha uma das seis páginas pelo título. A linha sob a numeração acompanha a posição de leitura e a fita permanece onde você a deixou.
+Toque no número da página para abrir o **sumário**. Escolha um dos sete capítulos ou digite o número de uma página. A linha sob a numeração acompanha a posição de leitura e a fita permanece onde você a deixou.
 
 ## Uma trilha para cada horário
 
@@ -81,7 +85,7 @@ A abertura das andorinhas acompanha o destaque atual. A versão geral está disp
 A contagem varia de cinco a oito segundos. O botão de pular dispensa a espera artística. A espera complementar por fontes e ilustrações tem limite de 1,25 s, para que um recurso travado nunca prenda a visita. O navegador desenha o fio em SVG, move as andorinhas e revela a estante sem carregar um vídeo. Quem prefere movimento reduzido entra direto na biblioteca.
 
 - [Estante](shelf.js) — a textura da madeira e as dimensões das lombadas usam uma sequência determinística. Tab percorre os grupos e as setas laterais alternam entre lombadas. Enter revela a pista.
-- [Capa](style.css) — tipografia Cormorant Garamond, [andorinhas](assets/andorinha.svg) e [fio](assets/fio.svg) em traços vetoriais.
+- [Capa](livro.css) — tipografia Cormorant Garamond sobre uma [ilustração vetorial da estrada](assets/estrada.svg).
 - [Leitor](app.js) — a capa gira em 3D. A [dobra da folha](fold.js) recorta a página e reflete o verso conforme a posição e a direção do gesto. A posição de leitura só muda quando a animação termina. Ao arrastar, a dobra e a sombra seguem a progressão do gesto. Soltar cedo ou cancelar deixa a página no lugar. Durante uma animação, os botões guardam somente a última intenção. Fechar o leitor cancela a fila.
 - [Som](sound.js) — envelopes curtos, ruído filtrado e notas sintetizadas com Web Audio. A abertura começa em silêncio. Escolha **Ouvir abertura** para ativá-la. Navegadores que pausam o contexto ao trocar de app podem exigir um novo gesto. O gesto de virar uma folha controla o início, a passagem pelo meio e o pouso do papel.
 - [Ajustes](preferences.js) — o [painel](controls.js) salva preferências neste navegador. O relógio usa America/Sao_Paulo e confere a hora no servidor a cada 15 minutos e ao voltar à aba. Sem resposta válida, usa a hora do dispositivo com a última correção disponível.
@@ -103,6 +107,7 @@ Em outro terminal, execute o teste de navegador.
 ```sh
 python -m pip install playwright
 python -m playwright install chromium
+python tests/book.py
 python tests/reader.py
 python tests/edge_cases.py
 python tests/preferences.py
@@ -110,18 +115,20 @@ python tests/layout.py
 python tests/audio.py
 ```
 
+Para atualizar o romance, edite os capítulos em [obra](obra) e execute `python obra/edicao.py --epub` com o Pandoc instalado. O teste `book.py` compara cada parágrafo com as três edições.
+
 O teste do leitor simula 1280 × 800, 390 × 844, 320 × 568 e 844 × 390. O teste de layout verifica 16 tamanhos de tela com a fita ativa. O teste de áudio mede o sinal enviado à saída do navegador, inclusive ao silenciar a música e os efeitos. A variável opcional `CHROMIUM` aceita o caminho para um executável instalado.
 
 Para a auditoria em outro motor, instale-o com `python -m playwright install firefox` e use `ENGINE=firefox python tests/edge_cases.py`. O parâmetro opcional `BROWSER_BIN` aceita o executável no teste de casos-limite. Veja [notas da auditoria](docs/auditoria.md).
 
-O GitHub Pages publica a raiz da branch `main`. O site funciona com arquivos estáticos locais. O marcador e os ajustes ficam no próprio navegador, sem sincronização entre aparelhos. O texto da obra definitiva não está neste repositório.
+O GitHub Pages publica a raiz da branch `main`. O site funciona com arquivos estáticos locais. O marcador e os ajustes ficam no próprio navegador, sem sincronização entre aparelhos.
 
 </details>
 
 <details>
 <summary><strong>Colofão · créditos e licenças</strong></summary>
 
-Autoria literária de Kauê Igor. A obra integral continua inédita. Os textos demonstrativos são exclusivos do protótipo do leitor.
+Autoria literária de Kauê Igor. Obra de ficção. Personagens, lugares e acontecimentos foram recriados ou inventados.
 
 - [Cormorant Garamond](assets/cormorant-garamond-LICENSE.txt), [Manrope](assets/manrope-LICENSE.txt) e [Caveat](assets/caveat-LICENSE.txt) · SIL Open Font License
 - Referências de projeto · [Penguin Cover Design Award](https://www.penguin.co.uk/about/work-with-us/cover-design-award/what-the-judges-are-looking-for) · [Codrops](https://tympanus.net/codrops/2013/07/11/animated-books-with-css-3d-transforms/) · [web.dev](https://web.dev/articles/animations-and-performance/)

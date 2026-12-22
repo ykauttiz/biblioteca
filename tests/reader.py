@@ -44,7 +44,7 @@ with sync_playwright() as playwright:
         page.locator("#pref-size").fill("155")
         page.click("text=Noturno")
         page.click("#sections button:nth-child(2)")
-        page.click("text=Baixa")
+        page.get_by_role("button", name="Baixa", exact=True).click()
         expect(page.locator("html")).to_have_attribute("data-quality","low")
         page.click("#sections button:first-child")
         expect(page.locator("html")).to_have_attribute("data-paper", "dark")
@@ -63,13 +63,13 @@ with sync_playwright() as playwright:
         page.tap("#volume") if w < 500 else page.click("#volume")
         page.wait_for_function("opening && flight !== null",timeout=1500)
         counter = page.locator("output")
-        first = "1 – 2 / 6" if w == 1280 else "1 / 6"
-        second = "3 – 4 / 6" if w == 1280 else "2 / 6"
+        first = "1 – 2 / 84" if w == 1280 else "1 / 84"
+        second = "3 – 4 / 84" if w == 1280 else "2 / 84"
         expect(counter).to_have_text(first)
         page.click("#index-open")
-        expect(page.locator("#index-links button")).to_have_count(6)
+        expect(page.locator("#index-links button")).to_have_count(7)
         page.locator("#index-links button").nth(4).click()
-        expect(counter).to_contain_text("5")
+        expect(counter).to_contain_text("45")
         page.click("#index-open")
         page.locator("#index-links button").first.click()
         expect(counter).to_have_text(first)
@@ -113,7 +113,7 @@ with sync_playwright() as playwright:
         if w in (1280,390):
             # Stress repeated actions without waiting between clicks.
             page.evaluate("""for (let n=0;n<15;n++) document.querySelector('#next').click()""")
-            expect(counter).to_have_text("5 – 6 / 6" if w==1280 else "3 / 6")
+            expect(counter).to_have_text("5 – 6 / 84" if w==1280 else "3 / 84")
             page.click("#prev")
             page.click(".back")
             page.click("#volume")
@@ -129,7 +129,11 @@ with sync_playwright() as playwright:
         # Cover and back cover must always settle on a whole sheet.
         if w in (390,1280):
             for direction, label in [("prev","Capa"),("next","Fim"),("prev","Capa")]:
-                for _ in range(10):
+                page.click("#index-open")
+                page.fill("#folio","84" if label=="Fim" else "1")
+                page.click("#jump button")
+                page.wait_for_selector("#pages:not([aria-busy])")
+                for _ in range(3):
                     if counter.inner_text()==label: break
                     page.evaluate("""dir=>{for(let i=0;i<18;i++) document.querySelector('#'+dir).click()}""",direction)
                     page.wait_for_selector("#pages:not([aria-busy])")
@@ -158,7 +162,7 @@ with sync_playwright() as playwright:
     phone.tap("#skip")
     expect(phone.locator("#loader")).to_have_count(0)
     phone.tap("#volume")
-    expect(phone.locator("output")).to_have_text("1 / 6")
+    expect(phone.locator("output")).to_have_text("1 / 84")
     cdp = phone.context.new_cdp_session(phone)
     box = phone.locator("#pages").bounding_box()
     x, y = box["x"] + box["width"] * .84, box["y"] + box["height"] * .67
@@ -173,24 +177,24 @@ with sync_playwright() as playwright:
     touch("touchCancel")
     expect(phone.locator("#pages")).not_to_have_attribute("aria-busy", "true")
     expect(phone.locator("#pages .lifted")).to_have_count(0)
-    expect(phone.locator("output")).to_have_text("1 / 6")
+    expect(phone.locator("output")).to_have_text("1 / 84")
     touch("touchStart")
     touch("touchMove", -30, 1)
     touch("touchEnd")
     expect(phone.locator("#pages .lifted")).to_have_count(0)
-    expect(phone.locator("output")).to_have_text("1 / 6")
+    expect(phone.locator("output")).to_have_text("1 / 84")
     touch("touchStart")
     for dx in range(13, 132, 17):
         touch("touchMove", -dx, 5)
     touch("touchEnd")
-    expect(phone.locator("output")).to_have_text("2 / 6")
+    expect(phone.locator("output")).to_have_text("2 / 84")
     phone.close()
     reduced = browser.new_page(reduced_motion="reduce")
     reduced.goto(url + "?abertura=acervo")
     expect(reduced.locator("#loader")).to_have_count(0)
     reduced.locator("#volume").click()
-    expect(reduced.locator("output")).to_have_text("1 – 2 / 6")
+    expect(reduced.locator("output")).to_have_text("1 – 2 / 84")
     reduced.locator("#next").click()
-    expect(reduced.locator("output")).to_have_text("3 – 4 / 6")
+    expect(reduced.locator("output")).to_have_text("3 – 4 / 84")
     reduced.close()
     browser.close()

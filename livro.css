@@ -1,0 +1,61 @@
+.cover {
+  color:#ffedcb;
+  background: url(assets/cloth.svg), url(assets/estrada.svg) center/100% 100%;
+}
+.cover:before {background:linear-gradient(90deg,#080e1e,#445065 30%,#151729 48%,#fff3 56%,#0b0f1b88 62%,transparent)}
+.cover small {top:6%;font:500 4.7cqw Sans;letter-spacing:.24em;color:#ffe3b9}
+.cover em {top:14%;font:500 20cqw/.88 Book;letter-spacing:-.055em;text-shadow:0 2px 8px #14203677}
+.cover em i {font:italic 500 21.7cqw/.87 Book;color:#ffddae;letter-spacing:-.065em}
+.cover .genre {position:absolute;right:13%;bottom:10%;font:3.2cqw Sans;letter-spacing:.27em}
+.cover.reverse-cover {background:linear-gradient(#10203999,#111628b8),url(assets/estrada.svg) center/100% 100%;display:grid;align-content:center;gap:10cqw;text-align:center;padding:12%;font:italic 8cqw/1.15 Book}
+.autograph {display:block;text-align:center;font:10cqw Signature,cursive;transform:rotate(-5deg);margin:5cqw auto;color:var(--accent)}
+.reverse-cover .autograph {color:#ffe3b9}
+#reader .paper article {
+  inset:4% 5%;padding:0 3% 3%;gap:3cqw;display:block;overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:#be875585 transparent;touch-action:pan-y pinch-zoom;
+}
+#reader article:before,#reader article:after {display:none}
+#reader article small {display:block;font:500 max(9px,2.55cqw)/1.45 Sans;letter-spacing:.12em;border-bottom:1px solid #b2885a66;margin:1.8cqw 0 4.8cqw;padding:0 4cqw 2.5cqw}
+#reader article h2 {font:italic 500 9cqw/1 Book;text-align:left;margin:4cqw 0 6cqw;letter-spacing:-.035em}
+#reader article p {font:calc(max(16px,4.45cqw) * var(--sizeFactor))/calc(var(--spacing) + .12) var(--body),serif;text-align:left;hyphens:auto;text-wrap:pretty;margin:0 0 .72em}
+[data-font="sans"] #reader article p {font-size:calc(max(14px,3.85cqw) * var(--sizeFactor))}
+#reader article h2+p:first-letter {float:left;color:var(--accent);font:500 3em/.85 Book;padding:.08em .09em .04em 0}
+#reader article b {display:block;text-align:center;margin-top:2em;font-size:max(14px,4.5cqw)}
+#reader article:focus-visible {outline:1px solid var(--accent);outline-offset:3px}
+#reader #index-open {font:12px Sans;white-space:nowrap}
+#page-index .byline {font:12px Sans;color:#d1bba2}
+#page-index #jump {display:flex;gap:10px;align-items:center;margin:1.2rem 0;font-size:13px}
+#page-index #jump button,#page-index #jump input {width:4em;text-align:center;background:#f8deb4;border:none;color:#241912;border-radius:.6em;padding:.55em;font:14px Sans}
+#page-index #jump input {width:4.6em;background:#160f09;color:#fff}
+#page-index #jump button {margin-left:auto}
+.formats {display:flex;justify-content:space-between;gap:.5em;margin:1.5em 0;flex-wrap:wrap}
+.formats a {color:#f8deb4;text-underline-offset:4px;font:13px Sans}
+#plain-reader {width:min(100%,46rem);line-height:1.5}
+#plain-reader .front {display:flex;align-items:center;gap:1.6em;margin:2em 0}
+#plain-reader .front img {width:35%;box-shadow:0 16px 30px #0008}
+#plain-reader nav {justify-content:start}
+#plain-reader ol {padding-inline-start:1.4em}
+#plain-reader section {margin-block:4em}
+#plain-reader section p,#plain-reader em {font:21px/1.61 Book,Georgia,serif;margin:1em 0}
+#plain-reader section h2 {font-style:italic}
+#plain-reader .autograph {font-size:52px;color:#efc18d}
+#plain-reader .note {font-size:13px;color:#d2baa0}
+@media(max-width:540px){#plain-reader .front {display:block}#plain-reader .front img{width:62%}}
+@media(max-width:700px){#reader #hint {font-size:10px;max-width:96%}}
+@media(max-width:350px){#reader .controls:has(#restart:not([hidden])){padding-right:0}}
+@media(max-height:480px) and (orientation:landscape){
+ #reader #stage {width:min(57vw,72dvh);aspect-ratio:auto;inset:16% 0 8%}
+ #reader .board {width:48dvh;max-width:100%;margin:auto}
+}
+#pages .paper>.margin-line {
+  display:block; position:absolute; top:5%; right:2.5%; width:2px; height:90%;
+  background:linear-gradient(to bottom,var(--accent) var(--within,0%),#aa88643b var(--within,0%));
+  opacity:.56;pointer-events:none
+}
+#pages .paper.--left>.margin-line {left:2.5%;right:auto}
+.colophon {padding-block:.9rem; border-block:1px solid #ffffff26;font:14px/1.55 Sans;color:#e8cda6}
+.colophon summary {cursor:pointer}
+#reader .paper article {scrollbar-width:none;mask-image:linear-gradient(transparent,black 1.5%,black 97%,transparent)}
+#reader .paper article::-webkit-scrollbar {display:none}
+#reader article b {padding-bottom:2em}
+#reader #hint {line-height:1.25}

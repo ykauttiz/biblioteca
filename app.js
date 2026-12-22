@@ -32,51 +32,23 @@ $("#restart").innerHTML = icon("restart");
 $(".back").insertAdjacentHTML("afterbegin", icon("prev"));
 $(".close").innerHTML = icon("close");
 
-const birds =
-  '<img class="bird" draggable="false" alt="" src="assets/andorinha.svg"><img class="bird pair" draggable="false" alt="" src="assets/andorinha.svg">';
-const cover =
-  "<em>Sobre o<i>amor</i></em>" + birds + "<small>Kauê Igor</small>";
+const cover = '<small>Kauê Igor</small><em>O lado<i>das setas</i></em><span class="genre">ROMANCE</span>';
 $(".cover").innerHTML = cover;
-const sample = [
-  ["Sobre o amor", "Kauê Igor · Título provisório"],
-  [
-    "Antes de começar",
-    "Estas páginas são uma demonstração do leitor. O texto do livro ainda não foi publicado.",
-  ],
-  [
-    "Uma pergunta",
-    "Em que pequeno gesto você percebe que alguém se importa com você?",
-  ],
-  [
-    "Uma pausa",
-    "Pense em uma pessoa que faz você se sentir em casa. Qual lembrança veio primeiro?",
-  ],
-  [
-    "Para guardar",
-    "Se pudesse escrever uma carta a essa pessoa hoje, qual seria a primeira frase?",
-  ],
-  [
-    "Em breve",
-    "A prévia termina aqui. Quando o livro estiver pronto, você poderá lê-lo nesta estante.",
-  ],
-];
 const pages = $("#pages");
+const leaves = edition.pages;
 const content = [
   '<div class="cover">' + cover + "</div>",
-  ...sample.map(
-    ([title, body], i) =>
-      "<article><div><small>Prévia · Teste</small><h2>" +
-      title +
-      "</h2><p>" +
-      body +
-      "</p></div><b>" +
-      (i + 1) +
-      "</b></article>",
-  ),
-  '<div class="cover"><em>Fim da<i>prévia</i></em>' +
-    birds +
-    "<small>Kauê Igor</small></div>",
+  ...leaves.map(([label, body], i) =>
+    '<article tabindex="0" aria-label="Página ' + (i+1) + '"><small>' + (body.startsWith("<h2>") ? "Capítulo " + label.split(" · ")[0] : label) + '</small><div>' +
+    body + '</div><b>' + (i+1) + '</b></article><span aria-hidden="true" class="margin-line"></span>'),
+  '<div class="cover reverse-cover"><div>Uma cidade cabe inteira num computador. Quanto espaço é preciso para deixar alguém partir?</div><span class="autograph">Kauê Igor</span></div>',
 ];
+// A cancelled turn must also keep the position within a long page.
+const offsets = new Map();
+function rememberScroll() {
+  for (const el of pages.querySelectorAll(".face article"))
+    offsets.set(Number(el.parentElement.dataset.page), el.scrollTop);
+}
 for (let i = 0; i < 24; i++) {
   const star = document.createElement("b"),
     r = Math.random,
@@ -147,11 +119,11 @@ syncFullscreen();
 $("#author").onclose = () => sound("click");
 let bookmark = 0;
 const stage = $("#stage");
-const key = "biblioteca-amor-teste-v1";
+const key = "biblioteca-setas-v1";
 try {
   bookmark = Number(localStorage.getItem(key)) || 0;
 } catch {}
-if (!Number.isInteger(bookmark) || bookmark < 1 || bookmark > sample.length)
+if (!Number.isInteger(bookmark) || bookmark < 1 || bookmark > leaves.length)
   bookmark = 0;
 // Only the settled spread is authoritative. Moving faces are disposable.
 const last = content.length - 1;
@@ -197,6 +169,19 @@ function face(n, side) {
   node.innerHTML = content[n];
   syncRibbon(node);
   pages.append(node);
+  const article = node.querySelector("article");
+  if (article) {
+    if (offsets.has(n)) article.scrollTop=offsets.get(n);
+    const track = () => {
+      const progress = article.scrollTop / Math.max(1,article.scrollHeight-article.clientHeight);
+      node.style.setProperty("--within", Math.min(100,progress*100)+"%");
+    };
+    article.onscroll = () => {
+      track();
+      if (!motion && !opening && reader.open && pair(position).includes(n)) focusPage=n;
+    };
+    track();
+  }
   return node;
 }
 function draw(n) {
@@ -257,7 +242,7 @@ function update() {
   const indices = pair(position).filter((n) => n !== null);
   const marked = bookmark > 0 && indices.includes(bookmark);
   $("#index-open").disabled = opening;
-  const progress = position === last ? 1 : Math.max(...indices) / sample.length;
+  const progress = position === last ? 1 : Math.max(...indices) / leaves.length;
   $("#index-open").style.setProperty("--read", (progress * 100) + "%");
   $("#prev").disabled = opening || position === 0;
   $("#next").disabled = opening || position === last;
@@ -266,7 +251,7 @@ function update() {
       ? "Capa"
       : position === last
         ? "Fim"
-        : indices.join(" – ") + " / " + sample.length;
+        : indices.join(" – ") + " / " + leaves.length;
   $("#index-open").setAttribute("aria-label","Abrir índice de páginas · " + $("output").textContent);
   $("#mark").disabled = opening || position === 0 || position === last;
   $("#mark").setAttribute("aria-pressed", marked);
@@ -278,7 +263,7 @@ function update() {
   $("#restart").hidden = bookmark === 0 || position === 0;
   $("#restart").disabled = opening;
   syncRibbon();
-  $("#hint").textContent = prefs.tap ? "Toque ou arraste a página para folhear" : "Arraste a página para folhear";
+  $("#hint").textContent = "Role para ler · Deslize para virar · Número abre o índice";
 }
 $("#mark").onclick = () => {
   if (motion || pointer || opening) return;
@@ -296,6 +281,7 @@ $("#mark").onclick = () => {
 };
 $("#restart").onclick = () => {
   if (opening || pointer || motion || position === 0) return;
+  offsets.clear();
   position = focusPage = 0;
   draw(0);
   update();
@@ -303,35 +289,51 @@ $("#restart").onclick = () => {
   $("#hint").textContent = "Capa · Seu marcador foi mantido";
   sound("place");
 };
+const menu = $("#page-index");
+$("#dedication").textContent=edition.dedication;
+$("#notice").textContent=edition.notice;
+function jumpTo(page) {
+  if (!Number.isInteger(page) || page<1 || page>leaves.length) return;
+  menu.close();
+  if (!reader.open || opening || pointer || motion) return;
+  const target = spread(page);
+  if (target === position) {
+    focusPage = page;
+    pages.querySelector('[data-page="'+page+'"] article')?.scrollTo(0,0);
+    update();
+  } else {
+    begin(target,page);
+    settle(true);
+  }
+  sound("click");
+}
+$("#folio").max=leaves.length;
+$("#total").textContent="de "+leaves.length;
+$("#jump").onsubmit = event => {
+  event.preventDefault();
+  jumpTo($("#folio").valueAsNumber);
+};
 $("#index-open").onclick = () => {
   if (opening || pointer || motion) return;
-  const menu = $("#page-index");
-  const links = sample.map(([title], index) => {
-    const page = index + 1;
-    const link = document.createElement("button");
-    link.type = "button";
-    link.textContent = String(page).padStart(2,"0") + "   " + title + (bookmark === page ? " · fita" : "");
-    if (page === focusPage) link.setAttribute("aria-current","page");
-    link.onclick = () => {
-      menu.close();
-      if (!reader.open || opening || pointer || motion) return;
-      const target = spread(page);
-      if (target === position) {
-        focusPage = page;
-        update();
-      } else {
-        begin(target,page);
-        settle(true);
-      }
-      $("#hint").textContent = "Página " + page + " · " + title;
-    };
+  const entries=[...edition.chapters];
+  if (bookmark) entries.unshift([bookmark,"Minha fita"]);
+  const links=entries.map(([page,title])=>{
+    const link=document.createElement("button");
+    link.type="button";
+    link.textContent=String(page).padStart(2,"0")+"   "+title;
+    if (leaves[focusPage-1]?.[0]===title) link.setAttribute("aria-current","page");
+    link.onclick=()=>jumpTo(page);
     return link;
   });
+  $("#folio").value=Math.min(leaves.length,Math.max(1,focusPage));
   $("#index-links").replaceChildren(...links);
   menu.showModal();
+  menu.scrollTop=0;
+  sound("click");
 };
 reader.addEventListener("close", () => $("#page-index").close());
 function begin(target, requestedPage = target, fromShelf = false) {
+  rememberScroll();
   const forward = target > position;
   let outgoing, incoming;
   pages.replaceChildren();
@@ -362,7 +364,7 @@ function begin(target, requestedPage = target, fromShelf = false) {
     curl:null
   };
   if (!rigid && !reducedMotion()) motion.curl=createFold(motion,wide.matches);
-  $("#mark").disabled = $("#restart").disabled = true;
+  $("#index-open").disabled = $("#mark").disabled = $("#restart").disabled = true;
   pages.setAttribute("aria-busy", "true");
   paint(0);
   sound(rigid ? "hinge" : "lift");
@@ -392,6 +394,7 @@ function finish(commit) {
   if (!motion) return;
   cancelAnimationFrame(motion.frame);
   if (commit) {
+    offsets.clear();
     position = motion.target;
     focusPage = motion.requestedPage;
     sound(motion.rigid ? "place" : "land");
@@ -544,6 +547,7 @@ function stop() {
 }
 function reset() {
   if (!reader.open) return;
+  if (!motion) rememberScroll();
   const desired = opening ? bookmark || 1 : motion?.fromShelf ? motion.requestedPage : focusPage;
   stop();
   focusPage = desired;
@@ -577,6 +581,7 @@ $(".back").onclick = () => reader.close();
 reader.onclose = () => {
   if (reader.open) return;
   stop();
+  offsets.clear();
   setFocusMode(false);
   pages.replaceChildren();
   volume.style.visibility = "";
@@ -680,7 +685,7 @@ async function prepare() {
   $(".count").hidden = false;
   const started = performance.now();
   const assets = Promise.allSettled(
-    ["andorinha.svg", "fio.svg", "cloth.svg", "marca.svg"].map((file) => {
+    ["andorinha.svg", "estrada.svg", "cloth.svg", "marca.svg"].map((file) => {
       const image = new Image();
       image.src = "assets/" + file;
       return image.decode?.();
