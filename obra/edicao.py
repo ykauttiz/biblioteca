@@ -9,7 +9,7 @@ chapters = [p.read_text(encoding='utf-8').strip().split('\n\n') for p in sorted(
 title = 'O lado das setas'
 author = 'Kauê Igor'
 dedication = 'Para quem já ensaiou a conversa inteira e, na hora, pediu um copo d’água.'
-notice = 'Obra de ficção. Personagens, lugares e acontecimentos foram recriados ou inventados. Os episódios não constituem um relato documental.'
+notice = 'Obra de ficção. Personagens, lugares, diálogos e acontecimentos foram recriados, combinados ou inventados. Os episódios não constituem um relato documental.'
 signature = '<span class="autograph">Kauê Igor</span>'
 roman = 'I II III IV V VI VII'.split()
 pages = []

@@ -17,3 +17,5 @@ A obra é ficcional. Cenas e diálogos são recriações, não transcrições; n
 Total: 35471 palavras por espaços, sem títulos; 146 páginas interativas. Fonte, HTML, JavaScript e EPUB gerados em conjunto. Conferência de partição e CRCs do arquivo de origem realizada. Testes de navegador não executados.
 
 Objetivo editorial: expandir a história organicamente, sem alongar artificialmente a paginação. A meta de 500 páginas não foi atingida nesta edição. A versão publicada não foi substituída automaticamente.
+
+Conferência após gravação no GitHub: 1145 parágrafos comparados integralmente nos três formatos; todos os 15 CRCs verificados; sumário, páginas ímpares de abertura e assinatura única conferidos. Total: 35471 palavras e 146 páginas. Os testes Playwright continuam pendentes.
