@@ -9,10 +9,10 @@
   function show(message){clearTimeout(timer);status.textContent=message;status.hidden=false;timer=setTimeout(()=>status.hidden=true,4500);}
   const register=async()=>{try{
     const registration=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});
-    await navigator.serviceWorker.ready;
     if(navigator.serviceWorker.controller&&!navigator.onLine)show("Leitura offline disponível");
     if(registration.waiting)show("Atualização disponível ao fechar as abas da Biblioteca");
-    registration.addEventListener("updatefound",()=>{const worker=registration.installing;if(!worker)return;worker.addEventListener("statechange",()=>{if(worker.state==="installed")show(navigator.serviceWorker.controller?"Atualização preparada":"Leitura offline preparada");if(worker.state==="redundant")show("Não foi possível preparar a leitura offline");});});
+    const watch=()=>{const worker=registration.installing;if(!worker)return;const report=()=>{if(worker.state==="installed")show(navigator.serviceWorker.controller?"Atualização preparada":"Leitura offline preparada");if(worker.state==="redundant")show("Não foi possível preparar a leitura offline");};worker.addEventListener("statechange",report);report();};
+    registration.addEventListener("updatefound",watch);watch();
   }catch{show("Modo offline indisponível");}};
   addEventListener("offline",()=>show(navigator.serviceWorker.controller?"Sem conexão · leitura offline":"Sem conexão"));
   if(document.readyState==="complete")register();else addEventListener("load",register,{once:true});

@@ -202,7 +202,7 @@
   function download(text,name,type){
     const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cópia preparada.");
   }
-  const backupKeys=["biblioteca-caderno-v1","biblioteca-caderno-v1-draft","biblioteca-continuous-v1","biblioteca-shared-position-v1","biblioteca-setas-ampliada-v1","biblioteca-settings-v1","biblioteca-preferences-v1"];
+  const backupKeys=["biblioteca-caderno-v1","biblioteca-caderno-v1-draft","biblioteca-continuous-v1","biblioteca-shared-position-v1","biblioteca-setas-ampliada-v1","biblioteca-settings-v1","biblioteca-preferences-v1","biblioteca-muted"];
 
   el("desk-backup").addEventListener("click",()=>{
     try{const data={};for(const k of backupKeys){const value=localStorage.getItem(k);if(value!==null)data[k]=value;}
@@ -218,12 +218,12 @@
       const backup=JSON.parse(await file.text());
       if(backup?.format!=="biblioteca-backup"||backup.version!==1||!backup.data||typeof backup.data!=="object"||Array.isArray(backup.data))throw Error("Backup inválido.");
       const data=backup.data;
-      for(const [k,v] of Object.entries(data)){if(!backupKeys.includes(k)||typeof v!=="string")throw Error("Dados inválidos.");const parsed=JSON.parse(v);if(k===key+"-draft"&&(typeof parsed?.text!=="string"||parsed.text.length>2000))throw Error("Rascunho inválido.");if(k==="biblioteca-shared-position-v1"&&(!["interactive","continuous"].includes(parsed?.source)||typeof parsed.anchor!=="string"||parsed.anchor.length>180))throw Error("Posição inválida.");}
+      for(const [k,v] of Object.entries(data)){if(!backupKeys.includes(k)||typeof v!=="string")throw Error("Dados inválidos.");if(k==="biblioteca-muted"){if(!["yes","no"].includes(v))throw Error("Áudio inválido.");continue;}const parsed=JSON.parse(v);if(k===key+"-draft"&&(typeof parsed?.text!=="string"||parsed.text.length>2000))throw Error("Rascunho inválido.");if(k==="biblioteca-shared-position-v1"&&(!["interactive","continuous"].includes(parsed?.source)||typeof parsed.anchor!=="string"||parsed.anchor.length>180))throw Error("Posição inválida.");}
       if(typeof data[key]!=="string")throw Error("Caderno ausente.");
       const clean=validate(JSON.parse(data[key]));
       if(!confirm("Restaurar o backup completo e substituir os dados locais?"))return;
       const old=new Map(backupKeys.map(k=>[k,localStorage.getItem(k)]));
-      try{for(const k of backupKeys){if(Object.hasOwn(data,k))localStorage.setItem(k,k===key?JSON.stringify(clean):data[k]);else localStorage.removeItem(k);}}
+      try{for(const k of backupKeys){if(Object.hasOwn(data,k))localStorage.setItem(k,k===key?JSON.stringify(clean):data[k]);else if(k!=="biblioteca-muted")localStorage.removeItem(k);}}
       catch(err){for(const [k,v] of old){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch{}}throw err;}
       restoring=true;pausedCapture=true;clearTimeout(scrollTimer);location.reload();
     }catch(err){status("Não foi possível restaurar: "+err.message);}finally{input.value="";}
