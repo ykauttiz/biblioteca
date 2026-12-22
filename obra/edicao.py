@@ -9,14 +9,17 @@ chapters = [p.read_text(encoding='utf-8').strip().split('\n\n') for p in sorted(
 title = 'O lado das setas'
 author = 'Kauê Igor'
 dedication = 'Para quem já ensaiou a conversa inteira e, na hora, pediu um copo d’água.'
-notice = 'Obra de ficção. Personagens, lugares, diálogos e acontecimentos foram recriados, combinados ou inventados. Os episódios não constituem um relato documental.'
+notice = 'Romance de ficção inspirado em experiências e lembranças. Nomes, lugares, diálogos e acontecimentos foram recriados, combinados ou inventados. As passagens intituladas “Outra voz” são cenas imaginadas, não depoimentos nem registros dos pensamentos de pessoas reais.'
 signature = '<span class="autograph">Kauê Igor</span>'
 roman = 'I II III IV V VI VII'.split()
 pages = []
 sections = []
 toc = []
 def paragraph(p):
-    return '<p>'+escape(p)+'</p>'
+    body = escape(p)
+    if p.startswith(('Outra voz —', 'Caio —')):
+        body = '<strong>'+body+'</strong>'
+    return '<p>'+body+'</p>'
 
 def partition(paras):
     # Keep paragraphs whole. Minimize squared deviation from a full page,
@@ -31,6 +34,8 @@ def partition(paras):
             if total>315 and i<end-1:
                 break
             penalty = 2500 if paras[end-1].endswith((':',',')) else 0
+            if paras[end-1].startswith(('Outra voz —', 'Caio —')):
+                penalty += 15000
             for parity in (0,1):
                 state = (end,1-parity)
                 cost = costs.get((i,parity),math.inf) + (total-242)**2 + penalty
