@@ -18,7 +18,7 @@
   const cumulative = [0];
   pageText.forEach(p => cumulative.push(cumulative.at(-1)+p.words));
   const empty = () => ({version:1, edition:editionId, progress:null, notes:[], visited:[]});
-  let state = empty(), storageAvailable = true, scrollTimer;
+  let state = empty(), storageAvailable = true, scrollTimer, pausedCapture = false;
   const validPage = p => Number.isInteger(p) && p>=1 && p<=maxPage;
   const anchorFor = p => pageText[p-1]?.paragraphs[0]?.slice(0,180) || "";
   function resolvePage(item, sourceEdition) {
@@ -52,7 +52,7 @@
   }
   function currentPage(){return reader.open && validPage(focusPage) && position>0 && position<last ? focusPage : null;}
   function capture(fraction=null,save=true){
-    if(!reader.open || opening || motion || position===0) return;
+    if(pausedCapture || !reader.open || opening || motion || position===0) return;
     const page=position===last?maxPage:currentPage();
     if(!page)return;
     const article=pages.querySelector('[data-page="'+page+'"] article');
@@ -64,8 +64,8 @@
     if(!state.visited.includes(page))state.visited.push(page);
     if(save)persist();
   }
-  document.addEventListener("biblioteca-position",()=>{clearTimeout(scrollTimer);capture();});
-  document.addEventListener("biblioteca-scroll",()=>{capture(null,false);clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>persist(),250);});
+  document.addEventListener("biblioteca-position",()=>{clearTimeout(scrollTimer);if(!desk.open)pausedCapture=false;capture();});
+  document.addEventListener("biblioteca-scroll",()=>{if(!desk.open)pausedCapture=false;capture(null,false);clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>persist(),250);});
   document.addEventListener("biblioteca-closing",()=>{clearTimeout(scrollTimer);capture();persist();pendingRestore=null;});
   reader.addEventListener("close",()=>{clearTimeout(scrollTimer);persist();pendingRestore=null;});
   // Persist on leaving the page even if the scroll debounce has not fired.
@@ -86,6 +86,7 @@
     if(!validPage(page))return;
     desk.close();
     if(menu.open)menu.close();
+    pausedCapture=false;
     pendingRestore={page,fraction};
     if(reader.open){jumpTo(page);if(pendingRestore)document.dispatchEvent(new Event("biblioteca-position"));}
     else openReader(page);
@@ -132,7 +133,8 @@
       matches++;if(matches>40)return;
       const para=p.paragraphs.find(t=>normalize(t).includes(q)) || p.text;
       const at=normalize(para).indexOf(q),start=Math.max(0,at-65);
-      const snippet=(start?"…":"")+para.slice(start,Math.max(start+180,at+q.length+70))+(para.length>start+180?"…":"");
+      const end=Math.max(start+180,at+q.length+70);
+      const snippet=(start?"…":"")+para.slice(start,end)+(para.length>end?"…":"");
       const item=card("Página "+(i+1)+" · "+p.chapter,snippet);
       highlight(item.querySelector("p"),snippet,q);
       const actions=document.createElement("div");actions.className="desk-actions";
@@ -186,7 +188,7 @@
   el("desk-export-text").addEventListener("click",()=>download("CADERNO DE LEITURA — O lado das setas\n\n"+state.notes.map(n=>(n.page?"Página "+n.page:"Sem página")+"\n"+n.text).join("\n\n"),"biblioteca-anotacoes.txt","text/plain;charset=utf-8"));
   el("desk-import").addEventListener("change",async e=>{
     const input=e.currentTarget,file=input.files?.[0];if(!file)return;
-    try{if(file.size>2_000_000)throw Error("Arquivo muito grande.");const clean=validate(JSON.parse(await file.text()));if(!confirm("Substituir o caderno atual pela cópia?"))return;state=clean;resetEdit();persist();summary();notes();status(storageAvailable?"Cópia restaurada.":"Cópia restaurada somente nesta sessão.");}
+    try{if(file.size>2_000_000)throw Error("Arquivo muito grande.");const clean=validate(JSON.parse(await file.text()));if(!confirm("Substituir o caderno atual pela cópia?"))return;pausedCapture=true;state=clean;resetEdit();persist();summary();notes();status(storageAvailable?"Cópia restaurada.":"Cópia restaurada somente nesta sessão.");}
     catch(err){status("Não foi possível restaurar: "+err.message);}finally{input.value="";}
   });
   document.addEventListener("biblioteca-ready",()=>{
@@ -196,6 +198,6 @@
   },{once:true});
   el("desk-clear").addEventListener("click",()=>{
     if(!confirm("Apagar todas as anotações e o progresso do caderno?"))return;
-    clearTimeout(scrollTimer);state=empty();resetEdit();persist();summary();notes();status(storageAvailable?"Caderno apagado.":"Caderno limpo apenas nesta sessão.");
+    clearTimeout(scrollTimer);pausedCapture=true;state=empty();resetEdit();persist();summary();notes();status(storageAvailable?"Caderno apagado.":"Caderno limpo apenas nesta sessão.");
   });
 })();

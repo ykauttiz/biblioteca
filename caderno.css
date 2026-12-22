@@ -35,3 +35,7 @@
 #desk .desk-link{user-select:all;overflow-wrap:anywhere}
 @media(max-width:700px){footer #desk-open{display:flex;min-height:30px;gap:5px;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){#desk *,#desk-open{transition:none!important;animation:none!important}}
+
+@media(max-height:480px) and (orientation:landscape){footer #desk-open{min-height:24px;padding-block:0;font-size:10px}}
+#desk-status{overflow-wrap:anywhere}
+#desk-from-reader{min-height:36px;margin-block:6px}

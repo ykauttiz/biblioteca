@@ -54,16 +54,16 @@ for number,(name,*paras) in enumerate(chapters,1):
     label=roman[number-1]+' · '+name
     toc.append([len(pages)+1,label])
     groups=partition(paras)
-    sections.append(f'<section id="c{number}"><h2>{label}</h2>'+''.join(map(paragraph,paras))+'</section>')
+    sections.append(f'<section id="c{number}"><h2>{escape(label)}</h2>'+''.join(map(paragraph,paras))+'</section>')
     for j,group in enumerate(groups):
-        heading = '<h2>'+name+'</h2>' if not j else ''
+        heading = '<h2>'+escape(name)+'</h2>' if not j else ''
         end = signature if number==len(chapters) and j==len(groups)-1 else ''
         pages.append([label,heading+''.join(map(paragraph,group))+end])
 if len(pages)%2:
     pages.append(['Colofão', '<h2>'+title+'</h2>'+paragraph(dedication)+paragraph(notice)+paragraph('Primeira edição digital · © Kauê Igor')])
 data = dict(title=title,author=author,chapters=toc,pages=pages,dedication=dedication,notice=notice)
 (root/'obra.js').write_text('const edition = '+json.dumps(data,ensure_ascii=False,indent=1)+';\n', encoding='utf-8')
-links=''.join(f'<li><a href="#c{i}">{name}</a></li>' for i,(_,name) in enumerate(toc,1))
+links=''.join(f'<li><a href="#c{i}">{escape(name)}</a></li>' for i,(_,name) in enumerate(toc,1))
 (root/'leitura.html').write_text(f'''<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · {author}</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="livro.css">

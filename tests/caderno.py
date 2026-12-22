@@ -48,6 +48,15 @@ with sync_playwright() as pw:
     assert page.evaluate("focusPage") == expected_page
     page.goto((ROOT / "index.html").as_uri() + "?pagina=10&edicao=setas-ampliada-2026-12")
     page.wait_for_function("reader.open && !opening && !motion && focusPage===10")
+    page.click('#index-open')
+    page.click('#desk-from-reader')
+    page.click('[data-desk-tab="data"]')
+    page.once('dialog', lambda dialog: dialog.accept())
+    page.click('#desk-clear')
+    page.reload()
+    page.wait_for_selector('main.ready')
+    page.click('#desk-open')
+    expect(page.locator('#desk-progress')).to_contain_text('Sua leitura começa aqui')
     assert not errors, errors
     browser.close()
 print("OK — caderno, busca sem acentos, persistência, exportação e retomada")
