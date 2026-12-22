@@ -44,6 +44,9 @@
     window.scrollTo(0, top + scrollY - header());
   }
   let frame = 0, timer = 0;
+  const sharedKey="biblioteca-shared-position-v1";
+  function shared(){try{return JSON.parse(localStorage.getItem(sharedKey));}catch{return null;}}
+  function publishPosition(){const i=sections.findIndex(s=>s.id===state.chapter);const p=paragraphs[i]?.[state.paragraph];if(!p)return;try{localStorage.setItem(sharedKey,JSON.stringify({source:"continuous",anchor:p.textContent.trim().slice(0,180)}));}catch{}}
   function update() {
     frame = 0;
     const line = header();
@@ -60,10 +63,15 @@
     state.paragraph=lo<paragraphs[i].length?lo:null;
     state.offset=clamp((line-section.getBoundingClientRect().top)/Math.max(1,section.offsetHeight),0,1);
     resume.hidden=false;
-    clearTimeout(timer);timer=setTimeout(save,250);
+    clearTimeout(timer);timer=setTimeout(()=>{save();publishPosition();},250);
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(update);}
   apply();
+  const incoming=shared();
+  if(incoming?.source==="interactive"&&typeof incoming.anchor==="string"&&incoming.anchor.length>=12){
+    const matches=[];paragraphs.forEach((ps,i)=>ps.forEach((p,j)=>{if(p.textContent.trim().startsWith(incoming.anchor))matches.push({chapter:sections[i].id,paragraph:j,offset:0});}));
+    if(matches.length===1)Object.assign(state,matches[0]);
+  }
   resume.hidden=!state.chapter;
   resume.addEventListener("click",()=>restore({...state}));
   theme.addEventListener("click",()=>{state.theme=themes[(themes.indexOf(state.theme)+1)%themes.length];apply();save();});

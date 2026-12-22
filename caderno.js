@@ -71,6 +71,7 @@
     state.progress={page,anchor:anchorFor(page),fraction};
     if(!state.visited.includes(page))state.visited.push(page);
     if(save)persist();
+    const anchor=anchorFor(page);if(anchor.length>=12)try{localStorage.setItem("biblioteca-shared-position-v1",JSON.stringify({source:"interactive",anchor}));}catch{}
   }
   document.addEventListener("biblioteca-position",()=>{clearTimeout(scrollTimer);if(!desk.open)pausedCapture=false;capture();});
   document.addEventListener("biblioteca-scroll",()=>{if(!desk.open)pausedCapture=false;capture(null,false);clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>persist(),250);});
@@ -99,8 +100,9 @@
     if(reader.open){jumpTo(page);if(pendingRestore)document.dispatchEvent(new Event("biblioteca-position"));}
     else openReader(page);
   }
+  function sharedPage(){try{const p=JSON.parse(localStorage.getItem("biblioteca-shared-position-v1"));return p?.source==="continuous"?resolvePage({anchor:p.anchor},"shared"):null;}catch{return null;}}
   function summary(){
-    const p=state.progress, read=p?cumulative[p.page-1]+pageText[p.page-1].words*p.fraction:0;
+    const shared=sharedPage();const p=shared?{page:shared,fraction:0}:state.progress, read=p?cumulative[p.page-1]+pageText[p.page-1].words*p.fraction:0;
     const percent=Math.round(read/Math.max(1,totalWords)*100);
     el("desk-progress").textContent=p?"Página "+p.page+" de "+maxPage+" · "+percent+"% estimados":"Sua leitura começa aqui.";
     el("desk-meter").value=percent;
@@ -187,13 +189,13 @@
   el("desk-from-reader").addEventListener("click",open);
   desk.querySelectorAll("[data-desk-tab]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.deskTab)));
   el("desk-query").addEventListener("input",search);
-  el("desk-resume").addEventListener("click",()=>go(state.progress?.page||1,state.progress?.fraction||0));
+  el("desk-resume").addEventListener("click",()=>{const p=sharedPage();go(p||state.progress?.page||1,p?0:state.progress?.fraction||0);});
   el("desk-save").addEventListener("click",()=>{
     const text=el("desk-note").value.trim();if(!text){status("Escreva uma anotação primeiro.");return;}
     const existing=state.notes.find(n=>n.id===editing);
     if(existing)existing.text=text;
     else{const page=currentPage()||state.progress?.page||1;if(!saveNote(text,page))return;}
-    const saved=persist();if(saved)resetEdit();notes();summary();status(saved?"Anotação guardada neste navegador.":"Anotação guardada apenas nesta sessão.");
+    const saved=persist();if(saved)resetEdit();else if(!existing){editing=state.notes.at(-1).id;el("desk-save").textContent="Salvar alteração";saveDraft();}notes();summary();status(saved?"Anotação guardada neste navegador.":"Anotação guardada apenas nesta sessão.");
   });
   function download(text,name,type){
     const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cópia preparada.");
@@ -212,6 +214,6 @@
   },{once:true});
   el("desk-clear").addEventListener("click",()=>{
     if(!confirm("Apagar todas as anotações e o progresso do caderno?"))return;
-    clearTimeout(scrollTimer);pausedCapture=true;state=empty();resetEdit();persist();summary();notes();status(storageAvailable?"Caderno apagado.":"Caderno limpo apenas nesta sessão.");
+    clearTimeout(scrollTimer);pausedCapture=true;try{localStorage.removeItem("biblioteca-shared-position-v1");}catch{}state=empty();resetEdit();persist();summary();notes();status(storageAvailable?"Caderno apagado.":"Caderno limpo apenas nesta sessão.");
   });
 })();
