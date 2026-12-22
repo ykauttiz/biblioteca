@@ -71,7 +71,7 @@ with sync_playwright() as playwright:
         second = f"3 – 4 / {PAGE_COUNT}" if w == 1280 else f"2 / {PAGE_COUNT}"
         expect(counter).to_have_text(first)
         page.click("#index-open")
-        expect(page.locator("#index-links button")).to_have_count(7)
+        expect(page.locator("#index-links button")).to_have_count(len(EDITION["chapters"]))
         page.locator("#index-links button").nth(4).click()
         expect(counter).to_contain_text(str(EDITION["chapters"][4][0]))
         page.click("#index-open")

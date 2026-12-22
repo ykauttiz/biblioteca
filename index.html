@@ -12,18 +12,26 @@
       name="description"
       content="Biblioteca de Kauê Igor. Leia O lado das setas, um romance de formação sobre o primeiro amor, a distância e o medo de recomeçar."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="O lado das setas · Biblioteca de Kauê Igor" />
+    <meta property="og:description" content="Um rapaz tenta recuperar uma tecla perdida e encontra as memórias de uma vida que não pode voltar." />
+    <meta property="og:image" content="https://ykauttiz.github.io/biblioteca/obra/capa.jpg" />
+    <meta property="og:url" content="https://ykauttiz.github.io/biblioteca/" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="assets/marca.svg" />
     <link rel="stylesheet" href="style.css?v=90ed2783a00d" />
 
-    <script defer src="shelf.js"></script>
+    <script defer src="shelf.js?v=leitor-3"></script>
     <link rel="stylesheet" href="preferences.css" />
     <script defer src="fold.js"></script>
-    <script defer src="preferences.js"></script>
+    <script defer src="preferences.js?v=leitor-3"></script>
     <script defer src="sound.js"></script>
-    <link rel="stylesheet" href="livro.css?v=acabamento-3">
-    <script defer src="obra.js?v=acabamento-3"></script>
-    <script defer src="app.js?v=acabamento-3"></script>
-    <script defer src="controls.js"></script>
+    <link rel="stylesheet" href="livro.css?v=edicao-ampliada-1">
+    <script defer src="obra.js?v=edicao-ampliada-1"></script>
+    <script defer src="app.js?v=leitor-3"></script>
+    <script defer src="controls.js?v=leitor-3"></script>
+    <link rel="stylesheet" href="caderno.css?v=3" />
+    <script defer src="caderno.js?v=3"></script>
   </head>
   <body>
     <main inert>
@@ -79,7 +87,7 @@
       </div>
       <footer>
         <time class="clock" id="brasilia" title="Horário de Brasília"></time>
-        <div class="edition"><span></span>1 livro disponível</div>
+        <button type="button" class="edition" id="desk-open" aria-haspopup="dialog"><span aria-hidden="true"></span>Meu caderno</button>
         <button
           id="signature"
           aria-label="© 2026 Kauê Igor · Sobre o autor"
@@ -184,10 +192,22 @@
       <form id="jump"><label for="folio">Página</label>
         <input id="folio" inputmode="numeric" type="number" min="1" required>
         <span id="total"></span><button type="submit">Ir</button></form>
+      <button type="button" id="desk-from-reader" aria-haspopup="dialog">Busca e caderno de leitura</button>
       <div id="index-links"></div>
       <details class="colophon"><summary>Dedicatória e nota de leitura</summary><p id="dedication"></p><p id="notice"></p></details>
       <div class="formats"><a href="leitura.html">Texto contínuo</a><a download href="obra/o-lado-das-setas.epub">Baixar EPUB</a></div>
       <form method="dialog"><button type="submit">Voltar à leitura</button></form>
+    </dialog>
+    <dialog id="desk" aria-labelledby="desk-title">
+      <div class="desk-head"><div><small>MEU ESPAÇO DE LEITURA</small><h2 id="desk-title">Caderno de leitura</h2></div><form method="dialog"><button type="submit" aria-label="Fechar caderno">×</button></form></div>
+      <p class="desk-sub">O lado das setas · Kauê Igor</p>
+      <div class="desk-summary"><p id="desk-progress"></p><progress id="desk-meter" max="100" value="0" aria-label="Progresso estimado"></progress><p id="desk-time"></p><p id="desk-visited"></p><button type="button" id="desk-resume">Começar leitura</button></div>
+      <div class="desk-tabs" role="group" aria-label="Seções do caderno"><button type="button" data-desk-tab="search" aria-pressed="true">Buscar</button><button type="button" data-desk-tab="notes" aria-pressed="false">Anotações</button><button type="button" data-desk-tab="data" aria-pressed="false">Dados</button></div>
+      <section id="desk-search" aria-label="Busca no livro"><label for="desk-query">Palavra ou expressão</label><input id="desk-query" type="search" maxlength="100" placeholder="Ex.: estrelas, ônibus, memória" autocomplete="off"><p id="desk-count" role="status"></p><div id="desk-results"></div></section>
+      <section id="desk-notes" aria-label="Anotações particulares" hidden><label for="desk-note">Sua anotação</label><textarea id="desk-note" maxlength="2000" rows="4" placeholder="Uma reflexão, uma ideia, algo que você queira guardar."></textarea><button type="button" id="desk-save">Guardar anotação</button><div id="desk-note-list"></div></section>
+      <section id="desk-data" aria-label="Dados locais" hidden><p>O progresso e as anotações ficam neste navegador. Nenhum dado é enviado a um servidor. Exporte uma cópia antes de limpar os dados.</p><button type="button" id="desk-export">Exportar caderno (JSON)</button><button type="button" id="desk-export-text">Exportar anotações (TXT)</button><label for="desk-import">Restaurar cópia (substitui o caderno após confirmação)</label><input id="desk-import" type="file" accept=".json,application/json"><button type="button" id="desk-clear">Apagar dados do caderno</button></section>
+      <p id="desk-status" role="status" aria-live="polite"></p>
+      <div class="desk-formats"><a href="leitura.html">Texto contínuo</a><a href="obra/o-lado-das-setas.epub" download>Baixar EPUB</a></div>
     </dialog>
     <dialog id="preferences" aria-labelledby="pref-title">
       <div class="prefHead">

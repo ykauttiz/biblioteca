@@ -1,0 +1,201 @@
+/* Local reading notebook. Never sends reading history or notes over the network. */
+(() => {
+  "use strict";
+  const desk = document.querySelector("#desk");
+  if (!desk || typeof edition === "undefined") return;
+  const el = id => document.getElementById(id);
+  const key = "biblioteca-caderno-v1";
+  const editionId = "setas-ampliada-2026-12";
+  const maxPage = edition.pages.length;
+  const normalize = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+  const pageText = edition.pages.map(([chapter, html]) => {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const paragraphs = [...doc.querySelectorAll("p")].map(p => p.textContent.trim());
+    const text = paragraphs.join(" ");
+    return {chapter, paragraphs, text, normalized:normalize(text), words:text.trim().split(/\s+/).filter(Boolean).length};
+  });
+  const totalWords = pageText.reduce((sum,p) => sum+p.words,0);
+  const cumulative = [0];
+  pageText.forEach(p => cumulative.push(cumulative.at(-1)+p.words));
+  const empty = () => ({version:1, edition:editionId, progress:null, notes:[], visited:[]});
+  let state = empty(), storageAvailable = true, scrollTimer;
+  const validPage = p => Number.isInteger(p) && p>=1 && p<=maxPage;
+  const anchorFor = p => pageText[p-1]?.paragraphs[0]?.slice(0,180) || "";
+  function resolvePage(item, sourceEdition) {
+    if (!item || typeof item !== "object") return null;
+    if (typeof item.anchor === "string" && item.anchor.length >= 12) {
+      const matches = pageText.flatMap((p,i)=>p.paragraphs.some(t=>t.startsWith(item.anchor))?[i+1]:[]);
+      if (matches.length===1) return matches[0];
+    }
+    return sourceEdition === editionId && validPage(item.page) ? item.page : null;
+  }
+  function validate(raw) {
+    if (!raw || raw.version!==1 || typeof raw.edition!=="string" || !Array.isArray(raw.notes) || raw.notes.length>500) throw Error("Formato de caderno inválido.");
+    const clean=empty();
+    if(raw.edition===editionId && Array.isArray(raw.visited)) clean.visited=[...new Set(raw.visited.filter(validPage))].slice(0,maxPage);
+    const p=resolvePage(raw.progress,raw.edition);
+    if(p) clean.progress={page:p,anchor:anchorFor(p),fraction:raw.edition===editionId && Number.isFinite(raw.progress.fraction)?Math.max(0,Math.min(1,raw.progress.fraction)):0};
+    for(const n of raw.notes){
+      if(!n || typeof n.text!=="string" || !n.text.trim() || n.text.length>2000) throw Error("Anotação inválida.");
+      const page=resolvePage(n,raw.edition);
+      clean.notes.push({id:clean.notes.length+1,page:page||null,anchor:page?anchorFor(page):"",text:n.text.trim()});
+    }
+    return clean;
+  }
+  try { const saved=localStorage.getItem(key); if(saved) state=validate(JSON.parse(saved)); }
+  catch { storageAvailable=false; }
+  function status(message){el("desk-status").textContent=message;}
+  function persist(){
+    try { localStorage.setItem(key, JSON.stringify(state)); storageAvailable=true; }
+    catch { storageAvailable=false; }
+    return storageAvailable;
+  }
+  function currentPage(){return reader.open && validPage(focusPage) && position>0 && position<last ? focusPage : null;}
+  function capture(fraction=null,save=true){
+    if(!reader.open || opening || motion || position===0) return;
+    const page=position===last?maxPage:currentPage();
+    if(!page)return;
+    const article=pages.querySelector('[data-page="'+page+'"] article');
+    if(fraction===null){
+      const range=article?article.scrollHeight-article.clientHeight:0;
+      fraction=position===last?1:range>1?Math.max(0,Math.min(1,article.scrollTop/range)):0;
+    }
+    state.progress={page,anchor:anchorFor(page),fraction};
+    if(!state.visited.includes(page))state.visited.push(page);
+    if(save)persist();
+  }
+  document.addEventListener("biblioteca-position",()=>{clearTimeout(scrollTimer);capture();});
+  document.addEventListener("biblioteca-scroll",()=>{capture(null,false);clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>persist(),250);});
+  document.addEventListener("biblioteca-closing",()=>{clearTimeout(scrollTimer);capture();persist();pendingRestore=null;});
+  reader.addEventListener("close",()=>{clearTimeout(scrollTimer);persist();pendingRestore=null;});
+  // Persist on leaving the page even if the scroll debounce has not fired.
+  addEventListener("pagehide",()=>{clearTimeout(scrollTimer);capture(null,false);persist();});
+  let pendingRestore=null;
+  document.addEventListener("biblioteca-position",()=>{
+    if(!pendingRestore || opening || motion || !reader.open || !pair(position).includes(pendingRestore.page))return;
+    const target=pendingRestore;
+    pendingRestore=null;
+    const article=pages.querySelector('[data-page="'+target.page+'"] article');
+    if(article) {
+      article.scrollTop=target.fraction*Math.max(0,article.scrollHeight-article.clientHeight);
+      focusPage=target.page;
+      capture(target.fraction);
+    }
+  });
+  function go(page,fraction=0){
+    if(!validPage(page))return;
+    desk.close();
+    if(menu.open)menu.close();
+    pendingRestore={page,fraction};
+    if(reader.open){jumpTo(page);if(pendingRestore)document.dispatchEvent(new Event("biblioteca-position"));}
+    else openReader(page);
+  }
+  function summary(){
+    const p=state.progress, read=p?cumulative[p.page-1]+pageText[p.page-1].words*p.fraction:0;
+    const percent=Math.round(read/Math.max(1,totalWords)*100);
+    el("desk-progress").textContent=p?"Página "+p.page+" de "+maxPage+" · "+percent+"% estimados":"Sua leitura começa aqui.";
+    el("desk-meter").value=percent;
+    el("desk-time").textContent="Cerca de "+Math.max(0,Math.ceil((totalWords-read)/200))+" min restantes a 200 palavras/min.";
+    el("desk-visited").textContent=state.visited.length+" de "+maxPage+" páginas abertas neste navegador · "+state.notes.length+" anotação(ões).";
+    el("desk-resume").textContent=p?"Continuar da última página":"Começar leitura";
+  }
+  function button(text,handler){
+    const b=document.createElement("button");b.type="button";b.textContent=text;b.addEventListener("click",handler);return b;
+  }
+  function card(title,body){
+    const li=document.createElement("article");li.className="desk-card";
+    const head=document.createElement("small");head.textContent=title;
+    const p=document.createElement("p");p.textContent=body;li.append(head,p);return li;
+  }
+  async function copyText(text,message="Trecho copiado."){
+    try{await navigator.clipboard.writeText(text);status(message);}
+    catch{status("Cópia automática indisponível. Selecione o texto a seguir: "+text);}
+  }
+  function pageLink(page){const url=new URL("https://ykauttiz.github.io/biblioteca/");url.searchParams.set("pagina",String(page));url.searchParams.set("edicao",editionId);return url.href;}
+  function saveNote(text,page){
+    if(state.notes.length>=500){status("Limite de 500 anotações. Exporte o caderno.");return false;}
+    state.notes.push({id:Math.max(0,...state.notes.map(n=>n.id))+1,page,anchor:anchorFor(page),text:text.slice(0,2000)});
+    const saved=persist();summary();status(saved?"Anotação guardada neste navegador.":"Anotação guardada apenas nesta sessão.");return true;
+  }
+  function highlight(node,text,q){
+    const at=normalize(text).indexOf(q);if(at<0)return;
+    const mark=document.createElement("mark");mark.textContent=text.slice(at,at+q.length);
+    node.replaceChildren(document.createTextNode(text.slice(0,at)),mark,document.createTextNode(text.slice(at+q.length)));
+  }
+  function search(){
+    const q=normalize(el("desk-query").value.trim());
+    const results=el("desk-results");results.replaceChildren();
+    if(q.length<2){el("desk-count").textContent="Digite pelo menos duas letras.";return;}
+    let matches=0;
+    pageText.forEach((p,i)=>{
+      if(!p.normalized.includes(q))return;
+      matches++;if(matches>40)return;
+      const para=p.paragraphs.find(t=>normalize(t).includes(q)) || p.text;
+      const at=normalize(para).indexOf(q),start=Math.max(0,at-65);
+      const snippet=(start?"…":"")+para.slice(start,Math.max(start+180,at+q.length+70))+(para.length>start+180?"…":"");
+      const item=card("Página "+(i+1)+" · "+p.chapter,snippet);
+      highlight(item.querySelector("p"),snippet,q);
+      const actions=document.createElement("div");actions.className="desk-actions";
+      actions.append(button("Abrir página",()=>go(i+1)),button("Copiar trecho",()=>copyText("“"+snippet+"” — Kauê Igor, O lado das setas, pág. "+(i+1))),button("Guardar trecho",()=>saveNote("“"+snippet+"”",i+1)),button("Copiar link",()=>copyText(pageLink(i+1),"Link da página copiado.")));
+      item.append(actions);results.append(item);
+    });
+    el("desk-count").textContent=matches?matches+" página(s) encontrada(s)"+(matches>40?" · mostrando as primeiras 40":""):"Nenhuma página encontrada.";
+  }
+  function notes(){
+    const list=el("desk-note-list");list.replaceChildren();
+    if(!state.notes.length){const p=document.createElement("p");p.textContent="Nenhuma anotação guardada.";list.append(p);return;}
+    for(const n of [...state.notes].reverse()){
+      const item=card(n.page?"Página "+n.page:"Anotação sem página nesta edição",n.text);
+      const actions=document.createElement("div");actions.className="desk-actions";
+      if(validPage(n.page))actions.append(button("Abrir página",()=>go(n.page)),button("Copiar link",()=>copyText(pageLink(n.page),"Link da página copiado.")));
+      actions.append(button("Editar",()=>{el("desk-note").value=n.text;editing=n.id;el("desk-save").textContent="Salvar alteração";el("desk-note").focus();}),button("Excluir",()=>{if(!confirm("Excluir esta anotação?"))return;state.notes=state.notes.filter(x=>x.id!==n.id);if(editing===n.id)resetEdit();persist();notes();summary();status("Anotação excluída.");}));
+      item.append(actions);list.append(item);
+    }
+  }
+  let editing=null;
+  function resetEdit(){editing=null;el("desk-note").value="";el("desk-save").textContent="Guardar anotação";}
+  function tab(name){
+    for(const b of desk.querySelectorAll("[data-desk-tab]"))b.setAttribute("aria-pressed",String(b.dataset.deskTab===name));
+    for(const id of ["search","notes","data"])el("desk-"+id).hidden=id!==name;
+    if(name==="notes")notes();
+    if(name==="search")search();
+  }
+  function open(){
+    if(desk.open)return;
+    if(reader.open && (motion||opening||pointer))return;
+    if(menu.open)menu.close();
+    capture();summary();tab("search");status(storageAvailable?"":"Armazenamento indisponível. Exporte o caderno antes de sair.");
+    desk.showModal();desk.scrollTop=0;
+  }
+  el("desk-open").addEventListener("click",open);
+  el("desk-from-reader").addEventListener("click",open);
+  desk.querySelectorAll("[data-desk-tab]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.deskTab)));
+  el("desk-query").addEventListener("input",search);
+  el("desk-resume").addEventListener("click",()=>go(state.progress?.page||1,state.progress?.fraction||0));
+  el("desk-save").addEventListener("click",()=>{
+    const text=el("desk-note").value.trim();if(!text){status("Escreva uma anotação primeiro.");return;}
+    const existing=state.notes.find(n=>n.id===editing);
+    if(existing)existing.text=text;
+    else{const page=currentPage()||state.progress?.page||1;if(!saveNote(text,page))return;}
+    const saved=persist();resetEdit();notes();summary();status(saved?"Anotação guardada neste navegador.":"Anotação guardada apenas nesta sessão.");
+  });
+  function download(text,name,type){
+    const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cópia preparada.");
+  }
+  el("desk-export").addEventListener("click",()=>download(JSON.stringify(state,null,2),"biblioteca-caderno.json","application/json"));
+  el("desk-export-text").addEventListener("click",()=>download("CADERNO DE LEITURA — O lado das setas\n\n"+state.notes.map(n=>(n.page?"Página "+n.page:"Sem página")+"\n"+n.text).join("\n\n"),"biblioteca-anotacoes.txt","text/plain;charset=utf-8"));
+  el("desk-import").addEventListener("change",async e=>{
+    const input=e.currentTarget,file=input.files?.[0];if(!file)return;
+    try{if(file.size>2_000_000)throw Error("Arquivo muito grande.");const clean=validate(JSON.parse(await file.text()));if(!confirm("Substituir o caderno atual pela cópia?"))return;state=clean;resetEdit();persist();summary();notes();status(storageAvailable?"Cópia restaurada.":"Cópia restaurada somente nesta sessão.");}
+    catch(err){status("Não foi possível restaurar: "+err.message);}finally{input.value="";}
+  });
+  document.addEventListener("biblioteca-ready",()=>{
+    const query=new URLSearchParams(location.search);const raw=query.get("pagina");if(!raw)return;
+    const page=Number(raw);if(query.get("edicao")===editionId && validPage(page) && !reader.open){openReader(page);}
+    else if(!reader.open){open();status("Este link aponta para outra edição ou página inválida. Use a busca para encontrar o trecho.");}
+  },{once:true});
+  el("desk-clear").addEventListener("click",()=>{
+    if(!confirm("Apagar todas as anotações e o progresso do caderno?"))return;
+    clearTimeout(scrollTimer);state=empty();resetEdit();persist();summary();notes();status(storageAvailable?"Caderno apagado.":"Caderno limpo apenas nesta sessão.");
+  });
+})();

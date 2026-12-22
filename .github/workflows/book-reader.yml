@@ -6,6 +6,15 @@ on:
       - 'obra.js'
       - 'leitura.html'
       - 'app.js'
+      - 'shelf.js'
+      - 'fold.js'
+      - 'controls.js'
+      - 'caderno.js'
+      - 'caderno.css'
+      - 'sound.js'
+      - 'preferences.js'
+      - 'preferences.css'
+      - 'style.css'
       - 'livro.css'
       - 'index.html'
       - 'tests/**'
@@ -13,7 +22,7 @@ on:
 permissions:
   contents: read
 jobs:
-  verify:
+  integrity:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -24,11 +33,25 @@ jobs:
       - name: Integrity and syntax
         run: |
           python tests/book.py
-          node --check app.js
-          node --check obra.js
+          for file in *.js; do node --check "$file"; done
+  browser:
+    name: Browser / ${{ matrix.test }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [reader, edge_cases, cover_regression, preferences, layout, audio, caderno]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Install Playwright
         run: |
           python -m pip install playwright
           python -m playwright install --with-deps chromium
-      - name: Cover and close regression
-        run: python tests/cover_regression.py
+      - name: Run regression
+        env:
+          TEST: ${{ matrix.test }}
+        run: python "tests/$TEST.py"

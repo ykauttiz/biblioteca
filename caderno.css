@@ -1,0 +1,37 @@
+/* An intentionally quiet companion to the wooden shelf. */
+#desk-open{display:flex;align-items:center;background:none;border:0;color:inherit;cursor:pointer;font:inherit;padding:4px 2px;min-height:28px}
+#desk-open:hover,#desk-open:focus-visible{color:#ffdfad}
+#desk{box-sizing:border-box;width:min(94vw,36rem);max-height:88dvh;overflow:auto;padding:clamp(15px,4vw,28px);border:1px solid #8c7054;border-radius:18px;color:#f5e8d5;background:#281f1a;box-shadow:0 20px 90px #0009;font:14px/1.55 Sans,system-ui,sans-serif;overscroll-behavior:contain}
+#desk::backdrop{background:#100b08c9;backdrop-filter:blur(4px)}
+#desk [hidden]{display:none!important}
+#desk h2{font:500 clamp(25px,5vw,38px)/1.1 Book,Georgia,serif;margin:6px 0 0;text-align:left;color:#ffefd6}
+#desk .desk-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#desk .desk-head small,#desk .desk-card small{font-size:11px;letter-spacing:.045em;color:#d7ba94}
+#desk .desk-sub{margin:6px 0 16px;color:#d7ba94}
+#desk .desk-summary{padding:14px;border:1px solid #a17f574d;background:#ffffff06;border-radius:12px}
+#desk .desk-summary p{margin:0 0 8px}
+#desk progress{width:100%;height:8px;accent-color:#c5a06e;display:block;margin-bottom:10px}
+#desk button{border:1px solid #a789665e;background:#372a21;color:#ffefd6;font:inherit;min-height:40px;padding:8px 12px;border-radius:8px;cursor:pointer}
+#desk button:hover,#desk button[aria-pressed=true]{background:#5b4532;border-color:#d6b58a}
+#desk button:focus-visible,#desk a:focus-visible,#desk input:focus-visible,#desk textarea:focus-visible,#desk-open:focus-visible{outline:2px solid #ffd397;outline-offset:3px}
+#desk .desk-head button{font-size:24px;padding:0 12px;line-height:1;min-width:40px}
+#desk .desk-tabs{display:flex;gap:6px;margin:16px 0;flex-wrap:wrap}
+#desk .desk-tabs button{flex:1}
+#desk label{display:block;margin:10px 0 5px;color:#f0d8b6}
+#desk input,#desk textarea{box-sizing:border-box;width:100%;font:16px/1.5 Sans,system-ui,sans-serif;background:#1c1511;border:1px solid #977758;color:#fff3e1;padding:10px;border-radius:8px}
+#desk textarea{resize:vertical;min-height:95px}
+#desk .desk-card{display:block;padding:12px 0;border-bottom:1px solid #ffffff22;overflow-wrap:anywhere}
+#desk .desk-card p{font:500 18px/1.5 Book,Georgia,serif;margin:6px 0 9px;white-space:pre-wrap}
+#desk .desk-actions,#desk .desk-formats{display:flex;gap:8px;flex-wrap:wrap}
+#desk .desk-formats{margin-top:14px}
+#desk .desk-formats a{color:#f3c998;padding:6px 0}
+#desk-status,#desk-count{min-height:1.5em;color:#d7ba94}
+#desk-data button,#desk-save{margin:8px 0}
+@media(max-width:360px){#desk-open{font-size:10px}#desk{padding:14px}}
+
+#desk .desk-summary #desk-visited{font-size:12px;color:#d7ba94}
+#desk .desk-card mark{background:#e8c793;color:#2a1d13;border-radius:2px;padding:0 .08em}
+#desk .desk-card .desk-actions button{font-size:12px}
+#desk .desk-link{user-select:all;overflow-wrap:anywhere}
+@media(max-width:700px){footer #desk-open{display:flex;min-height:30px;gap:5px;white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){#desk *,#desk-open{transition:none!important;animation:none!important}}

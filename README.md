@@ -50,7 +50,7 @@ Falta a tecla da esquerda. O comprador paga o mesmo preço sem ela, mas o rapaz 
 
 </details>
 
-Toque no número da página para abrir o **sumário**. Escolha um dos sete capítulos ou digite o número de uma página. A linha sob a numeração acompanha a posição de leitura e a fita permanece onde você a deixou.
+Toque no número da página para abrir o **sumário**. Escolha um dos quatorze capítulos ou digite o número de uma página. A linha sob a numeração acompanha a posição de leitura e a fita permanece onde você a deixou.
 
 ## Uma trilha para cada horário
 
@@ -73,6 +73,16 @@ As quatro peças foram compostas para o projeto. Só a faixa escolhida é solici
 
 <br clear="all">
 
+## Nova edição editorial
+
+26.147 palavras, 108 páginas interativas e quatorze capítulos. O texto foi reorganizado e recebeu sete novas cenas, preservando a abertura e o desfecho. [Notas da revisão ampliada](docs/edicao-ampliada.md).
+
+## Meu caderno
+
+Abra **Meu caderno** no rodapé ou **Busca e caderno de leitura** no índice do leitor. Busque palavras sem acentos, abra a página encontrada, copie ou guarde trechos destacados, compartilhe links para páginas específicas, registre e edite anotações particulares, retome o último ponto de leitura e estime o tempo restante e consulte o número de páginas abertas. A fita manual continua independente. Os dados ficam neste navegador e podem ser exportados ou restaurados em JSON; as anotações também podem ser baixadas em TXT; não há conta, rastreamento nem sincronização remota.
+
+[Revisão técnica do leitor](docs/revisao-tecnica-v2.md)
+
 ## Nos bastidores
 
 [Ideias e próximos volumes](docs/ideias.md) · [Auditoria do leitor](docs/auditoria.md) · [Revisão literária](docs/revisao-literaria.md) · [Revisão autoral e desfecho](docs/revisao-autoral.md) · [Edição final](docs/edicao-final.md) · [Revisão de acabamento](docs/revisao-de-acabamento.md)
@@ -82,11 +92,11 @@ As quatro peças foram compostas para o projeto. Só a faixa escolhida é solici
 
 A abertura das andorinhas acompanha o destaque atual. A versão geral está disponível em `?abertura=acervo`. Para adotá-la como padrão, use `data-theme="collection"` no elemento `#loader`.
 
-A contagem varia de cinco a oito segundos. O botão de pular dispensa a espera artística. A espera complementar por fontes e ilustrações tem limite de 1,25 s, para que um recurso travado nunca prenda a visita. O navegador desenha o fio em SVG, move as andorinhas e revela a estante sem carregar um vídeo. Quem prefere movimento reduzido entra direto na biblioteca.
+A abertura dura de três a quatro segundos. O botão de pular dispensa a espera artística. A espera complementar por fontes e ilustrações tem limite de 1,25 s, para que um recurso travado nunca prenda a visita. O navegador desenha o fio em SVG, move as andorinhas e revela a estante sem carregar um vídeo. Quem prefere movimento reduzido entra direto na biblioteca.
 
 - [Estante](shelf.js) — a textura da madeira e as dimensões das lombadas usam uma sequência determinística. Tab percorre os grupos e as setas laterais alternam entre lombadas. Enter revela a pista.
 - [Capa](livro.css) — tipografia Cormorant Garamond sobre uma [ilustração vetorial da estrada](assets/estrada.svg).
-- [Leitor](app.js) — a capa gira em 3D. A [dobra da folha](fold.js) recorta a página e reflete o verso conforme a posição e a direção do gesto. A posição de leitura só muda quando a animação termina. Ao arrastar, a dobra e a sombra seguem a progressão do gesto. Soltar cedo ou cancelar deixa a página no lugar. Durante uma animação, os botões guardam somente a última intenção. Fechar o leitor cancela a fila, libera gestos e limpa as folhas transitórias. Na revisão de acabamento, a fita de edições antigas é reiniciada para evitar abrir no trecho incorreto.
+- [Leitor](app.js) — a capa rígida faz uma transição entre spreads. A [dobra da folha](fold.js) recorta a página e reflete o verso conforme a posição e a direção do gesto. A posição de leitura só muda quando a animação termina. Ao arrastar, a dobra e a sombra seguem a progressão do gesto. Soltar cedo ou cancelar deixa a página no lugar. Durante uma animação, os botões guardam somente a última intenção. Fechar o leitor cancela a fila, libera gestos e limpa as folhas transitórias. Na revisão de acabamento, a fita de edições antigas é reiniciada para evitar abrir no trecho incorreto.
 - [Som](sound.js) — envelopes curtos, ruído filtrado e notas sintetizadas com Web Audio. A abertura começa em silêncio. Escolha **Ouvir abertura** para ativá-la. Navegadores que pausam o contexto ao trocar de app podem exigir um novo gesto. O gesto de virar uma folha controla o início, a passagem pelo meio e o pouso do papel.
 - [Ajustes](preferences.js) — o [painel](controls.js) salva preferências neste navegador. O relógio usa America/Sao_Paulo e confere a hora no servidor a cada 15 minutos e ao voltar à aba. Sem resposta válida, usa a hora do dispositivo com a última correção disponível.
 - [Teste](tests/reader.py) — abertura, volumes bloqueados, marcador, arraste, toques fora da folha, rajadas de comandos, capa, contracapa e reabertura.
@@ -114,6 +124,7 @@ python tests/cover_regression.py
 python tests/preferences.py
 python tests/layout.py
 python tests/audio.py
+python tests/caderno.py
 ```
 
 Para atualizar o romance, edite os capítulos em [obra](obra) e execute `python obra/edicao.py --epub` com o Pandoc instalado. O teste `book.py` compara cada parágrafo com as três edições.
