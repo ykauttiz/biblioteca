@@ -19,6 +19,16 @@
   const totalWords = pageText.reduce((sum,p) => sum+p.words,0);
   const cumulative = [0];
   pageText.forEach(p => cumulative.push(cumulative.at(-1)+p.words));
+  const clueKey = storage.keys.clues;
+  const clueRows = typeof stories !== "undefined" ? stories : [];
+  const totalClues = clueRows.reduce((sum, row) => sum + row.length, 0);
+  const clueOf = n => clueRows[n % 4]?.[Math.floor(n / 4)] || "";
+  function readClues() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(clueKey));
+      return Array.isArray(raw) ? raw.filter(n => Number.isInteger(n) && n >= 0 && n < totalClues) : [];
+    } catch { return []; }
+  }
   const empty = () => ({version:1, edition:editionId, progress:null, notes:[], visited:[]});
   let state = empty(), storageAvailable = true, scrollTimer, pausedCapture = false;
   const validPage = p => Number.isInteger(p) && p>=1 && p<=maxPage;
@@ -110,7 +120,7 @@
     el("desk-progress").textContent=p?"Página "+p.page+" de "+maxPage+" · "+percent+"% estimados":"Sua leitura começa aqui.";
     el("desk-meter").value=percent;
     el("desk-time").textContent="Cerca de "+Math.max(0,Math.ceil((totalWords-read)/200))+" min restantes a 200 palavras/min.";
-    el("desk-visited").textContent=state.visited.length+" de "+maxPage+" páginas abertas neste navegador · "+state.notes.length+" anotação(ões).";
+    el("desk-visited").textContent=state.visited.length+" de "+maxPage+" páginas abertas neste navegador · "+state.notes.length+" anotação(ões)"+(totalClues?" · "+readClues().length+" de "+totalClues+" pistas":"")+".";
     el("desk-resume").textContent=p?"Continuar da última página":"Começar leitura";
   }
   function button(text,handler){
@@ -175,11 +185,26 @@
   el("desk-note").addEventListener("input",saveDraft);
   addEventListener("pagehide",saveDraft);
   function resetEdit(){editing=null;el("desk-note").value="";el("desk-save").textContent="Guardar anotação";saveDraft();}
+  function clues(){
+    const found=[...new Set(readClues())].sort((a,b)=>a-b);
+    const list=el("desk-clue-list");list.replaceChildren();
+    el("desk-clues-progress").textContent=totalClues?found.length+" de "+totalClues+" pistas colecionadas":"Pistas indisponíveis nesta edição.";
+    const fill=el("desk-clues-fill");if(fill)fill.style.width=(totalClues?Math.round(found.length/totalClues*100):0)+"%";
+    el("desk-clues-clear").hidden=!found.length;
+    if(!found.length){const p=document.createElement("p");p.textContent="Nenhuma pista ainda. Toque em uma lombada cinzenta da estante.";list.append(p);return;}
+    for(const n of [...found].reverse()){
+      const item=card("Pista "+(n+1)+" · Prateleira "+["superior","de destaque","inferior","rara"][n%4],clueOf(n));
+      const actions=document.createElement("div");actions.className="desk-actions";
+      actions.append(button("Copiar pista",()=>copyText("“"+clueOf(n)+"” — Biblioteca de Kauê Igor","Pista copiada.")));
+      item.append(actions);list.append(item);
+    }
+  }
   function tab(name){
     for(const b of desk.querySelectorAll("[data-desk-tab]"))b.setAttribute("aria-pressed",String(b.dataset.deskTab===name));
-    for(const id of ["search","notes","data"])el("desk-"+id).hidden=id!==name;
+    for(const id of ["search","notes","clues","data"])el("desk-"+id).hidden=id!==name;
     if(name==="notes")notes();
     if(name==="search")search();
+    if(name==="clues")clues();
   }
   function open(){
     if(desk.open)return;
@@ -235,6 +260,13 @@
     const input=e.currentTarget,file=input.files?.[0];if(!file)return;
     try{if(file.size>2_000_000)throw Error("Arquivo muito grande.");const clean=validate(JSON.parse(await file.text()));if(!confirm("Substituir o caderno atual pela cópia?"))return;clearTimeout(scrollTimer);pausedCapture=true;state=clean;resetEdit();persist();summary();notes();status(storageAvailable?"Cópia restaurada.":"Cópia restaurada somente nesta sessão.");}
     catch(err){status("Não foi possível restaurar: "+err.message);}finally{input.value="";}
+  });
+  document.addEventListener("biblioteca-clues",()=>{if(desk.open && !el("desk-clues").hidden){clues();summary();}});
+  el("desk-clues-clear").addEventListener("click",()=>{
+    if(!confirm("Limpar todas as pistas colecionadas?"))return;
+    try{localStorage.removeItem(clueKey);}catch{}
+    document.dispatchEvent(new Event("biblioteca-clues"));
+    clues();summary();status("Pistas apagadas deste navegador.");
   });
   document.addEventListener("biblioteca-ready",()=>{
     const query=new URLSearchParams(location.search);const raw=query.get("pagina");if(!raw)return;

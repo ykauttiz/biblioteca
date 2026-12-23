@@ -168,6 +168,29 @@ const stories = [
 function clue(n) {
   return stories[n % 4][Math.floor(n / 4)];
 }
+// Collectible clues. Only the local browser keeps what was already found.
+const clueKey = (window.BibliotecaStorage?.keys.clues) || "biblioteca-pistas-v1";
+const totalClues = stories.reduce((sum, row) => sum + row.length, 0);
+function readClues() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(clueKey));
+    if (!Array.isArray(raw)) return new Set();
+    return new Set(raw.filter((n) => Number.isInteger(n) && n >= 0 && n < totalClues));
+  } catch { return new Set(); }
+}
+let found = readClues();
+function saveClues() {
+  try { localStorage.setItem(clueKey, JSON.stringify([...found].sort((a, b) => a - b))); } catch {}
+  document.dispatchEvent(new Event("biblioteca-clues"));
+}
+function refreshFound() {
+  for (const spine of document.querySelectorAll(".spine[data-clue]"))
+    spine.classList.toggle("found", found.has(Number(spine.dataset.clue)));
+}
+document.addEventListener("biblioteca-clues", () => {
+  found = readClues();
+  refreshFound();
+});
 let tremors = [];
 function shake(book) {
   for (const a of tremors) a.cancel();
@@ -209,13 +232,24 @@ function discover(book, n) {
   dismiss();
   selected = book;
   book.classList.add("secret");
+  const fresh = !found.has(n);
+  if (fresh) {
+    found.add(n);
+    book.classList.add("found");
+    saveClues();
+  }
   const message = document.querySelector("#mystery");
   message.innerHTML =
-    lock + "<div><strong>Em breve</strong><span>" + clue(n) + "</span></div>";
+    lock + "<div><strong>Em breve</strong><span>" + clue(n) + "</span><small>" +
+    (fresh ? "Pista inédita · " : "Pista guardada · ") +
+    found.size + " de " + totalClues + " pistas</small></div>";
+  message.classList.toggle("fresh", fresh);
+  message.classList.remove("show");
+  void message.offsetWidth;
   message.classList.add("show");
   shake(book);
-  sound("locked", n);
-  hideTimer = setTimeout(dismiss, 3400);
+  sound(fresh ? "mark" : "locked", n);
+  hideTimer = setTimeout(dismiss, 3800);
 }
 // Match the number of physical spines to the usable space. No offscreen buttons.
 const groups = document.querySelectorAll(".set");
@@ -241,6 +275,8 @@ const observer = new ResizeObserver((entries) => {
       const val = (k) => Math.abs(Math.sin(n * 21.243 + k * 71.7) * 493.41) % 1;
       const spine = document.createElement("button");
       spine.className = "spine t" + Math.floor(val(2) * 6);
+      spine.dataset.clue = n;
+      if (found.has(n)) spine.classList.add("found");
       if (!document.querySelector("main").classList.contains("ready"))
         spine.classList.add("enter");
       spine.style.cssText =
@@ -281,4 +317,9 @@ document.addEventListener("pointerdown", (e) => {
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") dismiss();
+});
+document.addEventListener("storage", (e) => {
+  if (e.key !== null && e.key !== clueKey) return;
+  found = readClues();
+  refreshFound();
 });

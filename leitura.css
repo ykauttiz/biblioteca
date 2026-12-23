@@ -17,3 +17,11 @@
 .reading-tools button:disabled{opacity:.45;cursor:default}
 [hidden]{display:none!important}
 @media(max-width:360px){.reading-bar{justify-content:center}.reading-tools{flex-wrap:wrap;justify-content:center}}
+.chapter-nav{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:46px 0 0;padding-top:26px;border-top:1px solid var(--line)}
+.chapter-nav a{display:grid;gap:4px;max-width:48%;text-decoration:none;color:var(--ink);font:500 clamp(18px,2.4vw,24px)/1.2 Book,Georgia,serif;transition:color .25s,translate .25s}
+.chapter-nav a small{font:11px Sans,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.chapter-nav a:hover{color:var(--accent);translate:0 -2px}
+.chapter-nav .next{margin-left:auto;text-align:right}
+@media(max-width:650px){.chapter-nav a{max-width:100%}.chapter-nav .next{margin-left:0;text-align:left}}
+@media(prefers-reduced-motion:reduce){.chapter-nav a{transition:none}}
+@media print{.chapter-nav{display:none}}

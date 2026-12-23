@@ -21,6 +21,28 @@
     paragraph: Number.isInteger(saved?.paragraph) && saved.paragraph >= 0 ? saved.paragraph : null
   };
   const paragraphs = sections.map(s => [...s.querySelectorAll("p")]);
+  sections.forEach((section, i) => {
+    const prev = sections[i - 1], next = sections[i + 1];
+    if (!prev && !next) return;
+    const nav = document.createElement("nav");
+    nav.className = "chapter-nav";
+    nav.setAttribute("aria-label", "Navegar entre capítulos");
+    if (prev) {
+      const a = document.createElement("a");
+      a.className = "prev";
+      a.href = "#" + prev.id;
+      a.innerHTML = "<small>Capítulo anterior</small>" + (prev.querySelector("h2")?.textContent || "");
+      nav.append(a);
+    }
+    if (next) {
+      const a = document.createElement("a");
+      a.className = "next";
+      a.href = "#" + next.id;
+      a.innerHTML = "<small>Próximo capítulo</small>" + (next.querySelector("h2")?.textContent || "");
+      nav.append(a);
+    }
+    section.append(nav);
+  });
   const indicator=document.createElement("span");
   indicator.setAttribute("role","status");
   indicator.style.cssText="font-size:11px;color:var(--muted);flex-basis:100%;text-align:right";
@@ -61,6 +83,7 @@
     const last = sections.at(-1).getBoundingClientRect().bottom;
     progress.value = clamp((line-first)/Math.max(1,last-first)*100,0,100);
     if (last <= innerHeight && first < line) progress.value = 100;
+    progress.title = Math.round(progress.value) + "% lido";
     const i = sections.findIndex(s => { const r=s.getBoundingClientRect(); return r.top <= line && r.bottom > line; });
     if (i < 0) return;
     const section = sections[i];

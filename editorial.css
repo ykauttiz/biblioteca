@@ -62,3 +62,24 @@ main .spine:nth-child(5n+3){background-color:#3c4149}
 main .spine:nth-child(5n+4){background-color:#57403b}
 main .spine:nth-child(5n){background-color:#49453a}
 @media(prefers-reduced-motion:reduce){.editorial-kicker,.editorial-caption,#volume::after,#desk[open],#author[open],#preferences[open],#desk section{animation:none!important}}
+
+/* Pistas colecionáveis, atalhos e chegada do papel. */
+[data-light="false"] .window-light{display:none}
+.spine.found{filter:grayscale(.72) brightness(1.02)}
+.spine.found :is(i,b){border-color:#eccb98b0}
+#mystery small{display:block;margin-top:3px;color:#d9bd93;font:11px Sans,system-ui,sans-serif;letter-spacing:.04em}
+@keyframes clue-pop{from{opacity:0;translate:0 -5px}to{opacity:1;translate:0 0}}
+@keyframes clue-key{from{scale:.4;rotate:-24deg;opacity:0}}
+:root:not([data-motion="reduced"]) #mystery.show.fresh small{animation:clue-pop .4s var(--ease) both}
+:root:not([data-motion="reduced"]) #mystery.show.fresh svg{animation:clue-key .55s var(--ease) both}
+#page-index .shortcuts{margin:12px 0;color:#e7d4b8}
+#page-index .shortcuts summary{cursor:pointer;padding:6px 0;font-size:13px}
+#page-index .shortcuts ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:13px}
+#page-index .shortcuts kbd{display:inline-block;min-width:1.7em;padding:2px 6px;margin-right:4px;text-align:center;font:600 11px Sans,system-ui,sans-serif;color:#2a1c12;background:#e8cda2;border-radius:5px;box-shadow:0 2px 0 #8f6d45}
+@keyframes paper-in{from{opacity:0;translate:0 6px}}
+:root:not([data-motion="reduced"],[data-quality="low"]) #pages:not([aria-busy="true"]) .paper article > div{animation:paper-in .5s ease-out both}
+:root[data-motion="reduced"] #pages .paper article > div,:root[data-quality="low"] #pages .paper article > div{animation:none!important}
+#desk .desk-clue-bar{height:6px;border-radius:6px;background:#ffffff14;overflow:hidden;margin:8px 0 14px}
+#desk .desk-clue-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#a8743d,#efd3a4);border-radius:6px;transition:width .6s var(--ease)}
+@media(hover:hover) and (pointer:fine){:root:not([data-motion="reduced"]) .spine.found:hover i{border-color:#ffe3b3}}
+@media(prefers-reduced-motion:reduce){#mystery.fresh small,#mystery.fresh svg,#pages .paper article > div{animation:none!important}}

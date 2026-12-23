@@ -269,7 +269,9 @@ function update() {
   $("#restart").hidden = bookmark === 0 || position === 0;
   $("#restart").disabled = opening;
   syncRibbon();
-  $("#hint").textContent = "Role para ler · Deslize para virar · Número abre o índice";
+  $("#hint").textContent = coarsePointer.matches
+    ? "Puxe a folha para virar · Toque no número para abrir o índice"
+    : "Setas ou arraste viram a folha · M marca · F foca · I abre o índice";
   document.dispatchEvent(new Event("biblioteca-position"));
 }
 $("#mark").onclick = () => {
@@ -562,12 +564,20 @@ pages.onpointerup =
     release;
 $("#prev").onclick = () => turn(false);
 $("#next").onclick = () => turn(true);
+const coarsePointer = matchMedia("(pointer: coarse)");
 reader.onkeydown = (e) => {
   if (document.querySelector("#desk")?.open || menu.open || document.querySelector("#preferences")?.open) return;
-  if (!e.target.closest("input,select,textarea") && ["ArrowRight", "ArrowLeft"].includes(e.key)) {
+  if (e.target.closest("input,select,textarea")) return;
+  if (["ArrowRight", "ArrowLeft"].includes(e.key)) {
     e.preventDefault();
     if (!e.repeat) turn(e.key === "ArrowRight");
+    return;
   }
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  const shortcut = e.key.toLowerCase();
+  if (shortcut === "m") { e.preventDefault(); $("#mark").click(); }
+  else if (shortcut === "f") { e.preventDefault(); $("#focus-toggle").click(); }
+  else if (shortcut === "i") { e.preventDefault(); $("#index-open").click(); }
 };
 function stop() {
   pending = null;
