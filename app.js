@@ -34,6 +34,10 @@ $(".close").innerHTML = icon("close");
 
 const cover = '<small>Kauê Igor</small><em>O lado<i>das setas</i></em><span class="genre">ROMANCE</span>';
 $(".cover").innerHTML = cover;
+const coverRibbon = document.createElement("span");
+coverRibbon.className = "cover-ribbon";
+coverRibbon.setAttribute("aria-hidden", "true");
+volume.append(coverRibbon);
 const pages = $("#pages");
 const leaves = edition.pages;
 const content = [
@@ -126,6 +130,7 @@ try {
 } catch {}
 if (!Number.isInteger(bookmark) || bookmark < 1 || bookmark > leaves.length)
   bookmark = 0;
+volume.classList.toggle("marked", bookmark > 0);
 // Only the settled spread is authoritative. Moving faces are disposable.
 const last = content.length - 1;
 const wide = matchMedia(
@@ -268,6 +273,7 @@ function update() {
   $("#mark").title = $("#mark").getAttribute("aria-label");
   $("#restart").hidden = bookmark === 0 || position === 0;
   $("#restart").disabled = opening;
+  volume.classList.toggle("marked", bookmark > 0);
   syncRibbon();
   $("#hint").textContent = coarsePointer.matches
     ? "Puxe a folha para virar · Toque no número para abrir o índice"
@@ -326,9 +332,10 @@ $("#index-open").onclick = () => {
   if (opening || pointer || motion) return;
   const entries=[...edition.chapters];
   if (bookmark) entries.unshift([bookmark,"Minha fita"]);
-  const links=entries.map(([page,title])=>{
+  const links=entries.map(([page,title],i)=>{
     const link=document.createElement("button");
     link.type="button";
+    link.style.setProperty("--i", i);
     link.textContent=String(page).padStart(2,"0")+"   "+title;
     if (leaves[focusPage-1]?.[0]===title) link.setAttribute("aria-current","page");
     link.onclick=()=>jumpTo(page);
@@ -429,6 +436,7 @@ function paint(t) {
 
   }
 }
+let turnTimer = 0;
 function finish(commit) {
   if (!motion) return;
   cancelAnimationFrame(motion.frame);
@@ -441,6 +449,14 @@ function finish(commit) {
   motion = null;
   pages.removeAttribute("aria-busy");
   draw(position);
+  if (commit) {
+    // Entry of the settled page is tied to a real turn, never to idle redraws.
+    pages.classList.remove("turned");
+    void pages.offsetWidth;
+    pages.classList.add("turned");
+    clearTimeout(turnTimer);
+    turnTimer = setTimeout(() => pages.classList.remove("turned"), 540);
+  }
   update();
   const next = pending;
   pending = null;

@@ -138,6 +138,12 @@ Para a auditoria em outro motor, instale-o com `python -m playwright install fir
 
 O GitHub Pages publica a raiz da branch `main`. O site funciona com arquivos estáticos locais. O marcador e os ajustes ficam no próprio navegador, sem sincronização entre aparelhos.
 
+### Leitura offline
+
+Na primeira visita, a Biblioteca guarda neste navegador as páginas, os scripts, os estilos, as fontes e o EPUB. Depois disso, **Meu caderno → Dados** informa se a leitura offline está pronta e permite verificar atualizações. As páginas usam a rede primeiro e o cache como reserva; quando não há conexão, a versão guardada abre normalmente. Cada faixa da trilha sonora também fica disponível offline depois de tocada uma vez. Quando uma versão nova estiver pronta, um aviso oferece o botão **Atualizar**.
+
+O salvamento dos ajustes mostra **Salvo neste navegador** no rodapé das configurações. O marcador deixa uma fita visível na capa da estante, e as pistas descobertas aparecem marcadas nas lombadas e com contador nas abas do caderno.
+
 </details>
 
 <details>

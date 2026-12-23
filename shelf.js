@@ -180,8 +180,10 @@ function readClues() {
 }
 let found = readClues();
 function saveClues() {
-  try { localStorage.setItem(clueKey, JSON.stringify([...found].sort((a, b) => a - b))); } catch {}
+  let saved = true;
+  try { localStorage.setItem(clueKey, JSON.stringify([...found].sort((a, b) => a - b))); } catch { saved = false; }
   document.dispatchEvent(new Event("biblioteca-clues"));
+  return saved;
 }
 function refreshFound() {
   for (const spine of document.querySelectorAll(".spine[data-clue]"))
@@ -232,17 +234,21 @@ function discover(book, n) {
   dismiss();
   selected = book;
   book.classList.add("secret");
+  // Read storage first so an external clear never revives an old collection.
+  found = readClues();
   const fresh = !found.has(n);
+  let saved = true;
   if (fresh) {
     found.add(n);
     book.classList.add("found");
-    saveClues();
+    saved = saveClues();
   }
   const message = document.querySelector("#mystery");
   message.innerHTML =
     lock + "<div><strong>Em breve</strong><span>" + clue(n) + "</span><small>" +
     (fresh ? "Pista inédita · " : "Pista guardada · ") +
-    found.size + " de " + totalClues + " pistas</small></div>";
+    found.size + " de " + totalClues + " pistas" +
+    (saved ? "" : " · só nesta sessão") + "</small></div>";
   message.classList.toggle("fresh", fresh);
   message.classList.remove("show");
   void message.offsetWidth;

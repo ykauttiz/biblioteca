@@ -1693,12 +1693,7 @@ main.ready ~ #plain-preview { display: none; }
 @media(prefers-reduced-motion:no-preference){
  :root:not([data-motion="reduced"]) .ready .window-light::before {animation:window-pass 4.6s cubic-bezier(.2,.64,.29,1) backwards}
  @keyframes window-pass {from{translate:-34% 0;opacity:0}40%{opacity:.9}to{translate:0 0}}
- :root:not([data-motion="reduced"]) #page-index[open] #index-links button {animation:chapter .36s ease-out backwards}
- #index-links button:nth-child(2){animation-delay:40ms!important}
- #index-links button:nth-child(3){animation-delay:80ms!important}
- #index-links button:nth-child(4){animation-delay:120ms!important}
- #index-links button:nth-child(5){animation-delay:160ms!important}
- #index-links button:nth-child(6){animation-delay:200ms!important}
+ :root:not([data-motion="reduced"]) #page-index[open] #index-links button {animation:chapter .36s ease-out backwards;animation-delay:calc(var(--i,0) * 32ms)}
  @keyframes chapter {from{opacity:0;translate:0 5px}}
  :root:not([data-motion="reduced"]) .page-ribbon {animation:lay-ribbon .46s cubic-bezier(.2,.75,.24,1.24) backwards;transform-origin:top}
  @keyframes lay-ribbon {from{scale:1 .05;opacity:.2}}

@@ -187,14 +187,28 @@ function apply() {
   refreshClock();
   sound.mix();
 }
+const prefStatus = $("#pref-status");
+let prefStatusTimer = 0;
+function announceSave(ok = true) {
+  if (!prefStatus) return;
+  prefStatus.textContent = ok ? "Salvo neste navegador" : "Não foi possível salvar";
+  prefStatus.dataset.state = ok ? "ok" : "error";
+  prefStatus.classList.remove("show");
+  void prefStatus.offsetWidth;
+  prefStatus.classList.add("show");
+  clearTimeout(prefStatusTimer);
+  prefStatusTimer = setTimeout(() => prefStatus.classList.remove("show"), 1900);
+}
 function save(k, v) {
   prefs[k] = v;
+  let saved = true;
   try {
-    BibliotecaStorage.merge(prefKey,{[k]:v});
-  } catch {}
-  if(k==="paper"||k==="size"){const mapped=BibliotecaStorage.continuousPreferences(prefs);BibliotecaStorage.merge(BibliotecaStorage.keys.continuous,k==="paper"?{theme:mapped.theme}:{size:mapped.size});}
+    saved = BibliotecaStorage.merge(prefKey,{[k]:v});
+  } catch { saved = false; }
+  if(k==="paper"||k==="size"){try{const mapped=BibliotecaStorage.continuousPreferences(prefs);BibliotecaStorage.merge(BibliotecaStorage.keys.continuous,k==="paper"?{theme:mapped.theme}:{size:mapped.size});}catch{saved=false;}}
   apply();
   if (k === "tap" && reader.open) update();
+  announceSave(saved);
 }
 addEventListener("storage",e=>{
   if(e.key!==prefKey)return;
@@ -206,20 +220,22 @@ addEventListener("storage",e=>{
     prefs.size=Math.max(80,Math.min(155,prefs.size));
     if(!["ivory","white","dark"].includes(prefs.paper))prefs.paper=defaults.paper;
   }
-  apply();renderControls();
+  apply();renderControls();announceSave(true);
 });
 motionMedia.addEventListener("change", apply);
 $("#defaults").onclick = () => {
   Object.assign(prefs, defaults);
+  let cleared = true;
   try {
     localStorage.removeItem(prefKey);
     localStorage.removeItem("biblioteca-preferences-v1");
-  } catch {}
-  BibliotecaStorage.merge(BibliotecaStorage.keys.continuous,BibliotecaStorage.continuousPreferences(defaults));
+  } catch { cleared = false; }
+  try { BibliotecaStorage.merge(BibliotecaStorage.keys.continuous,BibliotecaStorage.continuousPreferences(defaults)); } catch { cleared = false; }
   apply();
   renderControls();
   if (reader.open) update();
   sound("mark");
+  announceSave(cleared);
 };
 function refreshClock() {
   document.documentElement.dataset.period = {

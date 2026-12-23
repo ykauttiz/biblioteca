@@ -44,3 +44,5 @@
 #desk-clues-progress{margin:0;color:#f0d8b6}
 #desk-clues-clear{margin-top:8px}
 #desk-clue-list .desk-card:first-child p{animation:clue-pop .35s var(--ease) both}
+#desk .desk-offline p{font:13px/1.5 Sans,system-ui,sans-serif}
+@media(prefers-reduced-motion:reduce){#desk-clue-list .desk-card:first-child p{animation:none}}

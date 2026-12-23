@@ -25,3 +25,12 @@
 @media(max-width:650px){.chapter-nav a{max-width:100%}.chapter-nav .next{margin-left:0;text-align:left}}
 @media(prefers-reduced-motion:reduce){.chapter-nav a{transition:none}}
 @media print{.chapter-nav{display:none}}
+/* Aviso de leitura offline e atualização, igual ao da estante. */
+#offline-status{position:fixed;z-index:40;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;max-width:min(92vw,340px);padding:8px 12px;border:1px solid #b18c6270;border-radius:999px;background:#1c1410f2;color:#f3e2c8;font:12px/1.35 Sans,system-ui,sans-serif;box-shadow:0 12px 32px #0009;opacity:0;translate:0 8px;transition:opacity .28s ease,translate .28s var(--ease);pointer-events:none}
+#offline-status[hidden]{display:none!important}
+#offline-status.show{opacity:1;translate:0 0;pointer-events:auto}
+.offline-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#e9c99a;box-shadow:0 0 8px #f0c98e}
+.offline-label{flex:1;min-width:0;overflow-wrap:anywhere}
+.offline-action{flex:none;padding:5px 11px;border:1px solid #e6c391;border-radius:999px;background:#e9c99a;color:#241812;font:600 11px Sans,system-ui,sans-serif;cursor:pointer;min-height:28px}
+.offline-action:hover{background:#f6dcb4}
+@media(prefers-reduced-motion:reduce){#offline-status{transition:none}}

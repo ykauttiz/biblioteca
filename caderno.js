@@ -120,8 +120,12 @@
     el("desk-progress").textContent=p?"Página "+p.page+" de "+maxPage+" · "+percent+"% estimados":"Sua leitura começa aqui.";
     el("desk-meter").value=percent;
     el("desk-time").textContent="Cerca de "+Math.max(0,Math.ceil((totalWords-read)/200))+" min restantes a 200 palavras/min.";
-    el("desk-visited").textContent=state.visited.length+" de "+maxPage+" páginas abertas neste navegador · "+state.notes.length+" anotação(ões)"+(totalClues?" · "+readClues().length+" de "+totalClues+" pistas":"")+".";
+    const clueCount=readClues().length;
+    el("desk-visited").textContent=state.visited.length+" de "+maxPage+" páginas abertas neste navegador · "+state.notes.length+" anotação(ões)"+(totalClues?" · "+clueCount+" de "+totalClues+" pistas":"")+".";
     el("desk-resume").textContent=p?"Continuar da última página":"Começar leitura";
+    const notesTab=desk.querySelector('[data-desk-tab="notes"]'),cluesTab=desk.querySelector('[data-desk-tab="clues"]');
+    if(notesTab)notesTab.textContent=state.notes.length?"Anotações ("+state.notes.length+")":"Anotações";
+    if(cluesTab)cluesTab.textContent=clueCount?"Pistas ("+clueCount+")":"Pistas";
   }
   function button(text,handler){
     const b=document.createElement("button");b.type="button";b.textContent=text;b.addEventListener("click",handler);return b;
@@ -135,7 +139,7 @@
     try{await navigator.clipboard.writeText(text);status(message);}
     catch{status("Cópia automática indisponível. Selecione o texto a seguir: "+text);}
   }
-  function pageLink(page){const url=new URL("https://ykauttiz.github.io/biblioteca/");url.searchParams.set("pagina",String(page));url.searchParams.set("edicao",editionId);return url.href;}
+  function pageLink(page){const url=new URL(location.pathname.replace(/[^/]*$/,""),location.href);url.searchParams.set("pagina",String(page));url.searchParams.set("edicao",editionId);return url.href;}
   function saveNote(text,page){
     if(state.notes.length>=500){status("Limite de 500 anotações. Exporte o caderno.");return false;}
     let id=1;const ids=new Set(state.notes.map(n=>n.id));while(ids.has(id))id++;
@@ -206,11 +210,27 @@
     if(name==="search")search();
     if(name==="clues")clues();
   }
+  const offlineStatus=el("desk-offline-status"),offlineSync=el("desk-offline-sync");
+  function refreshOffline(){
+    if(!offlineStatus||!offlineSync)return;
+    const api=window.BibliotecaOffline;
+    if(!api){offlineStatus.textContent="Este navegador não oferece leitura offline aqui.";offlineSync.hidden=true;return;}
+    const s=api.state();
+    offlineSync.hidden=false;
+    if(s.offline)offlineStatus.textContent=s.ready?"Sem conexão · a leitura offline está pronta.":"Sem conexão · abra o site uma vez com internet para preparar a leitura offline.";
+    else if(s.caching)offlineStatus.textContent="Preparando a leitura offline…";
+    else if(s.update)offlineStatus.textContent="Nova versão pronta para este navegador.";
+    else offlineStatus.textContent=s.ready?"Leitura offline pronta para este navegador.":"Leitura offline ainda não preparada.";
+    offlineSync.textContent=s.update?"Aplicar atualização":(s.ready?"Verificar atualização":"Preparar leitura offline");
+    offlineSync.disabled=!!s.caching;
+    offlineSync.onclick=()=>{if(s.update){api.applyUpdate();return;}offlineStatus.textContent="Verificando a leitura offline…";api.prepare();};
+  }
+  document.addEventListener("biblioteca-offline",refreshOffline);
   function open(){
     if(desk.open)return;
     if(reader.open && (motion||opening||pointer))return;
     if(menu.open)menu.close();
-    capture(null,true,false);summary();tab(el("desk-note").value?"notes":"search");status(storageAvailable?"":"Armazenamento indisponível. Exporte o caderno antes de sair.");
+    capture(null,true,false);summary();tab(el("desk-note").value?"notes":"search");refreshOffline();status(storageAvailable?"":"Armazenamento indisponível. Exporte o caderno antes de sair.");
     desk.showModal();desk.scrollTop=0;
   }
   el("desk-open").addEventListener("click",open);
@@ -244,7 +264,7 @@
       const backup=JSON.parse(await file.text());
       if(backup?.format!=="biblioteca-backup"||backup.version!==1||!backup.data||typeof backup.data!=="object"||Array.isArray(backup.data))throw Error("Backup inválido.");
       const data=backup.data;
-      for(const [k,v] of Object.entries(data)){if(!backupKeys.includes(k)||typeof v!=="string")throw Error("Dados inválidos.");if(k==="biblioteca-muted"){if(!["yes","no"].includes(v))throw Error("Áudio inválido.");continue;}const parsed=JSON.parse(v);if(k===key+"-draft"&&(typeof parsed?.text!=="string"||parsed.text.length>2000))throw Error("Rascunho inválido.");if(k==="biblioteca-shared-position-v1"&&(!["interactive","continuous"].includes(parsed?.source)||typeof parsed.anchor!=="string"||parsed.anchor.length>180))throw Error("Posição inválida.");}
+      for(const [k,v] of Object.entries(data)){if(!backupKeys.includes(k)||typeof v!=="string")throw Error("Dados inválidos.");if(k==="biblioteca-muted"){if(!["yes","no"].includes(v))throw Error("Áudio inválido.");continue;}const parsed=JSON.parse(v);if(k===key+"-draft"&&(typeof parsed?.text!=="string"||parsed.text.length>2000))throw Error("Rascunho inválido.");if(k===clueKey&&(!Array.isArray(parsed)||parsed.length>totalClues||parsed.some(n=>!Number.isInteger(n)||n<0||n>=totalClues)))throw Error("Pistas inválidas.");if(k==="biblioteca-shared-position-v1"&&(!["interactive","continuous"].includes(parsed?.source)||typeof parsed.anchor!=="string"||parsed.anchor.length>180))throw Error("Posição inválida.");}
       if(typeof data[key]!=="string")throw Error("Caderno ausente.");
       const clean=validate(JSON.parse(data[key]));
       if(!confirm("Restaurar o backup completo e substituir os dados locais?"))return;
