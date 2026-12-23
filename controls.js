@@ -22,6 +22,7 @@ const sections = [
       ],
       ["movement", "Animações"],
       ["particles", "Partículas de luz"],
+      ["light", "Luz da janela"],
       ["shake", "Tremor da estante"],
       ["intro", "Mostrar abertura"],
       ["hints", "Dicas de leitura"],
@@ -176,7 +177,7 @@ function applyQuality() {
 compact.addEventListener("change", applyQuality);
 function apply() {
   const root = document.documentElement;
-  for (const k of ["font", "paper", "hints", "clock", "movement", "particles"])
+  for (const k of ["font", "paper", "hints", "clock", "movement", "particles", "light"])
     root.dataset[k] = prefs[k];
   applyQuality();
   root.style.setProperty("--sizeFactor", prefs.size / 100);

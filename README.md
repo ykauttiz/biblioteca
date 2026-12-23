@@ -47,10 +47,13 @@ Falta a tecla da esquerda. O comprador paga o mesmo preço sem ela, mas o rapaz 
 | Consulte o relógio da estante | Veja a hora de Brasília na estante e no leitor. Os segundos são opcionais. |
 | Toque em Kauê Igor acima da estante ou no © do rodapé | Leia a apresentação de Kauê Igor. |
 | Escolha **Estante** ou pressione Esc | O livro volta ao lugar. |
+| Pressione **M**, **F** ou **I** no leitor | Marca a página, ativa o modo foco ou abre o índice com os atalhos. |
 
 </details>
 
-Toque no número da página para abrir o **sumário**. Escolha um dos quatorze capítulos ou digite o número de uma página. A linha sob a numeração acompanha a posição de leitura e a fita permanece onde você a deixou.
+Toque no número da página para abrir o **sumário**. Escolha um dos quatorze capítulos, digite o número de uma página ou abra **Atalhos de leitura** para ver as teclas. A linha sob a numeração acompanha a posição de leitura e a fita permanece onde você a deixou.
+
+Cada lombada cinzenta guarda uma pista. As pistas descobertas ficam marcadas na estante e reunidas na aba **Pistas** de **Meu caderno**, com contador e cópia individual. No leitor em texto contínuo, cada capítulo termina com links para o capítulo anterior e o próximo.
 
 ## Uma trilha para cada horário
 
@@ -69,7 +72,7 @@ As quatro peças foram compostas para o projeto. Só a faixa escolhida é solici
 
 **Leitura** permite ajustar a letra de 80% a 155%, o espaço entre linhas, a fonte, o papel e a duração da virada. Desative **Virar com um toque** para folhear por arraste, botões ou teclado.
 
-**Visual** reúne qualidade automática, baixa, média ou alta, partículas, tremor, relógio, dicas, abertura e animações. O leitor respeita o movimento reduzido do sistema.
+**Visual** reúne qualidade automática, baixa, média ou alta, partículas, luz da janela, tremor, relógio, dicas, abertura e animações. O leitor respeita o movimento reduzido do sistema.
 
 <br clear="all">
 
@@ -79,7 +82,7 @@ As quatro peças foram compostas para o projeto. Só a faixa escolhida é solici
 
 ## Meu caderno
 
-Abra **Meu caderno** no rodapé ou **Busca e caderno de leitura** no índice do leitor. Busque palavras sem acentos, abra a página encontrada, copie ou guarde trechos destacados, compartilhe links para páginas específicas, registre e edite anotações particulares, retome o último ponto de leitura e estime o tempo restante e consulte o número de páginas abertas. A fita manual continua independente. Os dados ficam neste navegador e podem ser exportados ou restaurados em JSON; as anotações também podem ser baixadas em TXT; não há conta, rastreamento nem sincronização remota.
+Abra **Meu caderno** no rodapé ou **Busca e caderno de leitura** no índice do leitor. Busque palavras sem acentos, abra a página encontrada, copie ou guarde trechos destacados, compartilhe links para páginas específicas, registre e edite anotações particulares, reveja as pistas colecionadas na estante, retome o último ponto de leitura, estime o tempo restante e consulte o número de páginas abertas. A fita manual continua independente. Os dados ficam neste navegador e podem ser exportados ou restaurados em JSON; as anotações também podem ser baixadas em TXT; não há conta, rastreamento nem sincronização remota.
 
 [Revisão técnica do leitor](docs/revisao-tecnica-v2.md)
 

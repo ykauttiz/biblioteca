@@ -7,6 +7,7 @@ const defaults = {
   tap: true,
   quality: "medium",
   particles: true,
+  light: true,
   movement: true,
   clock: true,
   seconds: false,

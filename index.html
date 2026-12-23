@@ -22,19 +22,19 @@
     <link rel="preload" href="assets/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css?v=editorial-7" />
 
-    <script defer src="shelf.js?v=editorial-8"></script>
+    <script defer src="shelf.js?v=editorial-9"></script>
     <link rel="stylesheet" href="preferences.css" />
     <script defer src="fold.js"></script>
-    <script defer src="storage.js?v=2"></script>
-    <script defer src="preferences.js?v=leitor-3"></script>
+    <script defer src="storage.js?v=3"></script>
+    <script defer src="preferences.js?v=leitor-4"></script>
     <script defer src="sound.js"></script>
     <link rel="stylesheet" href="livro.css?v=editorial-7">
     <script defer src="obra.js?v=edicao-ampliada-1"></script>
-    <script defer src="app.js?v=leitor-3"></script>
-    <script defer src="controls.js?v=leitor-5"></script>
-    <link rel="stylesheet" href="caderno.css?v=4" />
-    <script defer src="caderno.js?v=backup-5"></script>
-    <link rel="stylesheet" href="editorial.css?v=8" />
+    <script defer src="app.js?v=leitor-4"></script>
+    <script defer src="controls.js?v=leitor-6"></script>
+    <link rel="stylesheet" href="caderno.css?v=5" />
+    <script defer src="caderno.js?v=backup-6"></script>
+    <link rel="stylesheet" href="editorial.css?v=9" />
     <script defer src="atmosphere.js?v=5"></script>
   <script defer src="offline.js"></script></head>
   <body>
@@ -204,6 +204,7 @@
       <button type="button" id="desk-from-reader" aria-haspopup="dialog">Busca e caderno de leitura</button>
       <div id="index-links"></div>
       <details class="colophon"><summary>Dedicatória e nota de leitura</summary><p id="dedication"></p><p id="notice"></p></details>
+      <details class="shortcuts"><summary>Atalhos de leitura</summary><ul><li><kbd>←</kbd> <kbd>→</kbd> virar a folha</li><li><kbd>M</kbd> marcar ou desmarcar a página</li><li><kbd>F</kbd> modo foco</li><li><kbd>I</kbd> abrir este índice</li><li><kbd>Esc</kbd> voltar à estante</li></ul></details>
       <div class="formats"><a href="leitura.html">Texto contínuo</a><a download href="obra/o-lado-das-setas.epub">Baixar EPUB</a></div>
       <form method="dialog"><button type="submit">Voltar à leitura</button></form>
     </dialog>
@@ -211,9 +212,10 @@
       <div class="desk-head"><div><small>MEU ESPAÇO DE LEITURA</small><h2 id="desk-title">Caderno de leitura</h2></div><form method="dialog"><button type="submit" aria-label="Fechar caderno">×</button></form></div>
       <p class="desk-sub">O lado das setas · Kauê Igor</p>
       <div class="desk-summary"><p id="desk-progress"></p><progress id="desk-meter" max="100" value="0" aria-label="Progresso estimado"></progress><p id="desk-time"></p><p id="desk-visited"></p><button type="button" id="desk-resume">Começar leitura</button></div>
-      <div class="desk-tabs" role="group" aria-label="Seções do caderno"><button type="button" data-desk-tab="search" aria-pressed="true">Buscar</button><button type="button" data-desk-tab="notes" aria-pressed="false">Anotações</button><button type="button" data-desk-tab="data" aria-pressed="false">Dados</button></div>
+      <div class="desk-tabs" role="group" aria-label="Seções do caderno"><button type="button" data-desk-tab="search" aria-pressed="true">Buscar</button><button type="button" data-desk-tab="notes" aria-pressed="false">Anotações</button><button type="button" data-desk-tab="clues" aria-pressed="false">Pistas</button><button type="button" data-desk-tab="data" aria-pressed="false">Dados</button></div>
       <section id="desk-search" aria-label="Busca no livro"><label for="desk-query">Palavra ou expressão</label><input id="desk-query" type="search" maxlength="100" placeholder="Ex.: estrelas, ônibus, memória" autocomplete="off"><p id="desk-count" role="status"></p><div id="desk-results"></div></section>
       <section id="desk-notes" aria-label="Anotações particulares" hidden><label for="desk-note">Sua anotação</label><textarea id="desk-note" maxlength="2000" rows="4" placeholder="Uma reflexão, uma ideia, algo que você queira guardar."></textarea><button type="button" id="desk-save">Guardar anotação</button><div id="desk-note-list"></div></section>
+      <section id="desk-clues" aria-label="Pistas colecionadas" hidden><p>Toque nas lombadas cinzentas da estante para revelar pistas. As pistas ficam guardadas neste navegador.</p><p id="desk-clues-progress" role="status"></p><div class="desk-clue-bar" aria-hidden="true"><span id="desk-clues-fill"></span></div><div id="desk-clue-list"></div><button type="button" id="desk-clues-clear">Limpar pistas</button></section>
       <section id="desk-data" aria-label="Dados locais" hidden><p>O progresso e as anotações ficam neste navegador. Nenhum dado é enviado a um servidor. Exporte uma cópia antes de limpar os dados.</p><button type="button" id="desk-export">Exportar caderno (JSON)</button><button type="button" id="desk-backup">Exportar backup completo</button><label for="desk-restore-all">Restaurar backup completo</label><input id="desk-restore-all" type="file" accept=".json,application/json"><button type="button" id="desk-export-text">Exportar anotações (TXT)</button><label for="desk-import">Restaurar cópia (substitui o caderno após confirmação)</label><input id="desk-import" type="file" accept=".json,application/json"><button type="button" id="desk-clear">Apagar dados do caderno</button></section>
       <p id="desk-status" role="status" aria-live="polite"></p>
       <div class="desk-formats"><a href="leitura.html">Texto contínuo</a><a href="obra/o-lado-das-setas.epub" download>Baixar EPUB</a></div>
