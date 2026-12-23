@@ -6,6 +6,8 @@
 
 **KAUÊ IGOR**　·　VOLUME 01　·　ROMANCE DE FORMAÇÃO
 
+`Sala de leitura noturna` · azul-tinta, latão e marfim · [Abrir a estante ↗](https://ykauttiz.github.io/biblioteca/)
+
 <a href="https://ykauttiz.github.io/biblioteca/"><img src="obra/capa.jpg" width="245" alt="O lado das setas, de Kauê Igor. Um ônibus vermelho sobe a serra ao entardecer."></a>
 
 ## O lado das setas
@@ -19,6 +21,10 @@
 Falta a tecla da esquerda. O comprador paga o mesmo preço sem ela, mas o rapaz insiste em procurar. No fundo de uma gaveta, encontra o mapa de uma cidade que duas crianças inventaram. Anos depois, ele ainda sabe o caminho de cor. O que faria se pudesse voltar?
 
 [![Um livro em cores entre três fileiras de lombadas cinza](docs/estante.webp)](https://ykauttiz.github.io/biblioteca/)
+
+## Design
+
+A estante é uma sala de leitura noturna: fundo azul-tinta com luzes suaves em movimento, capa em marfim e latão, lombadas que ganham cor própria quando a pista é descoberta e um botão principal **Começar a leitura** (ou **Continuar a leitura**, quando há fita). No leitor, as páginas mantêm o papel marfim e a dobra real; o cabeçalho, os controles, o índice, o caderno e as configurações seguem o mesmo tema em cartões de vidro escuro. A leitura contínua tem barra fixa translúcida, capa inclinada, sumário em cartões e capítulos que aparecem suavemente ao rolar.
 
 ## Primeira leitura
 

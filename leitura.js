@@ -122,6 +122,22 @@
     });
   }
   addEventListener("storage",e=>{if(e.key!==key)return;const current=storage.read(key);if(!current)return;const before={...state};if(themes.includes(current.theme))state.theme=current.theme;if(Number.isFinite(current.size))state.size=clamp(current.size,17,30);if(before.theme!==state.theme||before.size!==state.size){apply();if(before.size!==state.size&&sections.some(s=>{const r=s.getBoundingClientRect();return r.top<=header()&&r.bottom>header();}))restore(before);}});
+  // Sections fade in as they enter the reading area; opacity never changes layout.
+  if (typeof IntersectionObserver !== "undefined" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.remove("watch");
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0 });
+    sections.forEach(section => {
+      const rect = section.getBoundingClientRect();
+      if (rect.top < innerHeight) return;
+      section.classList.add("watch");
+      observer.observe(section);
+    });
+  }
   addEventListener("scroll",schedule,{passive:true});
   addEventListener("resize",schedule);
   document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(timer);save();publishPosition();}});

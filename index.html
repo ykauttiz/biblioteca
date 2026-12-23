@@ -7,7 +7,7 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <title>Biblioteca · Kauê Igor</title>
-    <meta name="theme-color" content="#161210" />
+    <meta name="theme-color" content="#0b1220" />
     <meta
       name="description"
       content="Biblioteca de Kauê Igor. Leia O lado das setas, um romance de formação sobre o primeiro amor, a distância e o medo de recomeçar."
@@ -30,16 +30,18 @@
     <script defer src="sound.js"></script>
     <link rel="stylesheet" href="livro.css?v=editorial-7">
     <script defer src="obra.js?v=edicao-ampliada-1"></script>
-    <script defer src="app.js?v=leitor-6"></script>
+    <script defer src="app.js?v=leitor-7"></script>
     <script defer src="controls.js?v=leitor-7"></script>
     <link rel="stylesheet" href="caderno.css?v=6" />
-    <script defer src="caderno.js?v=backup-7"></script>
+    <script defer src="caderno.js?v=backup-8"></script>
     <link rel="stylesheet" href="editorial.css?v=10" />
     <script defer src="atmosphere.js?v=5"></script>
-  <script defer src="offline.js?v=2"></script>
+    <script defer src="offline.js?v=2"></script>
+    <link rel="stylesheet" href="design.css?v=3" />
   </head>
   <body>
     <main inert>
+      <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
       <div id="stars" aria-hidden="true"></div>
       <div class="window-light" aria-hidden="true"></div>
       <header>
@@ -74,14 +76,16 @@
           </button>
         </h1>
         <p class="editorial-caption">Histórias para ler devagar.</p>
+        <p class="hero-meta" aria-hidden="true"><span>Romance de formação</span><b></b><span>14 capítulos</span><b></b><span>108 páginas</span></p>
+        <button type="button" id="feature-read" class="cta"><span class="cta-label">Começar a leitura</span><span class="cta-arrow" aria-hidden="true">→</span></button>
         </div>
       </section>
       <div class="case" role="group" aria-label="Acervo">
-        <section class="shelf" aria-label="Prateleira superior">
+        <section class="shelf" aria-label="Prateleira superior" data-label="Acervo · volumes guardados">
           <div class="set"></div>
           <div class="plank"></div>
         </section>
-        <section class="shelf featured" aria-label="Prateleira de destaque">
+        <section class="shelf featured" aria-label="Prateleira de destaque" data-label="Em destaque">
           <div class="set"></div>
           <span class="shelf-glimmer" aria-hidden="true"></span>
           <button id="volume" aria-label="O lado das setas · Abrir livro">
@@ -90,7 +94,7 @@
           <div class="set"></div>
           <div class="plank"></div>
         </section>
-        <section class="shelf" aria-label="Prateleira inferior">
+        <section class="shelf" aria-label="Prateleira inferior" data-label="Acervo · volumes guardados">
           <div class="set"></div>
           <div class="plank"></div>
         </section>

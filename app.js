@@ -131,6 +131,15 @@ try {
 if (!Number.isInteger(bookmark) || bookmark < 1 || bookmark > leaves.length)
   bookmark = 0;
 volume.classList.toggle("marked", bookmark > 0);
+function syncCallToAction() {
+  const button = $("#feature-read");
+  if (!button) return;
+  const label = button.querySelector(".cta-label");
+  const text = bookmark > 0 ? "Continuar a leitura" : "Começar a leitura";
+  if (label) label.textContent = text;
+  button.setAttribute("aria-label", bookmark > 0 ? text + " · página " + bookmark : text);
+}
+syncCallToAction();
 // Only the settled spread is authoritative. Moving faces are disposable.
 const last = content.length - 1;
 const wide = matchMedia(
@@ -274,6 +283,7 @@ function update() {
   $("#restart").hidden = bookmark === 0 || position === 0;
   $("#restart").disabled = opening;
   volume.classList.toggle("marked", bookmark > 0);
+  syncCallToAction();
   syncRibbon();
   $("#hint").textContent = coarsePointer.matches
     ? "Puxe a folha para virar · Toque no número para abrir o índice"
@@ -747,6 +757,7 @@ function openReader(requestedPage) {
   flight.onfinish = () => { if (flight === activeFlight) reveal(); };
 }
 volume.onclick = openReader;
+if ($("#feature-read")) $("#feature-read").onclick = () => { sound("click"); openReader(); };
 // A featured intro and a neutral collection intro share the same loading gate.
 const loader = $("#loader");
 if (

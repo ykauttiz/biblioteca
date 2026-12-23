@@ -169,7 +169,7 @@
       actions.append(button("Abrir página",()=>go(i+1)),button("Copiar trecho",()=>copyText("“"+snippet+"” — Kauê Igor, O lado das setas, pág. "+(i+1))),button("Guardar trecho",()=>saveNote("“"+snippet+"”",i+1)),button("Copiar link",()=>copyText(pageLink(i+1),"Link da página copiado.")));
       item.append(actions);results.append(item);
     });
-    el("desk-count").textContent=matches?matches+" página(s) encontrada(s)"+(matches>40?" · mostrando as primeiras 40":""):"Nenhuma página encontrada.";
+    el("desk-count").textContent=matches?(matches===1?"1 página encontrada":matches+" páginas encontradas")+(matches>40?" · mostrando as primeiras 40":""):"Nenhuma página encontrada.";
   }
   function notes(){
     const list=el("desk-note-list");list.replaceChildren();
