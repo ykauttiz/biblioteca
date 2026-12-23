@@ -4,7 +4,7 @@
 
 # Biblioteca
 
-**KAUÊ IGOR**　·　VOLUME 01　·　ROMANCE DE FORMAÇÃO
+**KAUÊ IGOR**　·　VOLUME 01　·　HISTÓRIAS PARA LER DEVAGAR
 
 `Sala de leitura noturna` · azul-tinta, latão e marfim · [Abrir a estante ↗](https://ykauttiz.github.io/biblioteca/)
 
@@ -24,9 +24,9 @@ Falta a tecla da esquerda. O comprador paga o mesmo preço sem ela, mas o rapaz 
 
 ## Design
 
-A estante é uma sala de leitura noturna: fundo azul-tinta com luzes suaves em movimento, capa em marfim e latão, lombadas que ganham cor própria quando a pista é descoberta e um botão principal **Começar a leitura** (ou **Continuar a leitura**, quando há fita). No leitor, as páginas mantêm o papel marfim e a dobra real; o cabeçalho, os controles, o índice, o caderno e as configurações seguem o mesmo tema em cartões de vidro escuro.
+A estante é uma sala de leitura noturna: fundo azul-tinta com luzes suaves em movimento, capa em marfim e latão, lombadas que ganham cor própria quando a pista é descoberta e três ações no letreiro: **Começar a leitura** (ou **Continuar a leitura**, quando há fita), **Ler contínuo** e **Meu caderno**. No leitor, as páginas mantêm o papel marfim e a dobra real; o cabeçalho, os controles, o índice, o caderno e as configurações seguem o mesmo tema em cartões de vidro escuro.
 
-Abrir o livro tem uma sequência própria: a capa sai da estante, sobe, abre e pousa na primeira página, com um halo de luz. A fita do marcador desce sobre a capa quando o livro é marcado ou quando você volta à estante. Todo ícone responde ao toque e ao ponteiro.
+Abrir o livro tem uma sequência própria: a capa sai da estante, sobe, abre e pousa na primeira página, com um halo de luz. A fita do marcador desce pela margem direita da capa, sem cobrir o título, quando o livro é marcado ou quando você volta à estante. Todo ícone responde ao toque e ao ponteiro.
 
 As **configurações** têm cinco abas: Leitura, Visual, Atalhos, Sistema e Áudio. A aba Sistema mostra o que o site detectou no aparelho (núcleos, memória, conexão, tela) e o estado da leitura offline.
 
@@ -34,7 +34,7 @@ O **caderno de leitura** ganhou resumo com anel de progresso, fita do livro, bus
 
 A **leitura contínua** foi refeita: barra fixa em vidro, capa inclinada, abertura com número do capítulo e tempo de leitura, sumário com o capítulo atual marcado, botão de voltar ao topo e um botão que marca a página no livro. A fita é a mesma nos dois modos: marcar no texto grava a página no livro, e o livro mostra a fita na capa e na página.
 
-O **Sobre o autor** virou um cartão animado com monograma, citação, números da biblioteca, mini capa e botão para abrir o livro.
+O **Sobre o autor** virou um cartão animado com a foto de Kauê Igor, citação, números da biblioteca, mini capa e botão para abrir o livro.
 
 Em aparelhos fracos, o modo **Automático** (padrão) detecta pouca memória, poucos núcleos, economia de dados, conexão lenta ou preferência por movimento reduzido e ativa a qualidade baixa: sem luzes, sem filtros pesados e com menos animações.
 

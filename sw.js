@@ -1,6 +1,6 @@
 "use strict";
 /* Offline shell: network-first pages, versioned static cache, music cached on demand. */
-const CACHE = "biblioteca-offline-2026-12-24-19";
+const CACHE = "biblioteca-offline-2026-12-23-23";
 const MEDIA = "biblioteca-media-v1";
 const FILES=[
   "storage.js?v=3",
@@ -9,6 +9,7 @@ const FILES=[
   "obra/capa.jpg",
   "obra/o-lado-das-setas.epub",
   "assets/marca.svg",
+  "assets/author.jpg",
   "assets/cormorant-garamond-latin-500-normal.woff2",
   "style.css?v=editorial-7",
   "shelf.js?v=editorial-10",
@@ -24,7 +25,7 @@ const FILES=[
   "caderno.js?v=backup-9",
   "editorial.css?v=10",
   "design.css?v=3",
-  "refino.css?v=1",
+  "refino.css?v=5",
   "atmosphere.js?v=5",
   "assets/andorinha.svg",
   "leitura.css?v=4",

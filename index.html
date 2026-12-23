@@ -10,7 +10,7 @@
     <meta name="theme-color" content="#0b1220" />
     <meta
       name="description"
-      content="Biblioteca de Kauê Igor. Leia O lado das setas, um romance de formação sobre o primeiro amor, a distância e o medo de recomeçar."
+      content="Biblioteca de Kauê Igor. Leia O lado das setas: histórias para ler devagar, sobre o primeiro amor, a distância e o medo de recomeçar."
     />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="O lado das setas · Biblioteca de Kauê Igor" />
@@ -38,7 +38,7 @@
     <script defer src="atmosphere.js?v=5"></script>
     <script defer src="offline.js?v=2"></script>
     <link rel="stylesheet" href="design.css?v=3" />
-    <link rel="stylesheet" href="refino.css?v=1" />
+    <link rel="stylesheet" href="refino.css?v=5" />
   </head>
   <body>
     <main inert>
@@ -77,8 +77,12 @@
           </button>
         </h1>
         <p class="editorial-caption">Histórias para ler devagar.</p>
-        <p class="hero-meta" aria-hidden="true"><span>Romance de formação</span><b></b><span>14 capítulos</span><b></b><span>108 páginas</span></p>
-        <button type="button" id="feature-read" class="cta"><span class="cta-label">Começar a leitura</span><span class="cta-arrow" aria-hidden="true">→</span></button>
+        <p class="hero-meta" aria-hidden="true"><span>Primeiro volume</span><b></b><span>14 capítulos</span><b></b><span>108 páginas</span></p>
+        <div class="hero-actions">
+          <button type="button" id="feature-read" class="cta"><span class="cta-label">Começar a leitura</span><span class="cta-arrow" aria-hidden="true">→</span></button>
+          <a class="cta-quiet" href="leitura.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5c2.6-.9 5.4-.6 8 1 2.6-1.6 5.4-1.9 8-1V19c-2.6-.9-5.4-.6-8 1-2.6-1.6-5.4-1.9-8-1Z"/><path d="M12 6.5V20"/></svg><span>Ler contínuo</span></a>
+          <button type="button" class="edition" id="desk-open" aria-haspopup="dialog"><span aria-hidden="true"></span>Meu caderno</button>
+        </div>
         </div>
       </section>
       <div class="case" role="group" aria-label="Acervo">
@@ -102,7 +106,6 @@
       </div>
       <footer>
         <time class="clock" id="brasilia" title="Horário de Brasília"></time>
-        <button type="button" class="edition" id="desk-open" aria-haspopup="dialog"><span aria-hidden="true"></span>Meu caderno</button>
         <button
           id="signature"
           aria-label="© 2026 Kauê Igor · Sobre o autor"
@@ -130,7 +133,7 @@
           <span class="author-halo"></span>
           <span class="author-orbit o1"></span>
           <span class="author-orbit o2"></span>
-          <span class="author-mono">K<i>I</i></span>
+          <img class="author-photo" src="assets/author.jpg" alt="" width="420" height="420" decoding="async" />
         </div>
         <div class="author-intro">
           <div class="label ornament">Sobre o autor</div>
@@ -160,7 +163,7 @@
           <small>PRIMEIRO LIVRO</small>
           <strong>O lado das setas</strong>
           <p>Um rapaz que sabe construir uma cidade inteira no computador e mal consegue dizer oi na escola.</p>
-          <a href="leitura.html">Ler em texto contínuo</a>
+          <a href="leitura.html">Ler contínuo</a>
         </div>
       </div>
       <div class="author-foot">
@@ -233,7 +236,7 @@
     </dialog>
     <dialog id="page-index" aria-labelledby="index-title">
       <h2 tabindex="-1" autofocus id="index-title">O lado das setas</h2>
-      <p class="byline">Kauê Igor · Romance de formação</p>
+      <p class="byline">Kauê Igor</p>
       <form id="jump"><label for="folio">Página</label>
         <input id="folio" inputmode="numeric" type="number" min="1" required>
         <span id="total"></span><button type="submit">Ir</button></form>
@@ -241,7 +244,7 @@
       <div id="index-links"></div>
       <details class="colophon"><summary>Dedicatória e nota de leitura</summary><p id="dedication"></p><p id="notice"></p></details>
       <details class="shortcuts"><summary>Atalhos de leitura</summary><ul><li><kbd>←</kbd> <kbd>→</kbd> virar a folha</li><li><kbd>M</kbd> marcar ou desmarcar a página</li><li><kbd>F</kbd> modo foco</li><li><kbd>I</kbd> abrir este índice</li><li><kbd>Esc</kbd> voltar à estante</li></ul></details>
-      <div class="formats"><a href="leitura.html">Texto contínuo</a><a download href="obra/o-lado-das-setas.epub">Baixar EPUB</a></div>
+      <div class="formats"><a href="leitura.html">Ler contínuo</a><a download href="obra/o-lado-das-setas.epub">Baixar EPUB</a></div>
       <form method="dialog"><button type="submit">Voltar à leitura</button></form>
     </dialog>
     <dialog id="desk" aria-labelledby="desk-title">
@@ -313,7 +316,7 @@
         <button type="button" id="desk-clear" class="danger">Apagar dados do caderno</button>
       </section>
       <p id="desk-status" role="status" aria-live="polite"></p>
-      <div class="desk-formats"><a href="leitura.html">Texto contínuo</a><a href="obra/o-lado-das-setas.epub" download>Baixar EPUB</a></div>
+      <div class="desk-formats"><a href="leitura.html">Ler contínuo</a><a href="obra/o-lado-das-setas.epub" download>Baixar EPUB</a></div>
     </dialog>
     <dialog id="preferences" aria-labelledby="pref-title">
       <div class="prefHead">
