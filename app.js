@@ -167,12 +167,13 @@ addEventListener("storage", (event) => {
     replayRibbon();
   }
 });
+/* O rótulo do convite é sempre o mesmo; a fita indica onde a leitura recomeça. */
 function syncCallToAction() {
   const button = $("#feature-read");
   if (!button) return;
   const label = button.querySelector(".cta-label");
-  const text = bookmark > 0 ? "Continuar a leitura" : "Começar a leitura";
-  if (label) label.textContent = text;
+  const text = "Começar a leitura";
+  if (label && label.textContent !== text) label.textContent = text;
   button.setAttribute("aria-label", bookmark > 0 ? text + " · página " + bookmark : text);
 }
 syncCallToAction();
@@ -187,7 +188,8 @@ let position = 0,
   motion = null,
   pointer = null,
   pending = null,
-  flight = null;
+  flight = null,
+  coverFlip = null;
 let readerClean = true;
 let openingTarget = 1;
 function spread(n) {
@@ -662,6 +664,11 @@ function stop() {
     flight.cancel();
   }
   flight = null;
+  if (coverFlip) {
+    coverFlip.onfinish = null;
+    coverFlip.cancel();
+  }
+  coverFlip = null;
   opening = false;
   reader.classList.remove("opening-book");
 }
@@ -754,15 +761,44 @@ function openReader(requestedPage) {
     opening = false;
     reader.classList.remove("opening-book");
     const desired = openingTarget;
+    const coverFace = pages.firstElementChild;
     begin(spread(desired), desired, true);
-    settle(true);
+    const openingTurn = motion;
+    if (!coverFace || !openingTurn || reducedMotion()) {
+      settle(true);
+      return;
+    }
+    // O livro pego na estante agora abre: a página já está embaixo e a capa gira pela lombada.
+    paint(1);
+    coverFace.removeAttribute("style");
+    coverFace.classList.add("open-cover");
+    coverFace.setAttribute("aria-hidden", "true");
+    coverFace.inert = true;
+    pages.append(coverFace);
+    coverFlip = coverFace.animate(
+      [
+        { transform: "rotateY(0deg)", opacity: 1, filter: "brightness(1)", offset: 0 },
+        { transform: "rotateY(-16deg)", opacity: 1, filter: "brightness(0.95)", offset: 0.18 },
+        { transform: "rotateY(-62deg)", opacity: 1, filter: "brightness(0.78)", offset: 0.52 },
+        { transform: "rotateY(-94deg)", opacity: 1, filter: "brightness(0.6)", offset: 0.84 },
+        { transform: "rotateY(-106deg)", opacity: 0, filter: "brightness(0.56)", offset: 1 },
+      ],
+      { duration: 720, easing: "cubic-bezier(.36,.03,.22,1)", fill: "both" },
+    );
+    const activeFlip = coverFlip;
+    coverFlip.onfinish = () => {
+      if (coverFlip !== activeFlip) return;
+      coverFlip = null;
+      if (motion === openingTurn) finish(true);
+    };
+    sound("sweep");
   }
   if (reducedMotion()) {
     reveal();
     return;
   }
   pages.firstElementChild.style.transformOrigin = "center";
-  // Start at the actual shelf rectangle, lift to the centre, then settle on the hinge.
+  // Start at the actual shelf rectangle, lift to the centre, then open on the hinge.
   const scale = from.width / box.width;
   const centerX = reader.clientWidth / 2 - box.x - box.width / 2;
   const pose = (x, y, size, angle, tilt) =>
@@ -777,40 +813,29 @@ function openReader(requestedPage) {
     "deg) rotateZ(" +
     tilt +
     "deg)";
-  // O livro sai da estante, sobe até o centro, abre a capa e pousa na primeira página.
+  // O livro sai da estante, é pego, sobe até o centro e para pronto para abrir.
   flight = pages.firstElementChild.animate(
     [
-      { transform: pose(dx, dy, scale, -8, 0), offset: 0 },
-      {
-        transform: pose(dx, dy - box.height * 0.1, scale * 1.14, -18, -3.5),
-        offset: 0.22,
-      },
-      {
-        transform: pose(centerX, -box.height * 0.055, 1.03, -42, -2),
-        offset: 0.46,
-      },
-      {
-        transform: pose(centerX, -box.height * 0.04, 1.02, -30, -1),
-        offset: 0.62,
-      },
-      {
-        transform: pose(centerX * 0.72, -box.height * 0.028, 1.03, -9, 0),
-        offset: 0.8,
-      },
+      { transform: pose(dx, dy, scale, -6, 0), offset: 0 },
+      { transform: pose(dx, dy - box.height * 0.08, scale * 1.1, -14, -2.5), offset: 0.15 },
+      { transform: pose(centerX * 0.72 + dx * 0.12, dy * 0.16 - box.height * 0.055, 1.045, -24, -1.2), offset: 0.48 },
+      { transform: pose(centerX, -box.height * 0.045, 1.025, -26, -0.6), offset: 0.62 },
+      { transform: pose(centerX, -box.height * 0.03, 1.02, -10, 0), offset: 0.82 },
       { transform: "none", offset: 1 },
     ],
-    { duration: 1020, easing: "cubic-bezier(.29,.06,.23,1)", fill: "both" },
+    { duration: 640, easing: "cubic-bezier(.32,.04,.22,1)", fill: "both" },
   );
   const bloom = reader.querySelector(".open-bloom");
   if (bloom) {
     bloom.animate(
       [
         { opacity: 0, scale: 0.55, offset: 0 },
-        { opacity: 0.9, scale: 0.9, offset: 0.42 },
-        { opacity: 0.45, scale: 1.18, offset: 0.72 },
+        { opacity: 0.85, scale: 0.88, offset: 0.36 },
+        { opacity: 0.55, scale: 1.08, offset: 0.62 },
+        { opacity: 0.25, scale: 1.22, offset: 0.82 },
         { opacity: 0, scale: 1.35, offset: 1 },
       ],
-      { duration: 1250, easing: "ease-out" },
+      { duration: 1400, easing: "ease-out" },
     );
   }
   const activeFlight = flight;

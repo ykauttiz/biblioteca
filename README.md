@@ -14,29 +14,45 @@
 
 *Na semana em que me ofereceram dinheiro pelo computador da minha infância, passei duas noites procurando uma seta.*
 
-[**Abrir a estante ↗**](https://ykauttiz.github.io/biblioteca/)　·　[Leitura contínua](https://ykauttiz.github.io/biblioteca/leitura.html)　·　[Baixar EPUB](https://ykauttiz.github.io/biblioteca/obra/o-lado-das-setas.epub)
+[**Abrir a estante ↗**](https://ykauttiz.github.io/biblioteca/)　·　[Ler contínuo](https://ykauttiz.github.io/biblioteca/leitura.html)　·　[Baixar EPUB](https://ykauttiz.github.io/biblioteca/obra/o-lado-das-setas.epub)
 
 </div>
 
 Falta a tecla da esquerda. O comprador paga o mesmo preço sem ela, mas o rapaz insiste em procurar. No fundo de uma gaveta, encontra o mapa de uma cidade que duas crianças inventaram. Anos depois, ele ainda sabe o caminho de cor. O que faria se pudesse voltar?
 
+**Ficha rápida** · 25.943 palavras · 14 capítulos · 108 páginas interativas · ficção · leitura livre, sem cadastro e sem anúncios.
+
 [![Um livro em cores entre três fileiras de lombadas cinza](docs/estante.webp)](https://ykauttiz.github.io/biblioteca/)
+
+## Sumário
+
+- [Design](#design)
+- [Abrir o livro](#abrir-o-livro)
+- [Primeira leitura](#primeira-leitura)
+- [Gestos, teclado e modo foco](#gestos-teclado-e-modo-foco)
+- [Uma trilha para cada horário](#uma-trilha-para-cada-horário)
+- [Configurações](#configurações)
+- [Meu caderno](#meu-caderno)
+- [Leitura contínua e leitura offline](#leitura-contínua-e-leitura-offline)
+- [Edição editorial](#edição-editorial)
+- [Executar e testar](#executar-e-testar)
+- [Créditos e licenças](#colofão--créditos-e-licenças)
 
 ## Design
 
-A estante é uma sala de leitura noturna: fundo azul-tinta com luzes suaves em movimento, capa em marfim e latão, lombadas que ganham cor própria quando a pista é descoberta e três ações no letreiro: **Começar a leitura** (ou **Continuar a leitura**, quando há fita), **Ler contínuo** e **Meu caderno**. No leitor, as páginas mantêm o papel marfim e a dobra real; o cabeçalho, os controles, o índice, o caderno e as configurações seguem o mesmo tema em cartões de vidro escuro.
+A estante é uma sala de leitura noturna: fundo azul-tinta com luzes suaves em movimento, capa em marfim e latão e lombadas que ganham cor própria quando a pista é descoberta. No letreiro ficam três ações: **Começar a leitura**, **Ler contínuo** e **Meu caderno**. No leitor, as páginas mantêm o papel marfim e a dobra real; o cabeçalho, os controles, o índice, o caderno e as configurações seguem o mesmo tema em cartões de vidro escuro.
 
-Abrir o livro tem uma sequência própria: a capa sai da estante, sobe, abre e pousa na primeira página, com um halo de luz. A fita do marcador desce pela margem direita da capa, sem cobrir o título, quando o livro é marcado ou quando você volta à estante. Todo ícone responde ao toque e ao ponteiro.
+O marcador de página é uma fita de cetim. Na estante, ela desce pela margem direita da capa, longe do título. Na página marcada, cai do alto com um balanço, repousa no canto de fora e continua a balançar de leve. A mesma fita aparece na leitura contínua.
 
-As **configurações** têm cinco abas: Leitura, Visual, Atalhos, Sistema e Áudio. A aba Sistema mostra o que o site detectou no aparelho (núcleos, memória, conexão, tela) e o estado da leitura offline.
+O cartão **Sobre o autor** usa a foto de perfil de Kauê Igor no GitHub (`assets/author.jpg`) dentro de uma moldura animada, com citação, números da biblioteca, mini capa e um atalho para abrir o livro. O mesmo cartão abre pelo nome no letreiro e pela assinatura do rodapé.
 
-O **caderno de leitura** ganhou resumo com anel de progresso, fita do livro, busca com ícones, cartões de anotações e pistas, e dados agrupados em backup e caderno.
+Em aparelhos fracos, o modo **Automático** (padrão) detecta pouca memória, poucos núcleos, economia de dados, conexão lenta ou preferência por movimento reduzido e ativa a qualidade baixa: sem luzes, sem filtros pesados e com menos animações. O site respeita `prefers-reduced-motion` em todos os efeitos.
 
-A **leitura contínua** foi refeita: barra fixa em vidro, capa inclinada, abertura com número do capítulo e tempo de leitura, sumário com o capítulo atual marcado, botão de voltar ao topo e um botão que marca a página no livro. A fita é a mesma nos dois modos: marcar no texto grava a página no livro, e o livro mostra a fita na capa e na página.
+## Abrir o livro
 
-O **Sobre o autor** virou um cartão animado com a foto de Kauê Igor, citação, números da biblioteca, mini capa e botão para abrir o livro.
+Tocar na capa do ônibus inicia uma sequência em três tempos: o livro sai da estante e sobe até o centro, a capa gira pela lombada e a página de leitura aparece por baixo, com um halo de luz e o som da encadernação. Se houver fita, a leitura recomeça na página guardada. O botão **Estante** ou a tecla `Esc` devolvem o livro ao lugar; a fita da capa cai de novo quando o livro volta à prateleira.
 
-Em aparelhos fracos, o modo **Automático** (padrão) detecta pouca memória, poucos núcleos, economia de dados, conexão lenta ou preferência por movimento reduzido e ativa a qualidade baixa: sem luzes, sem filtros pesados e com menos animações.
+As animações foram feitas para durar pouco e responder ao gesto. O movimento reduzido encurta a abertura para uma troca direta de páginas.
 
 ## Primeira leitura
 
@@ -50,12 +66,11 @@ Em aparelhos fracos, o modo **Automático** (padrão) detecta pouca memória, po
 
 </div>
 
-<details>
-<summary><strong>Gestos, teclado e modo foco</strong></summary>
+## Gestos, teclado e modo foco
 
 | Gesto | O que acontece |
 | --- | --- |
-| Toque na capa do ônibus | O volume sai da estante e se abre. |
+| Toque na capa do ônibus | O volume sai da estante, abre a capa e mostra a página. |
 | Toque em uma lombada cinza | Só a fileira tocada treme. Cada volume guarda uma pista própria entre 118 pequenas histórias. |
 | Arraste a página ou toque nela | Na tela pequena, toque à direita para avançar e à esquerda para voltar. No computador, toque na folha que deseja virar. As setas também funcionam. |
 | Toque no marcador | Uma fita marca a folha. Ao reabrir, você volta à página guardada. O botão de voltar à capa mantém a fita. |
@@ -66,8 +81,6 @@ Em aparelhos fracos, o modo **Automático** (padrão) detecta pouca memória, po
 | Toque em Kauê Igor acima da estante ou no © do rodapé | Leia a apresentação de Kauê Igor. |
 | Escolha **Estante** ou pressione Esc | O livro volta ao lugar. |
 | Pressione **M**, **F** ou **I** no leitor | Marca a página, ativa o modo foco ou abre o índice com os atalhos. |
-
-</details>
 
 Toque no número da página para abrir o **sumário**. Escolha um dos quatorze capítulos, digite o número de uma página ou abra **Atalhos de leitura** para ver as teclas. A linha sob a numeração acompanha a posição de leitura e a fita permanece onde você a deixou.
 
@@ -88,21 +101,31 @@ Abra a engrenagem, escolha **Áudio** e toque no alto-falante. Em **Automática*
 
 As quatro peças foram compostas para o projeto. Só a faixa escolhida é solicitada quando o áudio está ativo. A música para quando a aba fica em segundo plano. Para ouvir apenas o papel, deixe o volume da música em zero.
 
+<br clear="all">
+
+## Configurações
+
+As configurações têm cinco abas: **Leitura**, **Visual**, **Atalhos**, **Sistema** e **Áudio**. O salvamento mostra **Salvo neste navegador** no rodapé do painel; a aba **Sistema** mostra o que o site detectou no aparelho (núcleos, memória, conexão e tela) e o estado da leitura offline.
+
 **Leitura** permite ajustar a letra de 80% a 155%, o espaço entre linhas, a fonte, o papel e a duração da virada. Desative **Virar com um toque** para folhear por arraste, botões ou teclado.
 
 **Visual** reúne qualidade automática, baixa, média ou alta, partículas, luz da janela, tremor, relógio, dicas, abertura e animações. O leitor respeita o movimento reduzido do sistema.
 
-<br clear="all">
-
-## Nova edição editorial
-
-26.147 palavras, 108 páginas interativas e quatorze capítulos. O texto foi reorganizado e recebeu sete novas cenas, preservando a abertura e o desfecho. [Notas da revisão ampliada](docs/edicao-ampliada.md).
-
 ## Meu caderno
 
-Abra **Meu caderno** no rodapé ou **Busca e caderno de leitura** no índice do leitor. Busque palavras sem acentos, abra a página encontrada, copie ou guarde trechos destacados, compartilhe links para páginas específicas, registre e edite anotações particulares, reveja as pistas colecionadas na estante, retome o último ponto de leitura, estime o tempo restante e consulte o número de páginas abertas. A fita manual continua independente. Os dados ficam neste navegador e podem ser exportados ou restaurados em JSON; as anotações também podem ser baixadas em TXT; não há conta, rastreamento nem sincronização remota.
+Abra **Meu caderno** no letreiro ou **Busca e caderno de leitura** no índice do leitor. O caderno tem resumo com anel de progresso, a fita do livro, busca com ícones, cartões de anotações e pistas, e dados agrupados em backup e caderno.
 
-[Revisão técnica do leitor](docs/revisao-tecnica-v2.md)
+Busque palavras sem acentos, abra a página encontrada, copie ou guarde trechos destacados, compartilhe links para páginas específicas, registre e edite anotações particulares, reveja as pistas colecionadas na estante, retome o último ponto de leitura, estime o tempo restante e consulte o número de páginas abertas. A fita manual continua independente. Os dados ficam neste navegador e podem ser exportados ou restaurados em JSON; as anotações também podem ser baixadas em TXT. Não há conta, rastreamento nem sincronização remota.
+
+## Leitura contínua e leitura offline
+
+A **leitura contínua** ([leitura.html](leitura.html)) é uma página própria, leve e acessível: barra fixa em vidro, capa inclinada, abertura com número do capítulo e tempo de leitura, sumário com o capítulo atual marcado, botão de voltar ao topo e a mesma fita do livro. Marcar no texto grava a página no livro, e o livro mostra a fita na capa e na página. A leitura contínua funciona sem JavaScript.
+
+Na primeira visita, a Biblioteca guarda neste navegador as páginas, os scripts, os estilos, as fontes e o EPUB. Depois disso, **Meu caderno → Dados** informa se a leitura offline está pronta e permite verificar atualizações. As páginas usam a rede primeiro e o cache como reserva; quando não há conexão, a versão guardada abre normalmente. Cada faixa da trilha sonora também fica disponível offline depois de tocada uma vez. Quando uma versão nova estiver pronta, um aviso oferece o botão **Atualizar**.
+
+## Edição editorial
+
+25.943 palavras, 108 páginas interativas e quatorze capítulos. O texto foi reorganizado e recebeu sete novas cenas, preservando a abertura e o desfecho. [Notas da revisão ampliada](docs/edicao-ampliada.md) · [Revisão técnica do leitor](docs/revisao-tecnica-v2.md).
 
 ## Nos bastidores
 
@@ -117,15 +140,14 @@ A abertura dura de três a quatro segundos. O botão de pular dispensa a espera 
 
 - [Estante](shelf.js) — a textura da madeira e as dimensões das lombadas usam uma sequência determinística. Tab percorre os grupos e as setas laterais alternam entre lombadas. Enter revela a pista.
 - [Capa](livro.css) — tipografia Cormorant Garamond sobre uma [ilustração vetorial da estrada](assets/estrada.svg).
-- [Leitor](app.js) — a capa rígida faz uma transição entre spreads. A [dobra da folha](fold.js) recorta a página e reflete o verso conforme a posição e a direção do gesto. A posição de leitura só muda quando a animação termina. Ao arrastar, a dobra e a sombra seguem a progressão do gesto. Soltar cedo ou cancelar deixa a página no lugar. Durante uma animação, os botões guardam somente a última intenção. Fechar o leitor cancela a fila, libera gestos e limpa as folhas transitórias. Na revisão de acabamento, a fita de edições antigas é reiniciada para evitar abrir no trecho incorreto.
+- [Leitor](app.js) — a capa rígida faz uma transição entre spreads. A [dobra da folha](fold.js) recorta a página e reflete o verso conforme a posição e a direção do gesto. A posição de leitura só muda quando a animação termina. Ao arrastar, a dobra e a sombra seguem a progressão do gesto. Soltar cedo ou cancelar deixa a página no lugar. Durante uma animação, os botões guardam somente a última intenção. Fechar o leitor cancela a fila, libera gestos e limpa as folhas transitórias.
 - [Som](sound.js) — envelopes curtos, ruído filtrado e notas sintetizadas com Web Audio. A abertura começa em silêncio. Escolha **Ouvir abertura** para ativá-la. Navegadores que pausam o contexto ao trocar de app podem exigir um novo gesto. O gesto de virar uma folha controla o início, a passagem pelo meio e o pouso do papel.
 - [Ajustes](preferences.js) — o [painel](controls.js) salva preferências neste navegador. O relógio usa America/Sao_Paulo e confere a hora no servidor a cada 15 minutos e ao voltar à aba. Sem resposta válida, usa a hora do dispositivo com a última correção disponível.
-- [Teste](tests/reader.py) — abertura, volumes bloqueados, marcador, arraste, toques fora da folha, rajadas de comandos, capa, contracapa e reabertura.
+- [Testes](tests) — integridade do texto, manifest offline e nove suítes de navegador (leitor, casos-limite, capa, preferências, layout, áudio, caderno, leitura contínua e offline), além da compatibilidade em Chromium, Firefox e WebKit.
 
 </details>
 
-<details>
-<summary><strong>Executar e testar</strong></summary>
+## Executar e testar
 
 Rode na raiz do projeto e acesse [127.0.0.1:8000](http://127.0.0.1:8000).
 
@@ -133,12 +155,14 @@ Rode na raiz do projeto e acesse [127.0.0.1:8000](http://127.0.0.1:8000).
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Em outro terminal, execute o teste de navegador.
+Em outro terminal, instale o Playwright e execute os testes.
 
 ```sh
 python -m pip install playwright
 python -m playwright install chromium
 python tests/book.py
+python tests/cache_manifest.py
+node tests/storage.cjs
 python tests/reader.py
 python tests/edge_cases.py
 python tests/cover_regression.py
@@ -146,23 +170,17 @@ python tests/preferences.py
 python tests/layout.py
 python tests/audio.py
 python tests/caderno.py
+python tests/continuous.py
+python tests/offline.py
 ```
 
-Para atualizar o romance, edite os capítulos em [obra](obra) e execute `python obra/edicao.py --epub` com o Pandoc instalado. O teste `book.py` compara cada parágrafo com as três edições.
+Para atualizar o volume, edite os capítulos em [obra](obra) e execute `python obra/edicao.py --epub` com o Pandoc instalado. O teste `book.py` compara cada parágrafo com as três edições.
 
 O teste do leitor simula 1280 × 800, 390 × 844, 320 × 568 e 844 × 390. O teste de layout verifica 16 tamanhos de tela com a fita ativa. O teste de áudio mede o sinal enviado à saída do navegador, inclusive ao silenciar a música e os efeitos. A variável opcional `CHROMIUM` aceita o caminho para um executável instalado.
 
-Para a auditoria em outro motor, instale-o com `python -m playwright install firefox` e use `ENGINE=firefox python tests/edge_cases.py`. O parâmetro opcional `BROWSER_BIN` aceita o executável no teste de casos-limite. Veja [notas da auditoria](docs/auditoria.md).
+Para a auditoria em outro motor, use `ENGINE=firefox python tests/edge_cases.py` ou `ENGINE=webkit`. O parâmetro opcional `BROWSER_BIN` aceita o executável no teste de casos-limite. Veja [notas da auditoria](docs/auditoria.md).
 
-O GitHub Pages publica a raiz da branch `main`. O site funciona com arquivos estáticos locais. O marcador e os ajustes ficam no próprio navegador, sem sincronização entre aparelhos.
-
-### Leitura offline
-
-Na primeira visita, a Biblioteca guarda neste navegador as páginas, os scripts, os estilos, as fontes e o EPUB. Depois disso, **Meu caderno → Dados** informa se a leitura offline está pronta e permite verificar atualizações. As páginas usam a rede primeiro e o cache como reserva; quando não há conexão, a versão guardada abre normalmente. Cada faixa da trilha sonora também fica disponível offline depois de tocada uma vez. Quando uma versão nova estiver pronta, um aviso oferece o botão **Atualizar**.
-
-O salvamento dos ajustes mostra **Salvo neste navegador** no rodapé das configurações. O marcador deixa uma fita visível na capa da estante, e as pistas descobertas aparecem marcadas nas lombadas e com contador nas abas do caderno.
-
-</details>
+O GitHub Pages publica a raiz da branch `main`. O site funciona com arquivos estáticos locais. O marcador, o progresso e os ajustes ficam no próprio navegador, sem sincronização entre aparelhos.
 
 <details>
 <summary><strong>Colofão · créditos e licenças</strong></summary>
@@ -170,6 +188,7 @@ O salvamento dos ajustes mostra **Salvo neste navegador** no rodapé das configu
 Autoria literária de Kauê Igor. Obra de ficção. Personagens, lugares e acontecimentos foram recriados ou inventados.
 
 - [Cormorant Garamond](assets/cormorant-garamond-LICENSE.txt), [Manrope](assets/manrope-LICENSE.txt) e [Caveat](assets/caveat-LICENSE.txt) · SIL Open Font License
+- Foto de perfil em `assets/author.jpg` · avatar público de [Kauê Igor no GitHub](https://github.com/ykauttiz)
 - Referências de projeto · [Penguin Cover Design Award](https://www.penguin.co.uk/about/work-with-us/cover-design-award/what-the-judges-are-looking-for) · [Codrops](https://tympanus.net/codrops/2013/07/11/animated-books-with-css-3d-transforms/) · [web.dev](https://web.dev/articles/animations-and-performance/)
 
 </details>

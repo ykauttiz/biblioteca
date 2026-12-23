@@ -1,6 +1,6 @@
 "use strict";
 /* Offline shell: network-first pages, versioned static cache, music cached on demand. */
-const CACHE = "biblioteca-offline-2026-12-23-23";
+const CACHE = "biblioteca-offline-2026-12-23-27";
 const MEDIA = "biblioteca-media-v1";
 const FILES=[
   "storage.js?v=3",
@@ -19,13 +19,13 @@ const FILES=[
   "sound.js",
   "livro.css?v=editorial-7",
   "obra.js?v=edicao-ampliada-1",
-  "app.js?v=leitor-8",
+  "app.js?v=leitor-10",
   "controls.js?v=leitor-8",
   "caderno.css?v=6",
   "caderno.js?v=backup-9",
   "editorial.css?v=10",
   "design.css?v=3",
-  "refino.css?v=5",
+  "refino.css?v=9",
   "atmosphere.js?v=5",
   "assets/andorinha.svg",
   "leitura.css?v=4",
