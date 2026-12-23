@@ -5,7 +5,7 @@ const defaults = {
   paper: "ivory",
   speed: 100,
   tap: true,
-  quality: "medium",
+  quality: "auto",
   particles: true,
   light: true,
   movement: true,
@@ -18,6 +18,40 @@ const defaults = {
   track: "auto",
   intro: true,
 };
+/* Detecção automática do aparelho: decide o modo econômico sem perguntar nada. */
+const BibliotecaDevice = (() => {
+  const nav = typeof navigator === "undefined" ? {} : navigator;
+  const cores = Number(nav.hardwareConcurrency) || 0;
+  const memory = Number(nav.deviceMemory) || 0;
+  const connection = nav.connection || nav.mozConnection || nav.webkitConnection || null;
+  const saveData = !!connection?.saveData;
+  const effectiveType = connection?.effectiveType || "";
+  const slowNet = ["slow-2g", "2g"].includes(effectiveType);
+  const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const compact = typeof matchMedia === "function" && matchMedia("(max-width: 600px), (max-height: 500px)").matches;
+  const reasons = [];
+  if (reduced) reasons.push("movimento reduzido ativado no sistema");
+  if (saveData) reasons.push("economia de dados ligada");
+  if (slowNet) reasons.push("conexão lenta (" + effectiveType + ")");
+  if (memory && memory <= 2) reasons.push("pouca memória (" + memory + " GB)");
+  if (cores && cores <= 2) reasons.push("poucos núcleos (" + cores + ")");
+  let tier = "high";
+  if (reduced || saveData || slowNet || (memory && memory <= 2) || (cores && cores <= 2)) tier = "low";
+  else if (compact || (memory && memory <= 4) || (cores && cores <= 4)) tier = "medium";
+  return Object.freeze({
+    cores,
+    memory,
+    connection: effectiveType || (connection ? "online" : "não informada"),
+    saveData,
+    slowNet,
+    reduced,
+    compact,
+    tier,
+    reasons,
+    label: { low: "Modo leve", medium: "Equilibrado", high: "Completo" }[tier],
+  });
+})();
+if (typeof window !== "undefined") window.BibliotecaDevice = BibliotecaDevice;
 const prefKey = "biblioteca-settings-v1";
 const prefs = { ...defaults };
 try {

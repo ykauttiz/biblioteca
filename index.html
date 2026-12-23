@@ -26,18 +26,19 @@
     <link rel="stylesheet" href="preferences.css" />
     <script defer src="fold.js"></script>
     <script defer src="storage.js?v=3"></script>
-    <script defer src="preferences.js?v=leitor-4"></script>
+    <script defer src="preferences.js?v=leitor-5"></script>
     <script defer src="sound.js"></script>
     <link rel="stylesheet" href="livro.css?v=editorial-7">
     <script defer src="obra.js?v=edicao-ampliada-1"></script>
-    <script defer src="app.js?v=leitor-7"></script>
-    <script defer src="controls.js?v=leitor-7"></script>
+    <script defer src="app.js?v=leitor-8"></script>
+    <script defer src="controls.js?v=leitor-8"></script>
     <link rel="stylesheet" href="caderno.css?v=6" />
-    <script defer src="caderno.js?v=backup-8"></script>
+    <script defer src="caderno.js?v=backup-9"></script>
     <link rel="stylesheet" href="editorial.css?v=10" />
     <script defer src="atmosphere.js?v=5"></script>
     <script defer src="offline.js?v=2"></script>
     <link rel="stylesheet" href="design.css?v=3" />
+    <link rel="stylesheet" href="refino.css?v=1" />
   </head>
   <body>
     <main inert>
@@ -124,21 +125,51 @@
     </main>
     <dialog id="author" aria-labelledby="bio">
       <button class="close circle" aria-label="Fechar biografia"></button>
-      <div class="label ornament">Sobre o autor</div>
-      <h2 id="bio">Kauê Igor</h2>
-      <p>
+      <div class="author-hero">
+        <div class="author-art" aria-hidden="true">
+          <span class="author-halo"></span>
+          <span class="author-orbit o1"></span>
+          <span class="author-orbit o2"></span>
+          <span class="author-mono">K<i>I</i></span>
+        </div>
+        <div class="author-intro">
+          <div class="label ornament">Sobre o autor</div>
+          <h2 id="bio">Kauê Igor</h2>
+          <p class="author-role">Escritor · criador desta biblioteca</p>
+        </div>
+      </div>
+      <p class="author-lead">
         Criei esta biblioteca para reunir os livros que escrevo e deixar a
         leitura aberta a todos.
       </p>
+      <blockquote class="author-quote">
+        Quero falar do que vivo e do que ainda estou tentando entender.
+      </blockquote>
       <p>
-        Quero falar do que vivo e do que ainda estou tentando entender. Talvez,
-        em alguma dessas páginas, você encontre palavras para algo que também
-        sente.
+        Talvez, em alguma dessas páginas, você encontre palavras para algo que
+        também sente.
       </p>
-      <p>Meu primeiro livro, <em>O lado das setas</em>, acompanha um rapaz que sabe construir uma cidade inteira no computador e mal consegue dizer oi na escola.</p>
-      <p><a href="leitura.html">Ler em texto contínuo</a></p>
+      <div class="author-stats" aria-label="Números da biblioteca">
+        <div><strong>01</strong><span>livro publicado</span></div>
+        <div><strong>14</strong><span>capítulos</span></div>
+        <div><strong>108</strong><span>páginas</span></div>
+      </div>
+      <div class="author-book">
+        <span class="author-book-cover" aria-hidden="true"><small>Kauê Igor</small><em>O lado<i>das setas</i></em></span>
+        <div class="author-book-copy">
+          <small>PRIMEIRO LIVRO</small>
+          <strong>O lado das setas</strong>
+          <p>Um rapaz que sabe construir uma cidade inteira no computador e mal consegue dizer oi na escola.</p>
+          <a href="leitura.html">Ler em texto contínuo</a>
+        </div>
+      </div>
+      <div class="author-foot">
+        <span class="author-sign" aria-hidden="true">Kauê Igor</span>
+        <button class="author-start" type="button">Abrir o livro</button>
+      </div>
     </dialog>
     <dialog id="reader" aria-label="O lado das setas">
+      <div class="open-bloom" aria-hidden="true"></div>
       <header>
         <button class="back" aria-label="Voltar à estante">Estante</button>
         <span class="label">O lado das setas</span>
@@ -214,14 +245,73 @@
       <form method="dialog"><button type="submit">Voltar à leitura</button></form>
     </dialog>
     <dialog id="desk" aria-labelledby="desk-title">
-      <div class="desk-head"><div><small>MEU ESPAÇO DE LEITURA</small><h2 id="desk-title">Caderno de leitura</h2></div><form method="dialog"><button type="submit" aria-label="Fechar caderno">×</button></form></div>
+      <div class="desk-head">
+        <div class="desk-title-wrap">
+          <span class="desk-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5c2.6-.9 5.4-.6 8 1 2.6-1.6 5.4-1.9 8-1V19c-2.6-.9-5.4-.6-8 1-2.6-1.6-5.4-1.9-8-1Z"/><path d="M12 6.5V20"/></svg></span>
+          <div><small>MEU ESPAÇO DE LEITURA</small><h2 id="desk-title">Caderno de leitura</h2></div>
+        </div>
+        <form method="dialog"><button type="submit" aria-label="Fechar caderno">×</button></form>
+      </div>
       <p class="desk-sub">O lado das setas · Kauê Igor</p>
-      <div class="desk-summary"><p id="desk-progress"></p><progress id="desk-meter" max="100" value="0" aria-label="Progresso estimado"></progress><p id="desk-time"></p><p id="desk-visited"></p><button type="button" id="desk-resume">Começar leitura</button></div>
-      <div class="desk-tabs" role="group" aria-label="Seções do caderno"><button type="button" data-desk-tab="search" aria-pressed="true">Buscar</button><button type="button" data-desk-tab="notes" aria-pressed="false">Anotações</button><button type="button" data-desk-tab="clues" aria-pressed="false">Pistas</button><button type="button" data-desk-tab="data" aria-pressed="false">Dados</button></div>
-      <section id="desk-search" aria-label="Busca no livro"><label for="desk-query">Palavra ou expressão</label><input id="desk-query" type="search" maxlength="100" placeholder="Ex.: estrelas, ônibus, memória" autocomplete="off"><p id="desk-count" role="status"></p><div id="desk-results"></div></section>
-      <section id="desk-notes" aria-label="Anotações particulares" hidden><label for="desk-note">Sua anotação</label><textarea id="desk-note" maxlength="2000" rows="4" placeholder="Uma reflexão, uma ideia, algo que você queira guardar."></textarea><button type="button" id="desk-save">Guardar anotação</button><div id="desk-note-list"></div></section>
-      <section id="desk-clues" aria-label="Pistas colecionadas" hidden><p>Toque nas lombadas cinzentas da estante para revelar pistas. As pistas ficam guardadas neste navegador.</p><p id="desk-clues-progress" role="status"></p><div class="desk-clue-bar" aria-hidden="true"><span id="desk-clues-fill"></span></div><div id="desk-clue-list"></div><button type="button" id="desk-clues-clear">Limpar pistas</button></section>
-      <section id="desk-data" aria-label="Dados locais" hidden><div class="desk-offline"><p id="desk-offline-status" role="status">Leitura offline: verificando…</p><button type="button" id="desk-offline-sync">Preparar leitura offline</button></div><p>O progresso e as anotações ficam neste navegador. Nenhum dado é enviado a um servidor. Exporte uma cópia antes de limpar os dados.</p><button type="button" id="desk-export">Exportar caderno (JSON)</button><button type="button" id="desk-backup">Exportar backup completo</button><label for="desk-restore-all">Restaurar backup completo</label><input id="desk-restore-all" type="file" accept=".json,application/json"><button type="button" id="desk-export-text">Exportar anotações (TXT)</button><label for="desk-import">Restaurar cópia (substitui o caderno após confirmação)</label><input id="desk-import" type="file" accept=".json,application/json"><button type="button" id="desk-clear">Apagar dados do caderno</button></section>
+      <div class="desk-summary">
+        <div class="desk-summary-top">
+          <div class="desk-ring" id="desk-ring" style="--p:0" aria-hidden="true"><span id="desk-ring-label">0%</span></div>
+          <div class="desk-summary-copy"><p id="desk-progress"></p><p id="desk-time"></p><p id="desk-visited"></p></div>
+        </div>
+        <progress id="desk-meter" max="100" value="0" aria-label="Progresso estimado"></progress>
+        <div class="desk-summary-actions">
+          <button type="button" id="desk-resume">Começar leitura</button>
+          <div class="desk-fita" id="desk-fita" hidden><span class="desk-fita-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span id="desk-fita-text"></span><button type="button" id="desk-fita-toggle">Remover fita</button></div>
+        </div>
+      </div>
+      <div class="desk-tabs" role="group" aria-label="Seções do caderno">
+        <button type="button" data-desk-tab="search" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="tab-label">Buscar</span></button>
+        <button type="button" data-desk-tab="notes" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10l4 4v12H5Z"/><path d="M9 12h6M9 16h4"/></svg><span class="tab-label">Anotações</span></button>
+        <button type="button" data-desk-tab="clues" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 14.6 9l6 .8-4.4 4.2 1.1 6L12 17.2 6.7 20l1.1-6L3.4 9.8 9.4 9Z"/></svg><span class="tab-label">Pistas</span></button>
+        <button type="button" data-desk-tab="data" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span class="tab-label">Dados</span></button>
+      </div>
+      <section id="desk-search" aria-label="Busca no livro">
+        <div class="desk-field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><label class="sr-only" for="desk-query">Palavra ou expressão</label><input id="desk-query" type="search" maxlength="100" placeholder="Buscar palavra ou expressão…" autocomplete="off"></div>
+        <p id="desk-count" role="status"></p><div id="desk-results"></div>
+      </section>
+      <section id="desk-notes" aria-label="Anotações particulares" hidden>
+        <div class="desk-composer">
+          <label for="desk-note">Sua anotação</label>
+          <textarea id="desk-note" maxlength="2000" rows="4" placeholder="Uma reflexão, uma ideia, algo que você queira guardar."></textarea>
+          <button type="button" id="desk-save"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Guardar anotação</span></button>
+        </div>
+        <div id="desk-note-list"></div>
+      </section>
+      <section id="desk-clues" aria-label="Pistas colecionadas" hidden>
+        <p class="desk-hint">Toque nas lombadas cinzentas da estante para revelar pistas. As pistas ficam guardadas neste navegador.</p>
+        <p id="desk-clues-progress" role="status"></p>
+        <div class="desk-clue-bar" aria-hidden="true"><span id="desk-clues-fill"></span></div>
+        <div id="desk-clue-list"></div>
+        <button type="button" id="desk-clues-clear">Limpar pistas</button>
+      </section>
+      <section id="desk-data" aria-label="Dados locais" hidden>
+        <div class="desk-offline"><p id="desk-offline-status" role="status">Leitura offline: verificando…</p><button type="button" id="desk-offline-sync">Preparar leitura offline</button></div>
+        <div class="data-group">
+          <small>BACKUP</small>
+          <p>O progresso e as anotações ficam neste navegador. Nenhum dado é enviado a um servidor. Exporte uma cópia antes de limpar os dados.</p>
+          <div class="data-actions">
+            <button type="button" id="desk-backup"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M4 19h16"/></svg><span>Exportar backup completo</span></button>
+            <label class="file-button" for="desk-restore-all"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m0 0L8 8m4-4 4 4M4 19h16"/></svg><span>Restaurar backup completo</span></label>
+            <input class="sr-only" id="desk-restore-all" type="file" accept=".json,application/json">
+          </div>
+        </div>
+        <div class="data-group">
+          <small>CADERNO</small>
+          <div class="data-actions">
+            <button type="button" id="desk-export">Exportar caderno (JSON)</button>
+            <button type="button" id="desk-export-text">Exportar anotações (TXT)</button>
+            <label class="file-button" for="desk-import"><span>Restaurar cópia do caderno</span></label>
+            <input class="sr-only" id="desk-import" type="file" accept=".json,application/json">
+          </div>
+          <p class="data-note">Restaurar a cópia substitui o caderno após confirmação.</p>
+        </div>
+        <button type="button" id="desk-clear" class="danger">Apagar dados do caderno</button>
+      </section>
       <p id="desk-status" role="status" aria-live="polite"></p>
       <div class="desk-formats"><a href="leitura.html">Texto contínuo</a><a href="obra/o-lado-das-setas.epub" download>Baixar EPUB</a></div>
     </dialog>

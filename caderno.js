@@ -114,25 +114,54 @@
     else openReader(page);
   }
   function sharedPage(){try{const p=storage.position();return p?.source==="continuous"&&typeof p.anchor==="string"&&p.anchor.length<=180?resolvePage({anchor:p.anchor},"shared"):null;}catch{return null;}}
+  function readBookmark(){try{const n=Number(localStorage.getItem(storage.keys.bookmark));return Number.isInteger(n)&&n>=1&&n<=maxPage?n:0;}catch{return 0;}}
+  function syncFita(){
+    const box=el("desk-fita"),label=el("desk-fita-text");
+    if(!box||!label)return;
+    const page=readBookmark();
+    box.hidden=!page;
+    if(page)label.textContent="Sua fita está na página "+page;
+  }
+  const iconPaths={
+    open:'<path d="M4 5.5c2.6-.9 5.4-.6 8 1 2.6-1.6 5.4-1.9 8-1V19c-2.6-.9-5.4-.6-8 1-2.6-1.6-5.4-1.9-8-1Z"/><path d="M12 6.5V20"/>',
+    copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+    save:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+    link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    edit:'<path d="M4 20h4l11-11-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/>',
+    trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    star:'<path d="M12 3.5 14.6 9l6 .8-4.4 4.2 1.1 6L12 17.2 6.7 20l1.1-6L3.4 9.8 9.4 9Z"/>',
+  };
+  function iconSvg(name){
+    return name?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(iconPaths[name]||iconPaths.open)+"</svg>":"";
+  }
   function summary(){
     const shared=sharedPage();const p=shared?{page:shared,fraction:0}:state.progress, read=p?cumulative[p.page-1]+pageText[p.page-1].words*p.fraction:0;
     const percent=Math.round(read/Math.max(1,totalWords)*100);
     el("desk-progress").textContent=p?"Página "+p.page+" de "+maxPage+" · "+percent+"% estimados":"Sua leitura começa aqui.";
     el("desk-meter").value=percent;
+    const ring=el("desk-ring"),ringLabel=el("desk-ring-label");
+    if(ring)ring.style.setProperty("--p",percent);
+    if(ringLabel)ringLabel.textContent=percent+"%";
     el("desk-time").textContent="Cerca de "+Math.max(0,Math.ceil((totalWords-read)/200))+" min restantes a 200 palavras/min.";
     const clueCount=readClues().length;
     el("desk-visited").textContent=state.visited.length+" de "+maxPage+" páginas abertas neste navegador · "+state.notes.length+" anotação(ões)"+(totalClues?" · "+clueCount+" de "+totalClues+" pistas":"")+".";
     el("desk-resume").textContent=p?"Continuar da última página":"Começar leitura";
-    const notesTab=desk.querySelector('[data-desk-tab="notes"]'),cluesTab=desk.querySelector('[data-desk-tab="clues"]');
+    const notesTab=desk.querySelector('[data-desk-tab="notes"] .tab-label'),cluesTab=desk.querySelector('[data-desk-tab="clues"] .tab-label');
     if(notesTab)notesTab.textContent=state.notes.length?"Anotações ("+state.notes.length+")":"Anotações";
     if(cluesTab)cluesTab.textContent=clueCount?"Pistas ("+clueCount+")":"Pistas";
+    syncFita();
   }
-  function button(text,handler){
-    const b=document.createElement("button");b.type="button";b.textContent=text;b.addEventListener("click",handler);return b;
+  function button(text,handler,iconName,className){
+    const b=document.createElement("button");b.type="button";
+    if(className)b.className=className;
+    b.innerHTML=iconSvg(iconName)+"<span></span>";b.lastChild.textContent=text;
+    b.addEventListener("click",handler);return b;
   }
-  function card(title,body){
+  function card(title,body,iconName){
     const li=document.createElement("article");li.className="desk-card";
-    const head=document.createElement("small");head.textContent=title;
+    const head=document.createElement("small");
+    if(iconName)head.innerHTML=iconSvg(iconName)+"<span></span>",head.lastChild.textContent=title;
+    else head.textContent=title;
     const p=document.createElement("p");p.textContent=body;li.append(head,p);return li;
   }
   async function copyText(text,message="Trecho copiado."){
@@ -163,10 +192,10 @@
       const at=normalize(para).indexOf(q),start=Math.max(0,at-65);
       const end=Math.max(start+180,at+q.length+70);
       const snippet=(start?"…":"")+para.slice(start,end)+(para.length>end?"…":"");
-      const item=card("Página "+(i+1)+" · "+p.chapter,snippet);
+      const item=card("Página "+(i+1)+" · "+p.chapter,snippet,"open");
       highlight(item.querySelector("p"),snippet,q);
       const actions=document.createElement("div");actions.className="desk-actions";
-      actions.append(button("Abrir página",()=>go(i+1)),button("Copiar trecho",()=>copyText("“"+snippet+"” — Kauê Igor, O lado das setas, pág. "+(i+1))),button("Guardar trecho",()=>saveNote("“"+snippet+"”",i+1)),button("Copiar link",()=>copyText(pageLink(i+1),"Link da página copiado.")));
+      actions.append(button("Abrir página",()=>go(i+1),"open","primary"),button("Copiar trecho",()=>copyText("“"+snippet+"” — Kauê Igor, O lado das setas, pág. "+(i+1)),"copy"),button("Guardar trecho",()=>saveNote("“"+snippet+"”",i+1),"save"),button("Copiar link",()=>copyText(pageLink(i+1),"Link da página copiado."),"link"));
       item.append(actions);results.append(item);
     });
     el("desk-count").textContent=matches?(matches===1?"1 página encontrada":matches+" páginas encontradas")+(matches>40?" · mostrando as primeiras 40":""):"Nenhuma página encontrada.";
@@ -175,20 +204,21 @@
     const list=el("desk-note-list");list.replaceChildren();
     if(!state.notes.length){const p=document.createElement("p");p.textContent="Nenhuma anotação guardada.";list.append(p);return;}
     for(const n of [...state.notes].reverse()){
-      const item=card(n.page?"Página "+n.page:"Anotação sem página nesta edição",n.text);
+      const item=card(n.page?"Página "+n.page:"Anotação sem página nesta edição",n.text,"save");
       const actions=document.createElement("div");actions.className="desk-actions";
-      if(validPage(n.page))actions.append(button("Abrir página",()=>go(n.page)),button("Copiar link",()=>copyText(pageLink(n.page),"Link da página copiado.")));
-      actions.append(button("Editar",()=>{el("desk-note").value=n.text;editing=n.id;el("desk-save").textContent="Salvar alteração";saveDraft();el("desk-note").focus();}),button("Excluir",()=>{if(!confirm("Excluir esta anotação?"))return;state.notes=state.notes.filter(x=>x.id!==n.id);if(editing===n.id)resetEdit();persist();notes();summary();status("Anotação excluída.");}));
+      if(validPage(n.page))actions.append(button("Abrir página",()=>go(n.page),"open","primary"),button("Copiar link",()=>copyText(pageLink(n.page),"Link da página copiado."),"link"));
+      actions.append(button("Editar",()=>{el("desk-note").value=n.text;editing=n.id;setSaveLabel("Salvar alteração");saveDraft();el("desk-note").focus();},"edit"),button("Excluir",()=>{if(!confirm("Excluir esta anotação?"))return;state.notes=state.notes.filter(x=>x.id!==n.id);if(editing===n.id)resetEdit();persist();notes();summary();status("Anotação excluída.");},"trash","danger"));
       item.append(actions);list.append(item);
     }
   }
   let editing=null;
   const draftKey=key+"-draft";
+  function setSaveLabel(text){const label=el("desk-save")?.querySelector("span");if(label)label.textContent=text;else if(el("desk-save"))el("desk-save").textContent=text;}
   function saveDraft(){if(restoring)return;try{const text=el("desk-note").value.slice(0,2000);if(!text && editing===null)localStorage.removeItem(draftKey);else localStorage.setItem(draftKey,JSON.stringify({text,editing}));}catch{status("Não foi possível salvar o rascunho neste navegador.");}}
-  try{const draft=JSON.parse(localStorage.getItem(draftKey));if(typeof draft?.text==="string"){el("desk-note").value=draft.text.slice(0,2000);editing=state.notes.some(n=>n.id===draft.editing)?draft.editing:null;if(editing!==null)el("desk-save").textContent="Salvar alteração";}}catch{}
+  try{const draft=JSON.parse(localStorage.getItem(draftKey));if(typeof draft?.text==="string"){el("desk-note").value=draft.text.slice(0,2000);editing=state.notes.some(n=>n.id===draft.editing)?draft.editing:null;if(editing!==null)setSaveLabel("Salvar alteração");}}catch{}
   el("desk-note").addEventListener("input",saveDraft);
   addEventListener("pagehide",saveDraft);
-  function resetEdit(){editing=null;el("desk-note").value="";el("desk-save").textContent="Guardar anotação";saveDraft();}
+  function resetEdit(){editing=null;el("desk-note").value="";setSaveLabel("Guardar anotação");saveDraft();}
   function clues(){
     const found=[...new Set(readClues())].sort((a,b)=>a-b);
     const list=el("desk-clue-list");list.replaceChildren();
@@ -197,9 +227,9 @@
     el("desk-clues-clear").hidden=!found.length;
     if(!found.length){const p=document.createElement("p");p.textContent="Nenhuma pista ainda. Toque em uma lombada cinzenta da estante.";list.append(p);return;}
     for(const n of [...found].reverse()){
-      const item=card("Pista "+(n+1)+" · Prateleira "+["superior","de destaque","inferior","rara"][n%4],clueOf(n));
+      const item=card("Pista "+(n+1)+" · Prateleira "+["superior","de destaque","inferior","rara"][n%4],clueOf(n),"star");
       const actions=document.createElement("div");actions.className="desk-actions";
-      actions.append(button("Copiar pista",()=>copyText("“"+clueOf(n)+"” — Biblioteca de Kauê Igor","Pista copiada.")));
+      actions.append(button("Copiar pista",()=>copyText("“"+clueOf(n)+"” — Biblioteca de Kauê Igor","Pista copiada."),"copy"));
       item.append(actions);list.append(item);
     }
   }
@@ -243,7 +273,7 @@
     const existing=state.notes.find(n=>n.id===editing);
     if(existing)existing.text=text;
     else{const page=currentPage()||state.progress?.page||1;if(!saveNote(text,page))return;}
-    const saved=persist();if(saved)resetEdit();else if(!existing){editing=state.notes.at(-1).id;el("desk-save").textContent="Salvar alteração";saveDraft();}notes();summary();status(saved?"Anotação guardada neste navegador.":"Anotação guardada apenas nesta sessão.");
+    const saved=persist();if(saved)resetEdit();else if(!existing){editing=state.notes.at(-1).id;setSaveLabel("Salvar alteração");saveDraft();}notes();summary();status(saved?"Anotação guardada neste navegador.":"Anotação guardada apenas nesta sessão.");
   });
   function download(text,name,type){
     const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cópia preparada.");
@@ -282,6 +312,13 @@
     catch(err){status("Não foi possível restaurar: "+err.message);}finally{input.value="";}
   });
   document.addEventListener("biblioteca-clues",()=>{if(desk.open && !el("desk-clues").hidden){clues();summary();}});
+  el("desk-fita-toggle")?.addEventListener("click",()=>{
+    if(typeof setBookmark==="function")setBookmark(0);
+    else try{localStorage.removeItem(storage.keys.bookmark);}catch{}
+    summary();status("Fita removida da capa.");
+    document.dispatchEvent(new Event("biblioteca-clues"));
+  });
+  addEventListener("storage",e=>{if(e.key===storage.keys.bookmark||e.key===null){syncFita();}});
   el("desk-clues-clear").addEventListener("click",()=>{
     if(!confirm("Limpar todas as pistas colecionadas?"))return;
     try{localStorage.removeItem(clueKey);}catch{}

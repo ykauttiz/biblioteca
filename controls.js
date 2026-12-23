@@ -1,9 +1,23 @@
 const panel = $("#preferences"),
   options = $("#options");
-const sections = [
-  [
-    "Leitura",
-    [
+/* Configurações em cinco abas: Leitura, Visual, Atalhos, Sistema e Áudio. */
+const tabIcons = {
+  book: '<path d="M4 5.5c2.6-.9 5.4-.6 8 1 2.6-1.6 5.4-1.9 8-1V19c-2.6-.9-5.4-.6-8 1-2.6-1.6-5.4-1.9-8-1Z"/><path d="M12 6.5V20"/>',
+  spark: '<path d="M12 3.5 13.9 9l5.6 2-5.6 2L12 18.5 10.1 13 4.5 11l5.6-2Z"/><path d="M18.5 16.5v3M17 18h3"/>',
+  keys: '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M8 14h8"/>',
+  chip: '<rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/><path d="M9.5 2.5v3M14.5 2.5v3M9.5 18.5v3M14.5 18.5v3M2.5 9.5h3M2.5 14.5h3M18.5 9.5h3M18.5 14.5h3"/>',
+  sound: '<path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4Z"/><path d="M15.5 9q3 3 0 6M18.2 6.3q5 5.7 0 11.4"/>',
+};
+function tabIcon(name) {
+  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + tabIcons[name] + "</svg>";
+}
+const tabs = [
+  {
+    label: "Leitura",
+    icon: "book",
+    desc: "Tipografia, papel e ritmo das páginas. Vale para o livro e para a leitura contínua.",
+    preview: "Uma página para chamar de sua.",
+    controls: [
       ["size", "Tamanho da letra", 80, 155, 5],
       ["line", "Entrelinhas", 115, 155, 5],
       ["font", "Tipografia", { book: "Literária", sans: "Moderna" }],
@@ -11,15 +25,13 @@ const sections = [
       ["speed", "Duração da virada", 60, 150, 10],
       ["tap", "Virar com um toque"],
     ],
-  ],
-  [
-    "Visual",
-    [
-      [
-        "quality",
-        "Qualidade gráfica",
-        { auto: "Auto", low: "Baixa", medium: "Média", high: "Alta" },
-      ],
+  },
+  {
+    label: "Visual",
+    icon: "spark",
+    desc: "Luz, movimento e qualidade gráfica. O modo automático se adapta ao seu aparelho.",
+    controls: [
+      ["quality", "Qualidade gráfica", { auto: "Auto", low: "Baixa", medium: "Média", high: "Alta" }],
       ["movement", "Animações"],
       ["particles", "Partículas de luz"],
       ["light", "Luz da janela"],
@@ -29,10 +41,31 @@ const sections = [
       ["clock", "Relógio de Brasília"],
       ["seconds", "Mostrar segundos"],
     ],
-  ],
-  [
-    "Áudio",
-    [
+  },
+  {
+    label: "Atalhos",
+    icon: "keys",
+    desc: "Tudo o que acelera a leitura, no teclado e no toque.",
+    shortcuts: [
+      ["← →", "Virar a folha para trás ou para a frente"],
+      ["M", "Marcar ou desmarcar a página atual"],
+      ["F", "Entrar ou sair do modo foco"],
+      ["I", "Abrir o índice de páginas"],
+      ["Esc", "Voltar à estante ou fechar um painel"],
+      ["Toque", "Virar a página tocando no lado direito ou esquerdo"],
+      ["Arraste", "Puxar a folha com o dedo ou o mouse"],
+    ],
+  },
+  {
+    label: "Sistema",
+    icon: "chip",
+    desc: "O que o site detectou no seu aparelho e como fica a leitura sem internet.",
+  },
+  {
+    label: "Áudio",
+    icon: "sound",
+    desc: "Trilha e efeitos. O som só começa depois que você ativar.",
+    controls: [
       ["music", "Volume da música", 0, 100, 1],
       ["effects", "Volume dos efeitos", 0, 100, 1],
       [
@@ -46,7 +79,7 @@ const sections = [
         },
       ],
     ],
-  ],
+  },
 ];
 const gear =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="m10 2-.7 2.4-2 .9-2.4-1.1-2 3.5L5 9.5v4.8l-2.1 1.9 2 3.5 2.4-1 2 .9.7 2.4h4l.7-2.4 2-.9 2.4 1 2-3.5-2.1-1.9V9.5l2.1-1.8-2-3.5-2.4 1.1-2-.9L14 2Z"/><circle cx="12" cy="12" r="3.5"/></svg>';
@@ -76,9 +109,11 @@ panel.onclick = (e) => {
   )
     panel.close();
 };
-sections.forEach(([title], i) => {
+tabs.forEach((tab, i) => {
   const b = document.createElement("button");
-  b.textContent = title;
+  b.type = "button";
+  b.dataset.tab = tab.label.toLowerCase();
+  b.innerHTML = tabIcon(tab.icon) + "<span>" + tab.label + "</span>";
   b.onclick = () => {
     section = i;
     renderControls();
@@ -86,24 +121,154 @@ sections.forEach(([title], i) => {
   };
   $("#sections").append(b);
 });
+const prefOfflineStatus = () => $("#pref-offline-status"),
+  prefOfflineButton = () => $("#pref-offline");
+function refreshPrefOffline() {
+  const statusNode = prefOfflineStatus(),
+    buttonNode = prefOfflineButton();
+  if (!statusNode || !buttonNode) return;
+  const api = window.BibliotecaOffline;
+  if (!api) {
+    statusNode.textContent = "Este navegador não oferece leitura offline aqui.";
+    buttonNode.hidden = true;
+    return;
+  }
+  const s = api.state();
+  buttonNode.hidden = false;
+  if (s.offline)
+    statusNode.textContent = s.ready
+      ? "Sem conexão · a leitura offline está pronta."
+      : "Sem conexão · abra o site uma vez com internet para preparar a leitura offline.";
+  else if (s.caching) statusNode.textContent = "Preparando a leitura offline…";
+  else if (s.update) statusNode.textContent = "Nova versão pronta para este navegador.";
+  else
+    statusNode.textContent = s.ready
+      ? "Leitura offline pronta para este navegador."
+      : "Leitura offline ainda não preparada.";
+  buttonNode.textContent = s.update
+    ? "Aplicar atualização"
+    : s.ready
+      ? "Verificar atualização"
+      : "Preparar leitura offline";
+  buttonNode.disabled = !!s.caching;
+  buttonNode.onclick = () => {
+    if (s.update) {
+      api.applyUpdate();
+      return;
+    }
+    statusNode.textContent = "Verificando a leitura offline…";
+    api.prepare();
+  };
+}
+document.addEventListener("biblioteca-offline", () => {
+  if (panel.open) refreshPrefOffline();
+});
+function renderSystem() {
+  const device = window.BibliotecaDevice || {
+      cores: 0,
+      memory: 0,
+      connection: "não informada",
+      saveData: false,
+      slowNet: false,
+      reduced: false,
+      compact: false,
+      tier: "medium",
+      reasons: [],
+      label: "Equilibrado",
+    },
+    quality = document.documentElement.dataset.quality || "medium";
+  const rows = [
+    ["Modo detectado", device.label],
+    ["Qualidade em uso", { low: "Baixa", medium: "Média", high: "Alta" }[quality] || quality],
+    ["Núcleos", device.cores ? String(device.cores) : "não informado"],
+    ["Memória", device.memory ? device.memory + " GB" : "não informada"],
+    ["Conexão", device.connection],
+    ["Tela", device.compact ? "compacta" : "ampla"],
+    ["Movimento", device.reduced ? "reduzido no sistema" : "normal"],
+    ["Economia de dados", device.saveData ? "ligada" : "desligada"],
+  ];
+  const card = document.createElement("div");
+  card.className = "device-card";
+  card.innerHTML =
+    "<small>APARELHO DETECTADO</small><strong>" +
+    device.label +
+    "</strong><dl>" +
+    rows
+      .map(
+        ([k, v]) => "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>",
+      )
+      .join("") +
+    "</dl><p>" +
+    (device.reasons.length
+      ? "Modo leve ativado por: " + device.reasons.join(", ") + "."
+      : "O site escolheu sozinho a qualidade mais leve que conserva o visual.") +
+    "</p>";
+  options.append(card);
+  const offline = document.createElement("div");
+  offline.className = "desk-offline pref-offline";
+  offline.innerHTML =
+    '<p id="pref-offline-status" role="status">Leitura offline: verificando…</p><button type="button" id="pref-offline">Preparar leitura offline</button>';
+  options.append(offline);
+  refreshPrefOffline();
+  const note = document.createElement("p");
+  note.className = "detail";
+  note.textContent =
+    "Para mudar a qualidade à mão, abra a aba Visual. No modo automático, aparelhos fracos recebem a qualidade baixa e desligam as luzes e os filtros pesados.";
+  options.append(note);
+}
+function renderKeys() {
+  const list = document.createElement("ul");
+  list.className = "shortcut-list";
+  for (const [key, text] of tabs[section].shortcuts) {
+    const item = document.createElement("li");
+    item.innerHTML =
+      "<kbd>" + key + "</kbd><span>" + text + "</span>";
+    list.append(item);
+  }
+  options.append(list);
+}
 function renderControls() {
-  Array.from($("#sections").children).forEach((b, i) =>
-    b.setAttribute("aria-pressed", i === section),
-  );
+  Array.from($("#sections").children).forEach((b, i) => {
+    b.setAttribute("aria-pressed", i === section);
+    if (i === section) b.setAttribute("aria-current", "true");
+    else b.removeAttribute("aria-current");
+  });
+  const tab = tabs[section];
   options.replaceChildren();
-  if (section === 0)
-    options.innerHTML =
-      '<div class="preview"><span>Uma página para chamar de sua.</span></div>';
-  if (section === 2)
-    options.innerHTML =
-      '<div class="trackInfo"><span class="wave"><i></i><i></i><i></i><i></i></span><div><small></small><strong></strong></div><button class="circle" id="master"></button></div>';
-  for (const [key, label, range, max, step] of sections[section][1]) {
+  const head = document.createElement("div");
+  head.className = "pref-panel-head";
+  head.innerHTML =
+    '<span class="pref-panel-icon">' +
+    tabIcon(tab.icon) +
+    "</span><div><h3>" +
+    tab.label +
+    "</h3><p>" +
+    tab.desc +
+    "</p></div>";
+  options.append(head);
+  if (tab.preview) {
+    const preview = document.createElement("div");
+    preview.className = "preview";
+    preview.innerHTML = '<span></span>';
+    preview.firstChild.textContent = tab.preview;
+    options.append(preview);
+  }
+  if (tab.label === "Áudio") {
+    const info = document.createElement("div");
+    info.className = "trackInfo";
+    info.innerHTML =
+      '<span class="wave"><i></i><i></i><i></i><i></i></span><div><small></small><strong></strong></div><button class="circle" id="master"></button>';
+    options.append(info);
+  }
+  if (tab.shortcuts) renderKeys();
+  if (tab.label === "Sistema") renderSystem();
+  for (const [key, label, range, max, step] of tab.controls || []) {
     const row = document.createElement("div");
     row.className = "setting";
+    row.dataset.preference = key;
     const title = document.createElement("label");
     title.htmlFor = "pref-" + key;
     title.textContent = label;
-    row.append(title);
     if (typeof range === "number") {
       row.classList.add("range");
       const value = document.createElement("span"),
@@ -117,13 +282,14 @@ function renderControls() {
       const refresh = () => {
         value.textContent = input.value + "%";
         input.setAttribute("aria-valuetext", value.textContent);
+        input.style.setProperty("--fill", ((input.value - range) / (max - range)) * 100 + "%");
       };
       input.oninput = () => {
         refresh();
         save(key, +input.value);
       };
       refresh();
-      row.append(value, input);
+      row.append(title, value, input);
     } else if (range) {
       const group = document.createElement("div");
       group.className = "choices";
@@ -132,6 +298,7 @@ function renderControls() {
       group.setAttribute("aria-label", label);
       for (const [id, text] of Object.entries(range)) {
         const button = document.createElement("button");
+        button.type = "button";
         button.textContent = text;
         button.setAttribute("aria-pressed", prefs[key] === id);
         button.onclick = () => {
@@ -142,7 +309,7 @@ function renderControls() {
         };
         group.append(button);
       }
-      row.append(group);
+      row.append(title, group);
     } else {
       const input = document.createElement("input");
       input.type = "checkbox";
@@ -152,11 +319,14 @@ function renderControls() {
         save(key, input.checked);
         sound("click");
       };
-      row.append(input);
+      const track = document.createElement("span");
+      track.className = "switch";
+      track.setAttribute("aria-hidden", "true");
+      row.append(title, input, track);
     }
     options.append(row);
   }
-  if (section === 2) {
+  if (tab.label === "Áudio") {
     const note = document.createElement("p");
     note.className = "detail";
     note.textContent =
@@ -170,9 +340,12 @@ function renderControls() {
 }
 const compact = matchMedia("(max-width: 600px), (max-height: 500px)");
 function applyQuality() {
-  const limited = compact.matches || navigator.deviceMemory <= 4;
+  const device = window.BibliotecaDevice || { tier: "medium" };
+  let auto = "medium";
+  if (compact.matches || device.tier === "low") auto = "low";
+  else if (device.tier === "high") auto = "high";
   document.documentElement.dataset.quality =
-    prefs.quality === "auto" ? (limited ? "low" : "medium") : prefs.quality;
+    prefs.quality === "auto" ? auto : prefs.quality;
 }
 compact.addEventListener("change", applyQuality);
 function apply() {
@@ -203,24 +376,41 @@ function save(k, v) {
   prefs[k] = v;
   let saved = true;
   try {
-    saved = BibliotecaStorage.merge(prefKey,{[k]:v});
-  } catch { saved = false; }
-  if(k==="paper"||k==="size"){try{const mapped=BibliotecaStorage.continuousPreferences(prefs);BibliotecaStorage.merge(BibliotecaStorage.keys.continuous,k==="paper"?{theme:mapped.theme}:{size:mapped.size});}catch{saved=false;}}
+    saved = BibliotecaStorage.merge(prefKey, { [k]: v });
+  } catch {
+    saved = false;
+  }
+  if (k === "paper" || k === "size") {
+    try {
+      const mapped = BibliotecaStorage.continuousPreferences(prefs);
+      BibliotecaStorage.merge(
+        BibliotecaStorage.keys.continuous,
+        k === "paper" ? { theme: mapped.theme } : { size: mapped.size },
+      );
+    } catch {
+      saved = false;
+    }
+  }
   apply();
   if (k === "tap" && reader.open) update();
   announceSave(saved);
 }
-addEventListener("storage",e=>{
-  if(e.key!==prefKey)return;
-  const current=BibliotecaStorage.read(prefKey);
-  if(!current){Object.assign(prefs,defaults);}
-  else {
-    for(const k of Object.keys(defaults))if(typeof current[k]===typeof defaults[k])prefs[k]=current[k];
-    if(!Number.isFinite(prefs.size))prefs.size=defaults.size;
-    prefs.size=Math.max(80,Math.min(155,prefs.size));
-    if(!["ivory","white","dark"].includes(prefs.paper))prefs.paper=defaults.paper;
+addEventListener("storage", (e) => {
+  if (e.key !== prefKey) return;
+  const current = BibliotecaStorage.read(prefKey);
+  if (!current) {
+    Object.assign(prefs, defaults);
+  } else {
+    for (const k of Object.keys(defaults))
+      if (typeof current[k] === typeof defaults[k]) prefs[k] = current[k];
+    if (!Number.isFinite(prefs.size)) prefs.size = defaults.size;
+    prefs.size = Math.max(80, Math.min(155, prefs.size));
+    if (!["ivory", "white", "dark"].includes(prefs.paper))
+      prefs.paper = defaults.paper;
   }
-  apply();renderControls();announceSave(true);
+  apply();
+  if (panel.open) renderControls();
+  announceSave(true);
 });
 motionMedia.addEventListener("change", apply);
 $("#defaults").onclick = () => {
@@ -229,8 +419,17 @@ $("#defaults").onclick = () => {
   try {
     localStorage.removeItem(prefKey);
     localStorage.removeItem("biblioteca-preferences-v1");
-  } catch { cleared = false; }
-  try { BibliotecaStorage.merge(BibliotecaStorage.keys.continuous,BibliotecaStorage.continuousPreferences(defaults)); } catch { cleared = false; }
+  } catch {
+    cleared = false;
+  }
+  try {
+    BibliotecaStorage.merge(
+      BibliotecaStorage.keys.continuous,
+      BibliotecaStorage.continuousPreferences(defaults),
+    );
+  } catch {
+    cleared = false;
+  }
   apply();
   renderControls();
   if (reader.open) update();
@@ -312,7 +511,9 @@ async function sync() {
       offset = stamp + 500 + age * 1000 - (now + checked) / 2;
       tick();
     }
-  } catch {} finally { clearTimeout(timeout); }
+  } catch {} finally {
+    clearTimeout(timeout);
+  }
 }
 document.addEventListener("visibilitychange", () => {
   tick();

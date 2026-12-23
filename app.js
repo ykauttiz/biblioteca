@@ -131,6 +131,42 @@ try {
 if (!Number.isInteger(bookmark) || bookmark < 1 || bookmark > leaves.length)
   bookmark = 0;
 volume.classList.toggle("marked", bookmark > 0);
+/* A fita da capa desce de novo sempre que o livro é pego ou a marca muda. */
+function replayRibbon() {
+  volume.classList.remove("ribbon-drop");
+  void volume.offsetWidth;
+  if (bookmark > 0) volume.classList.add("ribbon-drop");
+}
+/* Uma única fonte para a fita: leitor, caderno e leitura contínua usam esta função. */
+function setBookmark(value) {
+  let next = Number(value) || 0;
+  if (!Number.isInteger(next) || next < 1 || next > leaves.length) next = 0;
+  bookmark = next;
+  try {
+    if (bookmark) localStorage.setItem(key, bookmark);
+    else localStorage.removeItem(key);
+  } catch {}
+  if (reader.open) update();
+  else {
+    volume.classList.toggle("marked", bookmark > 0);
+    syncCallToAction();
+    replayRibbon();
+  }
+  return bookmark;
+}
+addEventListener("storage", (event) => {
+  if (event.key !== key) return;
+  let next = Number(event.newValue) || 0;
+  if (!Number.isInteger(next) || next < 1 || next > leaves.length) next = 0;
+  if (next === bookmark) return;
+  bookmark = next;
+  volume.classList.toggle("marked", bookmark > 0);
+  if (reader.open) update();
+  else {
+    syncCallToAction();
+    replayRibbon();
+  }
+});
 function syncCallToAction() {
   const button = $("#feature-read");
   if (!button) return;
@@ -292,9 +328,13 @@ function update() {
 }
 $("#mark").onclick = () => {
   if (motion || pointer || opening) return;
-  bookmark = pair(position).includes(bookmark) ? 0 : focusPage;
-  sound("mark");
+  // Só desmarca quando a fita está exatamente na página em foco.
+  const visible = pair(position).filter((n) => n !== null);
+  const target = visible.includes(focusPage) ? focusPage : visible[0];
+  bookmark = bookmark === target ? 0 : target;
+  sound(bookmark ? "mark" : "click");
   update();
+  replayRibbon();
   try {
     localStorage.setItem(key, bookmark);
     $("#hint").textContent = bookmark
@@ -482,7 +522,7 @@ function settle(commit) {
   }
   // Smooth a short release without stretching a nearly finished drag.
   const distance = Math.abs(to - from);
-  const duration = Math.max(1, (current.rigid ? 710 : 560) * prefs.speed / 100 * Math.sqrt(distance));
+  const duration = Math.max(1, (current.rigid ? (current.fromShelf ? 400 : 710) : 560) * prefs.speed / 100 * Math.sqrt(distance));
   const start = performance.now();
   function animate(now) {
     if (motion !== current) return;
@@ -623,6 +663,7 @@ function stop() {
   }
   flight = null;
   opening = false;
+  reader.classList.remove("opening-book");
 }
 function reset() {
   if (!reader.open) return;
@@ -670,9 +711,9 @@ function cleanupClosedReader() {
   volume.style.visibility = "";
   volume.style.removeProperty("--x");
   volume.style.removeProperty("--y");
-  // Let the shelf keep its own natural pose. Avoid a second animation
-  // that can continue into the next reader session.
+  // Let the shelf keep its own natural pose. The ribbon drops again when marked.
   sound("place");
+  replayRibbon();
   volume.focus({preventScroll: true});
 }
 function closeReader() {
@@ -694,6 +735,7 @@ function openReader(requestedPage) {
   const from = volume.querySelector(".cover").getBoundingClientRect();
   stageSize = null;
   reader.showModal();
+  reader.classList.add("opening-book");
   readerClean = false;
   position = focusPage = 0;
   draw(0);
@@ -710,6 +752,7 @@ function openReader(requestedPage) {
       flight = null;
     }
     opening = false;
+    reader.classList.remove("opening-book");
     const desired = openingTarget;
     begin(spread(desired), desired, true);
     settle(true);
@@ -734,30 +777,52 @@ function openReader(requestedPage) {
     "deg) rotateZ(" +
     tilt +
     "deg)";
+  // O livro sai da estante, sobe até o centro, abre a capa e pousa na primeira página.
   flight = pages.firstElementChild.animate(
     [
-      { transform: pose(dx, dy, scale, -8, 0) },
+      { transform: pose(dx, dy, scale, -8, 0), offset: 0 },
       {
-        transform: pose(dx, dy - box.height * 0.085, scale * 1.13, -16, -3),
-        offset: 0.23,
+        transform: pose(dx, dy - box.height * 0.1, scale * 1.14, -18, -3.5),
+        offset: 0.22,
       },
       {
-        transform: pose(centerX, -box.height * 0.045, 1.025, -9, -1.5),
-        offset: 0.65,
+        transform: pose(centerX, -box.height * 0.055, 1.03, -42, -2),
+        offset: 0.46,
       },
       {
-        transform: pose(centerX * 0.7, -box.height * 0.03, 1.03, -3, 0),
-        offset: 0.78,
+        transform: pose(centerX, -box.height * 0.04, 1.02, -30, -1),
+        offset: 0.62,
       },
-      { transform: "none" },
+      {
+        transform: pose(centerX * 0.72, -box.height * 0.028, 1.03, -9, 0),
+        offset: 0.8,
+      },
+      { transform: "none", offset: 1 },
     ],
-    { duration: 990, easing: "cubic-bezier(.29,.06,.23,1)", fill: "both" },
+    { duration: 1020, easing: "cubic-bezier(.29,.06,.23,1)", fill: "both" },
   );
+  const bloom = reader.querySelector(".open-bloom");
+  if (bloom) {
+    bloom.animate(
+      [
+        { opacity: 0, scale: 0.55, offset: 0 },
+        { opacity: 0.9, scale: 0.9, offset: 0.42 },
+        { opacity: 0.45, scale: 1.18, offset: 0.72 },
+        { opacity: 0, scale: 1.35, offset: 1 },
+      ],
+      { duration: 1250, easing: "ease-out" },
+    );
+  }
   const activeFlight = flight;
   flight.onfinish = () => { if (flight === activeFlight) reveal(); };
 }
 volume.onclick = openReader;
 if ($("#feature-read")) $("#feature-read").onclick = () => { sound("click"); openReader(); };
+if ($(".author-start"))
+  $(".author-start").onclick = () => {
+    $("#author").close();
+    openReader();
+  };
 // A featured intro and a neutral collection intro share the same loading gate.
 const loader = $("#loader");
 if (
@@ -831,6 +896,7 @@ async function prepare() {
   if (moveFocus) volume.focus({ preventScroll: true });
   sound("shelf");
   sound.ready();
+  if (bookmark > 0) setTimeout(replayRibbon, reducedMotion() ? 0 : 480);
   setTimeout(() => {
     loader.remove();
     document.dispatchEvent(new Event("biblioteca-ready"));
