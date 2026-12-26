@@ -212,7 +212,7 @@ function shake(book) {
   tremors = [];
   const row = book.closest(".shelf");
   if (!prefs.shake || reducedMotion()) return;
-  const books = [...row.querySelectorAll(".spine,#volume")];
+  const books = [...row.querySelectorAll(".spine,#volume,#essay")];
   const pivot = books.indexOf(book);
   tremors.push(
     row.animate(

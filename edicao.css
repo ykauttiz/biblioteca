@@ -1,0 +1,124 @@
+.passage {
+  scroll-margin-top: 6rem;
+}
+.passage + .passage {
+  margin-top: 2em;
+  padding-top: 2em;
+  border-top: 1px solid currentColor;
+}
+.passage h3 {
+  font: inherit;
+  font-size: 1.35em;
+  line-height: 1.15;
+  margin: 0 0 1em;
+  text-wrap: balance;
+}
+.source {
+  font:
+    500 0.79em/1.55 system-ui,
+    sans-serif;
+  margin: 1.6em 0 1em;
+  overflow-wrap: anywhere;
+}
+.source a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.23em;
+}
+:is(.passage, #reader, #glimpse) figure {
+  margin: 1.5em 0;
+}
+:is(.passage, #reader, #glimpse) figure img {
+  display: block;
+  width: min(100%, 380px);
+  height: auto;
+  margin: auto;
+  cursor: zoom-in;
+}
+:is(.passage, #reader, #glimpse) figcaption {
+  margin: 0.75em 0;
+  font:
+    italic 0.87em/1.45 Georgia,
+    serif;
+  text-align: left;
+}
+#diagramZoom {
+  padding: 12px;
+  background: #101c2d;
+  color: white;
+  border: 1px solid #b59c75;
+  border-radius: 12px;
+  max-width: 94vw;
+  max-height: 96dvh;
+  margin: auto;
+}
+#diagramZoom::backdrop {
+  background: #050910e0;
+}
+#diagramZoom img {
+  width: min(79dvh, 82vw, 660px);
+  height: auto;
+  display: block;
+}
+#diagramZoom button {
+  display: block;
+  margin-left: auto;
+  color: inherit;
+  padding: 12px;
+  font: 500 16px system-ui;
+  cursor: pointer;
+}
+.find-text {
+  padding: 1em 0;
+  font:
+    500 0.82em/1.5 system-ui,
+    sans-serif;
+}
+.find-text input {
+  display: block;
+  width: 100%;
+  padding: 0.75em;
+  margin: 0.4em 0 0.65em;
+  font: inherit;
+  font-size: max(16px, 1em);
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  border-radius: 8px;
+}
+.find-text input::placeholder {
+  color: inherit;
+  opacity: 0.72;
+}
+#sumario .hits a {
+  display: block;
+  padding: 0.8em 0;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+#plain-reader :is([id^="trecho-"], .passage) {
+  scroll-margin-top: calc(var(--bar-height, 110px) + 1rem);
+}
+#plain-reader [id^="trecho-"]:target {
+  outline: 2px solid #b49056;
+  outline-offset: 5px;
+}
+.no-js {
+  position: fixed;
+  inset: 0;
+  background: #101c2d;
+  color: #f2dec1;
+  z-index: 9999;
+  display: grid;
+  place-content: center;
+  gap: 1rem;
+  text-align: center;
+  font:
+    500 26px Georgia,
+    serif;
+}
+.no-js a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}

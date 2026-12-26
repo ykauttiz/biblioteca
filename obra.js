@@ -1,4 +1,4 @@
-const edition = {
+window.romanceEdition = {
  "title": "O lado das setas",
  "author": "Kauê Igor",
  "chapters": [

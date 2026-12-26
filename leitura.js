@@ -9,14 +9,19 @@
   const front = document.querySelector(".front");
   const sections = [...document.querySelectorAll("#plain-reader section")];
   if (!bar || !progress || !resume || !theme || !sections.length) return;
-  const storage = window.BibliotecaStorage;
+  const item = catalogueBooks.find((b) => b.id === root.dataset.book) || catalogueBooks[0];
+  const storage = item.store;
+  const edition = item.id === "ensaio" ? window.essayEdition : window.romanceEdition;
   const key = storage.keys.continuous;
   const bookmarkKey = storage.keys.bookmark;
-  const editionId = "setas-ampliada-2026-12";
+  const editionId = item.code;
   // A última fronteira é exclusiva. Sem a edição paginada, mantenha o texto legível.
-  const book = typeof edition !== "undefined" && edition.chapters?.length === sections.length ? edition : null;
-  const totalPages = book?.pages.length ?? 108;
-  const chapterStarts = [...(book?.chapters.map(([n]) => n) ?? [1, 9, 19, 27, 33, 41, 47, 55, 63, 73, 79, 91, 95, 105]), totalPages + 1];
+  const book = edition?.chapters?.length === sections.length ? edition : null;
+  const totalPages = book?.pages.length ?? Number(root.dataset.pages);
+  const chapterStarts = [
+    ...(book?.chapters.map(([n]) => n) ?? sections.map((s) => Number(s.dataset.start))),
+    totalPages + 1,
+  ];
   const themes = ["dark", "paper", "night"];
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
   const icon = (d) =>
@@ -24,10 +29,29 @@
     d +
     '"/></svg>';
   let saved;
-  try { saved = JSON.parse(localStorage.getItem(key)); } catch {}
+  try {
+    saved = JSON.parse(localStorage.getItem(key));
+  } catch {}
+  // Conserva a posição e a tipografia do leitor antigo, uma única vez.
+  if (item.id === "ensaio" && !saved) {
+    const page = storage.read("ensaio-v1-last");
+    const passage = Number.isInteger(page) && document.getElementById("p" + page);
+    const font = storage.read("ensaio-v1-size");
+    const night = storage.read("ensaio-v1-night");
+    saved = {};
+    if (night === 0 || night === 1) saved.theme = night ? "night" : "paper";
+    if (Number.isFinite(font)) saved.size = font;
+    if (passage) {
+      const chapter = passage.closest("section");
+      saved.chapter = chapter.id;
+      saved.paragraph = [...chapter.querySelectorAll("p")].indexOf(passage.querySelector("p"));
+    }
+    if (Object.keys(saved).length) storage.merge(key, saved);
+  }
+  const prior = storage.continuousPreferences(storage.read(storage.keys.settings));
   const state = {
-    theme: themes.includes(saved?.theme) ? saved.theme : "dark",
-    size: Number.isFinite(saved?.size) ? clamp(saved.size, 17, 30) : 21,
+    theme: themes.includes(saved?.theme) ? saved.theme : prior.theme || "dark",
+    size: Number.isFinite(saved?.size) ? clamp(saved.size, 17, 30) : prior.size || 21,
     chapter: sections.some((s) => s.id === saved?.chapter) ? saved.chapter : "",
     offset: Number.isFinite(saved?.offset) ? clamp(saved.offset, 0, 1) : 0,
     paragraph: Number.isInteger(saved?.paragraph) && saved.paragraph >= 0 ? saved.paragraph : null,
@@ -43,9 +67,14 @@
     return pages.length === list.length ? pages : [];
   });
   sections.forEach((section, i) => {
-    const prev = sections[i - 1], next = sections[i + 1];
-    const start = chapterStarts[i], end = chapterStarts[i + 1] - 1;
-    const words = paragraphs[i].reduce((sum, p) => sum + p.textContent.trim().split(/\s+/).filter(Boolean).length, 0);
+    const prev = sections[i - 1],
+      next = sections[i + 1];
+    const start = chapterStarts[i],
+      end = chapterStarts[i + 1] - 1;
+    const words = paragraphs[i].reduce(
+      (sum, p) => sum + p.textContent.trim().split(/\s+/).filter(Boolean).length,
+      0,
+    );
     const kicker = document.createElement("div");
     kicker.className = "chapter-kicker";
     kicker.innerHTML =
@@ -71,19 +100,78 @@
         const a = document.createElement("a");
         a.className = "prev";
         a.href = "#" + prev.id;
-        a.innerHTML = "<small>Capítulo anterior</small><span>" + (prev.querySelector("h2")?.textContent || "") + "</span>";
+        a.innerHTML =
+          "<small>Capítulo anterior</small><span>" +
+          (prev.querySelector("h2")?.textContent || "") +
+          "</span>";
         nav.append(a);
       }
       if (next) {
         const a = document.createElement("a");
         a.className = "next";
         a.href = "#" + next.id;
-        a.innerHTML = "<small>Próximo capítulo</small><span>" + (next.querySelector("h2")?.textContent || "") + "</span>";
+        a.innerHTML =
+          "<small>Próximo capítulo</small><span>" +
+          (next.querySelector("h2")?.textContent || "") +
+          "</span>";
         nav.append(a);
       }
       section.append(nav);
     }
   });
+  // A busca usa os parágrafos da própria edição, inclusive durante a leitura offline.
+  const summary = document.querySelector("#sumario");
+  if (summary) {
+    const search = document.createElement("div");
+    search.className = "find-text";
+    search.innerHTML =
+      '<label for="find-text">Buscar no livro</label><input type="search" id="find-text" placeholder="Digite uma palavra ou trecho" maxlength="120"><small role="status"></small><div class="hits"></div>';
+    summary.querySelector("h2").after(search);
+    const input = search.querySelector("input");
+    const hits = search.querySelector(".hits");
+    const clean = (str) =>
+      str
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLocaleLowerCase("pt-BR");
+    let rows;
+    input.oninput = () => {
+      const query = clean(input.value.trim());
+      hits.replaceChildren();
+      const status = search.querySelector("small");
+      status.textContent = "";
+      if (query.length < 2) return;
+      rows ??= sections.flatMap((section, i) =>
+        [...section.querySelectorAll("p,h2,h3,.source")].map((node, j) => {
+          node.id ||= "trecho-" + i + "-" + j;
+          const label = node.closest(".passage")?.querySelector("h3") || section.querySelector("h2");
+          return { node, label: label.textContent, text: clean(node.textContent) };
+        }),
+      );
+      const matching = rows.filter((r) => r.text.includes(query));
+      status.textContent = !matching.length
+        ? "Nenhum trecho encontrado"
+        : matching.length > 12
+          ? "Primeiros 12 de " + matching.length + " resultados"
+          : matching.length + " resultado(s)";
+      for (const { node, text, label } of matching.slice(0, 12)) {
+        const link = document.createElement("a");
+        const start = Math.max(0, text.indexOf(query) - 32);
+        link.href = "#" + node.id;
+        link.textContent =
+          label +
+          " · " +
+          (start ? "…" : "") +
+          node.textContent.slice(start, start + 110) +
+          (text.length > start + 110 ? "…" : "");
+        link.onclick = () => {
+          node.tabIndex = -1;
+          node.focus({ preventScroll: true });
+        };
+        hits.append(link);
+      }
+    };
+  }
   const indicator = document.createElement("span");
   indicator.setAttribute("role", "status");
   indicator.className = "reading-status";
@@ -112,25 +200,36 @@
   toTop.hidden = true;
   document.body.append(toTop);
   toTop.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    window.scrollTo({
+      top: 0,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
   });
   function readBookmark() {
     try {
       const n = Number(localStorage.getItem(bookmarkKey));
       return Number.isInteger(n) && n >= 1 && n <= totalPages ? n : 0;
-    } catch { return 0; }
+    } catch {
+      return 0;
+    }
   }
   function currentPage() {
     const i = sections.findIndex((s) => s.id === state.chapter);
     if (i < 0) return 1;
     const list = paragraphs[i];
     const at = state.paragraph ?? list.length - 1;
-    const start = chapterStarts[i], end = chapterStarts[i + 1] - 1;
-    return pageForParagraph[i][at] ?? clamp(Math.round(start + (at / Math.max(1, list.length - 1)) * (end - start)), start, end);
+    const start = chapterStarts[i],
+      end = chapterStarts[i + 1] - 1;
+    return (
+      pageForParagraph[i][at] ??
+      clamp(Math.round(start + (at / Math.max(1, list.length - 1)) * (end - start)), start, end)
+    );
   }
-  let renderedBookmark = -1, renderedPage = -1;
+  let renderedBookmark = -1,
+    renderedPage = -1;
   function syncBookmark() {
-    const page = readBookmark(), mine = currentPage();
+    const page = readBookmark(),
+      mine = currentPage();
     if (renderedBookmark === page && renderedPage === mine) return;
     renderedPage = mine;
     const pressed = page === mine;
@@ -151,7 +250,9 @@
         '<span class="reading-fita-text">Sua fita está na <strong>página ' +
         page +
         "</strong> do livro.</span>" +
-        '<a href="index.html?pagina=' +
+        '<a href="' +
+        (item.id === "ensaio" ? "../" : "") +
+        "index.html?pagina=" +
         page +
         "&edicao=" +
         editionId +
@@ -159,16 +260,21 @@
     }
   }
   markButton.addEventListener("click", () => {
-    const page = readBookmark(), mine = currentPage();
+    const page = readBookmark(),
+      mine = currentPage();
     if (page === mine) {
-      try { localStorage.removeItem(bookmarkKey); } catch {
+      try {
+        localStorage.removeItem(bookmarkKey);
+      } catch {
         indicator.textContent = "Não foi possível retirar a fita";
         return;
       }
       indicator.textContent = "Fita removida da capa do livro";
       markButton.classList.remove("pulse");
     } else {
-      try { localStorage.setItem(bookmarkKey, String(mine)); } catch {
+      try {
+        localStorage.setItem(bookmarkKey, String(mine));
+      } catch {
         indicator.textContent = "Não foi possível guardar a fita";
         return;
       }
@@ -200,8 +306,12 @@
         if (themes.includes(current.theme)) state.theme = current.theme;
         if (Number.isFinite(current.size)) state.size = clamp(current.size, 17, 30);
       }
-      if (positionDirty) { localStorage.setItem(key, JSON.stringify(state)); positionDirty = false; }
-      if (indicator.textContent !== "Progresso salvo neste navegador") indicator.textContent = "Progresso salvo neste navegador";
+      if (positionDirty) {
+        localStorage.setItem(key, JSON.stringify(state));
+        positionDirty = false;
+      }
+      if (indicator.textContent !== "Progresso salvo neste navegador")
+        indicator.textContent = "Progresso salvo neste navegador";
     } catch {
       indicator.textContent = "Não foi possível salvar neste navegador";
     }
@@ -221,8 +331,10 @@
     if (i < 0) return;
     const p = Number.isInteger(position.paragraph) ? paragraphs[i][position.paragraph] : null;
     const section = sections[i];
-    const top = p ? p.getBoundingClientRect().top : section.getBoundingClientRect().top + section.offsetHeight * position.offset;
-    window.scrollTo({top: top + scrollY - header(), behavior: "instant"});
+    const top = p
+      ? p.getBoundingClientRect().top
+      : section.getBoundingClientRect().top + section.offsetHeight * position.offset;
+    window.scrollTo({ top: top + scrollY - header(), behavior: "instant" });
   }
   // Leitura guiada. O texto permanece selecionável e a rolagem continua livre.
   const guide = document.createElement("button");
@@ -246,11 +358,17 @@
   document.body.append(dock);
   const [back, forward, leave] = dock.querySelectorAll("button");
   const label = dock.querySelector("output");
-  const remaining = paragraphs.map(list => {
+  const remaining = paragraphs.map((list) => {
     let words = 0;
-    return list.slice().reverse().map(p => words += p.textContent.trim().split(/\s+/).length).reverse();
+    return list
+      .slice()
+      .reverse()
+      .map((p) => (words += p.textContent.trim().split(/\s+/).length))
+      .reverse();
   });
-  let guided = false, active = null, pinned = null;
+  let guided = false,
+    active = null,
+    pinned = null;
   function highlight(i, j) {
     const p = paragraphs[i][j];
     if (active?.p === p) return;
@@ -264,11 +382,11 @@
   }
   function focusParagraph(i, j) {
     if (!paragraphs[i]?.[j]) return;
-    pinned = {i, j};
+    pinned = { i, j };
     highlight(i, j);
     lastInteraction = Date.now();
     const top = scrollY + active.p.getBoundingClientRect().top - header() - 8;
-    window.scrollTo({top, behavior: Math.abs(top - scrollY) > innerHeight ? "instant" : "auto"});
+    window.scrollTo({ top, behavior: Math.abs(top - scrollY) > innerHeight ? "instant" : "auto" });
     schedule();
   }
   function toggleGuide(on) {
@@ -277,7 +395,10 @@
     root.classList.toggle("guided", on);
     dock.hidden = !on;
     if (on) {
-      const i = Math.max(0, sections.findIndex(s => s.id === state.chapter));
+      const i = Math.max(
+        0,
+        sections.findIndex((s) => s.id === state.chapter),
+      );
       focusParagraph(i, paragraphs[i][state.paragraph] ? state.paragraph : 0);
     } else {
       active?.p.classList.remove("guide-current");
@@ -287,66 +408,93 @@
   }
   function step(direction) {
     if (!active) return;
-    let {i, j, p} = active;
+    let { i, j, p } = active;
     // Se o parágrafo for mais alto que a tela, avance em blocos com uma linha de sobreposição.
     let rect = p.getBoundingClientRect();
     const bottom = dock.getBoundingClientRect().top - 10;
     if (pinned && rect.top > header() + 10) {
-      window.scrollBy({top: rect.top - header() - 8, behavior: "instant"});
+      window.scrollBy({ top: rect.top - header() - 8, behavior: "instant" });
       rect = p.getBoundingClientRect();
     }
     const stride = Math.max(32, bottom - header() - state.size * 2.5);
     if ((direction > 0 && rect.bottom > bottom + 2) || (direction < 0 && rect.top < header() - 2)) {
-      const delta = direction > 0 ? Math.min(stride, rect.bottom - bottom) : Math.max(-stride, rect.top - header() + 8);
-      window.scrollBy({top: delta, behavior: "instant"});
+      const delta =
+        direction > 0
+          ? Math.min(stride, rect.bottom - bottom)
+          : Math.max(-stride, rect.top - header() + 8);
+      window.scrollBy({ top: delta, behavior: "instant" });
       return;
     }
     j += direction;
     if (j < 0 && i > 0) j = paragraphs[--i].length - 1;
-    else if (j >= paragraphs[i].length && i < sections.length - 1) { i++; j = 0; }
+    else if (j >= paragraphs[i].length && i < sections.length - 1) {
+      i++;
+      j = 0;
+    }
     if (!paragraphs[i]?.[j]) {
       if (direction > 0) {
         toggleGuide(false);
-        guide.focus({preventScroll: true});
-        document.querySelector(".autograph")?.scrollIntoView({block: "center"});
+        guide.focus({ preventScroll: true });
+        document.querySelector(".autograph")?.scrollIntoView({ block: "center" });
       }
       return;
     }
     focusParagraph(i, j);
   }
   guide.addEventListener("click", () => toggleGuide(!guided));
-  leave.addEventListener("click", () => { toggleGuide(false); guide.focus({preventScroll: true}); });
+  leave.addEventListener("click", () => {
+    toggleGuide(false);
+    guide.focus({ preventScroll: true });
+  });
   back.addEventListener("click", () => step(-1));
   forward.addEventListener("click", () => step(1));
-  document.addEventListener("keydown", e => {
+  document.addEventListener("keydown", (e) => {
     if (!guided || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
     if (e.key === "Escape") leave.click();
     else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
       e.preventDefault();
       step(e.key === "ArrowRight" ? 1 : -1);
-    } else if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) pinned = null;
+    } else if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key))
+      pinned = null;
   });
   for (const event of ["wheel", "touchmove", "pointerdown"]) {
-    addEventListener(event, e => {
-      if (guided && !dock.contains(e.target) && !bar.contains(e.target)) pinned = null;
-    }, { passive: true });
+    addEventListener(
+      event,
+      (e) => {
+        if (guided && !dock.contains(e.target) && !bar.contains(e.target)) pinned = null;
+      },
+      { passive: true },
+    );
   }
-  document.addEventListener("click", e => {
+  document.addEventListener("click", (e) => {
     if (!guided) return;
-    if (e.target.closest("a, #reading-top, #reading-resume")) { toggleGuide(false); return; }
+    if (e.target.closest("a, #reading-top, #reading-resume")) {
+      toggleGuide(false);
+      return;
+    }
     const p = e.target.closest("section p");
     if (!p || !window.getSelection()?.isCollapsed) return;
     const i = sections.indexOf(p.closest("section"));
     if (i >= 0) focusParagraph(i, paragraphs[i].indexOf(p));
   });
 
-  let frame = 0, timer = 0, pendingPosition = null;
-  let lastInteraction = 0, activeChapter = "";
-  addEventListener("scroll", () => { if (!document.hidden) lastInteraction = Date.now(); }, { passive: true });
+  let frame = 0,
+    timer = 0,
+    pendingPosition = null;
+  let lastInteraction = 0,
+    activeChapter = "";
+  addEventListener(
+    "scroll",
+    () => {
+      if (!document.hidden) lastInteraction = Date.now();
+    },
+    { passive: true },
+  );
   const shared = storage.position;
   function publishPosition() {
     if (!pendingPosition) return;
-    const position = pendingPosition; pendingPosition = null;
+    const position = pendingPosition;
+    pendingPosition = null;
     storage.publish(position);
   }
   function update() {
@@ -358,17 +506,24 @@
     if (lastSection <= innerHeight && first < line) progress.value = 100;
     progress.title = Math.round(progress.value) + "% lido";
     toTop.hidden = scrollY < innerHeight * 0.9;
-    const i = pinned ? pinned.i : sections.findIndex((s) => {
-      const r = s.getBoundingClientRect();
-      return r.top <= line + 1 && r.bottom > line;
-    });
+    const i = pinned
+      ? pinned.i
+      : sections.findIndex((s) => {
+          const r = s.getBoundingClientRect();
+          return r.top <= line + 1 && r.bottom > line;
+        });
     if (i < 0) {
       if (guided && first > innerHeight) toggleGuide(false);
       return;
     }
     const section = sections[i];
-    let lo = 0, hi = paragraphs[i].length;
-    while (lo < hi) { const mid = (lo + hi) >> 1; if (paragraphs[i][mid].getBoundingClientRect().bottom <= line) lo = mid + 1; else hi = mid; }
+    let lo = 0,
+      hi = paragraphs[i].length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (paragraphs[i][mid].getBoundingClientRect().bottom <= line) lo = mid + 1;
+      else hi = mid;
+    }
     if (pinned) lo = pinned.j;
     if (guided) {
       lo = Math.min(lo, paragraphs[i].length - 1);
@@ -377,7 +532,11 @@
     if (lastInteraction && !document.hidden) positionDirty = true;
     state.chapter = section.id;
     state.paragraph = Math.min(lo, paragraphs[i].length - 1);
-    state.offset = clamp((line - section.getBoundingClientRect().top) / Math.max(1, section.offsetHeight), 0, 1);
+    state.offset = clamp(
+      (line - section.getBoundingClientRect().top) / Math.max(1, section.offsetHeight),
+      0,
+      1,
+    );
     resume.hidden = false;
     if (activeChapter !== section.id) {
       activeChapter = section.id;
@@ -389,31 +548,63 @@
     }
     syncBookmark();
     const p = paragraphs[i][state.paragraph];
-    if (p && lastInteraction && !document.hidden) pendingPosition = { source: "continuous", anchor: p.textContent.trim().slice(0, 180), updated: lastInteraction };
-    clearTimeout(timer); timer = setTimeout(() => { save(); publishPosition(); }, 250);
+    if (p && lastInteraction && !document.hidden)
+      pendingPosition = {
+        source: "continuous",
+        anchor: p.textContent.trim().slice(0, 180),
+        updated: lastInteraction,
+      };
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      save();
+      publishPosition();
+    }, 250);
   }
-  function schedule() { if (!frame) frame = requestAnimationFrame(update); }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(update);
+  }
   apply();
   function importInteractivePosition() {
     const incoming = shared();
-    if (incoming?.source !== "interactive" || typeof incoming.anchor !== "string" || incoming.anchor.length < 12 || incoming.anchor.length > 180) return;
+    if (
+      incoming?.source !== "interactive" ||
+      typeof incoming.anchor !== "string" ||
+      incoming.anchor.length < 12 ||
+      incoming.anchor.length > 180
+    )
+      return;
     const matches = [];
-    paragraphs.forEach((ps, i) => ps.forEach((p, j) => { if (p.textContent.trim().startsWith(incoming.anchor)) matches.push({ chapter: sections[i].id, paragraph: j, offset: 0 }); }));
+    paragraphs.forEach((ps, i) =>
+      ps.forEach((p, j) => {
+        if (p.textContent.trim().startsWith(incoming.anchor))
+          matches.push({ chapter: sections[i].id, paragraph: j, offset: 0 });
+      }),
+    );
     if (matches.length === 1) Object.assign(state, matches[0]);
   }
   importInteractivePosition();
   syncBookmark();
   resume.hidden = !state.chapter;
-  resume.addEventListener("click", () => { importInteractivePosition(); restore({ ...state }); });
+  resume.addEventListener("click", () => {
+    importInteractivePosition();
+    restore({ ...state });
+  });
   theme.addEventListener("click", () => {
     state.theme = themes[(themes.indexOf(state.theme) + 1) % themes.length];
     storage.merge(storage.keys.settings, { paper: storage.interactivePreferences(state).paper });
     storage.merge(key, { theme: state.theme });
-    apply(); save();
+    apply();
+    save();
   });
-  for (const [id, delta] of [["reading-smaller", -1], ["reading-larger", 1]]) {
+  for (const [id, delta] of [
+    ["reading-smaller", -1],
+    ["reading-larger", 1],
+  ]) {
     document.querySelector("#" + id).addEventListener("click", () => {
-      const inBook = sections.some((s) => { const r = s.getBoundingClientRect(); return r.top <= header() && r.bottom > header(); });
+      const inBook = sections.some((s) => {
+        const r = s.getBoundingClientRect();
+        return r.top <= header() && r.bottom > header();
+      });
       if (inBook) update();
       const position = { ...state };
       state.size = clamp(state.size + delta, 17, 30);
@@ -421,7 +612,8 @@
       storage.merge(key, { size: state.size });
       apply();
       if (inBook) restore(position);
-      save(); schedule();
+      save();
+      schedule();
     });
   }
   addEventListener("storage", (e) => {
@@ -433,18 +625,31 @@
     if (Number.isFinite(current.size)) state.size = clamp(current.size, 17, 30);
     if (before.theme !== state.theme || before.size !== state.size) {
       apply();
-      if (before.size !== state.size && sections.some((s) => { const r = s.getBoundingClientRect(); return r.top <= header() && r.bottom > header(); })) restore(before);
+      if (
+        before.size !== state.size &&
+        sections.some((s) => {
+          const r = s.getBoundingClientRect();
+          return r.top <= header() && r.bottom > header();
+        })
+      )
+        restore(before);
     }
   });
   // Sections fade in as they enter the reading area; opacity never changes layout.
-  if (typeof IntersectionObserver !== "undefined" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.remove("watch");
-        observer.unobserve(entry.target);
-      }
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0 });
+  if (
+    typeof IntersectionObserver !== "undefined" &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.remove("watch");
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0 },
+    );
     sections.forEach((section) => {
       const rect = section.getBoundingClientRect();
       if (rect.top < innerHeight) return;
@@ -454,8 +659,22 @@
   }
   addEventListener("scroll", schedule, { passive: true });
   addEventListener("resize", schedule);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) { clearTimeout(timer); save(); publishPosition(); } });
-  addEventListener("pagehide", () => { clearTimeout(timer); save(); publishPosition(); });
-  if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { root.style.scrollPaddingTop = header() + "px"; schedule(); }).observe(bar);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      clearTimeout(timer);
+      save();
+      publishPosition();
+    }
+  });
+  addEventListener("pagehide", () => {
+    clearTimeout(timer);
+    save();
+    publishPosition();
+  });
+  if (typeof ResizeObserver !== "undefined")
+    new ResizeObserver(() => {
+      root.style.scrollPaddingTop = header() + "px";
+      schedule();
+    }).observe(bar);
   schedule();
 })();

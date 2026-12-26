@@ -9,74 +9,75 @@ folder = Path(__file__).resolve().parent
 pages = json.loads((folder/'paginas.json').read_text(encoding='utf-8'))
 assert len(pages) == 300
 drawings = {
-    1: (0, 'Uma galáxia numa xícara e uma cadeira vazia.'),
-    10: (1, 'Uma bússola diante de caminhos que se separam.'),
-    51: (2, 'Livro aberto junto a uma janela sobre a vila.'),
-    61: (3, 'Vela ao lado de uma tigela de água.'),
-    151: (5, 'Uma pessoa observa o céu com um telescópio.'),
-    161: (4, 'Uma formiga percorre uma folha dobrada.'),
-    211: (6, 'Uma silhueta feita de galhos e raízes.'),
-    300: (7, 'Mochila ao lado da porta aberta ao amanhecer.'),
+    15: ("maos", "Das dez pessoas que sabem o truque, nove levantam a mão. Das outras noventa, nove também levantam. Nove acertos em dezoito respostas."),
+    17: ("relato", "O toque do telefone é observável. A ligação ser uma resposta à oração é uma interpretação."),
+    151: ("luz", "O sinal luminoso de uma estrela a cinquenta anos-luz leva cinquenta anos para chegar ao observador."),
+    252: ("memoria", "De uma mesma pessoa, duas cópias herdam as mesmas lembranças. A memória sozinha permite distingui-las?")
 }
 title = 'E se couber mais?'
 author = 'Kauê Igor'
 opening = 'Um ensaio sobre Deus, o universo e o direito de ter dúvidas'
 note = ('Chamo minha maneira de duvidar de Abertismo de bolso. É uma expressão pessoal. '
-        'Os exemplos, inclusive os escritos em primeira pessoa, podem ser hipotéticos. Os desenhos ajudam a pensar. As leituras indicadas em cada página '
+        'Os exemplos, inclusive os escritos em primeira pessoa, podem ser hipotéticos. Quatro diagramas acompanham os exemplos das páginas 15, 17, 151 e 252. As leituras indicadas em cada página '
         'permitem conferir conceitos e conhecer outras posições. Minhas conclusões são minhas. '
         'As 300 páginas numeradas são unidades desta edição digital. No EPUB o texto se adapta à tela.')
-body, epub, contents = [], [], []
+def citation(parsed):
+    host = parsed.hostname.removeprefix('www.')
+    slug = parsed.path.strip('/').split('/')[-1]
+    if host == 'plato.stanford.edu':
+        return 'Stanford Encyclopedia of Philosophy · ' + slug.replace('-', ' ')
+    if host in {'pubmed.ncbi.nlm.nih.gov', 'pmc.ncbi.nlm.nih.gov'}:
+        return ('PubMed · PMID ' if host.startswith('pubmed.') else 'PubMed Central · ') + slug
+    publishers = {
+        'pluralism.org': 'The Pluralism Project · Harvard',
+        'science.nasa.gov': 'NASA Science', 'astrobiology.nasa.gov': 'NASA Astrobiology',
+        'home.cern': 'CERN', 'rpl.hds.harvard.edu': 'Religion and Public Life · Harvard',
+        'openstax.org': 'OpenStax', 'humanorigins.si.edu': 'Smithsonian · Human Origins',
+        'bible.usccb.org': 'Bíblia · USCCB', 'quran.com': 'Alcorão · Quran.com',
+        'heritage.iitk.ac.in': 'Bhagavad Gita · IIT Kanpur',
+        'suttacentral.net': 'SuttaCentral', 'einstein-online.info': 'Einstein Online',
+        'nature.com': 'Nature', 'scielo.br': 'SciELO',
+    }
+    return 'Leitura · ' + publishers.get(host, host)
+
+
+body, epub, contents, chapters, leaves = [], [], [], [], []
 for n, page in enumerate(pages,1):
     if (n-1) % 10 == 0:
         group = esc(page['section'])
-        contents.append(f'<a href="#p{n}"><b>{n:03}</b> {group}</a>')
+        chapters.append([n,group])
+        contents.append(f'<li><a href="#c{len(chapters)}">{group}</a></li>')
+        body.append(f'<section id="c{len(chapters)}"><h2>{group}</h2>')
         epub.append(f'<h1>{group}</h1>')
     heading = esc(page['title'])
     source = page['source'].strip()
     parsed = urlsplit(source)
     assert parsed.scheme == 'https' and parsed.hostname
-    link = f'<a href="{esc(source)}" target="_blank" rel="noopener noreferrer">Para ler mais · {esc(parsed.hostname.removeprefix("www."))} ↗</a>'
+    label = citation(parsed)
+    link = f'<a href="{esc(source)}" target="_blank" rel="noopener noreferrer">{esc(label)} ↗</a>'
     picture = ''
     if n in drawings:
         index,alt = drawings[n]
-        picture = f'<img src="fig{index}.jpg" alt="{alt}">'
+        picture = f'<figure><img tabindex="0" role="button" title="Ampliar diagrama" width="447" height="447" src="{index}.png" alt="{alt}"><figcaption>{alt}</figcaption></figure>'
     text = ''.join('<p>'+esc(para.strip())+'</p>' for para in page['text'].split('\n\n') if para.strip())
-    if n == len(pages):
-        text += '<p class="signature">Kauê Igor</p>'
-    if parsed.hostname == "plato.stanford.edu":
-        link = link.replace("Para ler mais · plato.stanford.edu", "Stanford Encyclopedia of Philosophy · " + parsed.path.strip("/").split("/")[-1].replace("-", " ").capitalize())
-    elif parsed.hostname in {"pubmed.ncbi.nlm.nih.gov","pmc.ncbi.nlm.nih.gov"}:
-        link = link.replace("Para ler mais · "+parsed.hostname,"Artigo · "+parsed.hostname.split(".")[0].upper()+" "+parsed.path.strip("/").split("/")[-1])
-    body.append(f'<article id="p{n}" tabindex="-1"><small>{n:03} · {group}</small><h2>{heading}</h2>{picture}{text}<footer>{link}</footer></article>')
-    epub.append(f'<h2>{n} · {heading}</h2>{picture}{text}<p>{link}</p>')
-front = f'<p><em>{opening}</em></p><p>Para quem ainda está digitando.</p><p>{note}</p><p>© 2026 Kauê Igor · Primeira edição digital</p><img class="seal" width="96" src="../assets/selo.png" alt="Biblioteca de Kauê Igor">'
-html = f'''<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8">
-<title>{title} · {author}</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="{opening}">
-<meta name="theme-color" content="#101934">
-<link rel="icon" href="../assets/marca.svg">
-<link rel="stylesheet" href="livro.css?v=1">
-<script src="livro.js?v=1" defer></script>
-<script src="../offline.js?v=4" defer></script></head>
-<body><header><a href="../index.html">← Estante</a><span>{title}</span>
-<nav aria-label="Leitura"><a href="#indice" id="toc">Índice</a><button id="pin" aria-pressed="false">Marcar</button><button id="settings" aria-label="Opções de leitura">Aa</button></nav></header>
-<main>
-<section id="intro"><img id="art" src="capa.jpg" alt="Uma galáxia sai de um bolso azul."><div><small>KAUÊ IGOR · ENSAIO ILUSTRADO</small>
-<h1>{title}</h1><p>{opening}</p><a class="primary" id="start" href="#p1">Começar a ler →</a><a id="saved" hidden></a><a href="e-se-couber-mais.epub" download>Baixar EPUB</a>
-<details><summary>Sobre esta edição</summary>{front}</details></div></section>
-<section id="indice"><a id="back-home" href="#intro">← Voltar ao livro</a><h2>Por onde começar?</h2>
-<label>Pesquisar nas 300 páginas<input type="search" placeholder="Ex. consciência" id="query" maxlength="90"></label>
-<div id="matches" aria-live="polite"></div><div id="sections">{''.join(contents)}</div></section>
-{''.join(body)}
-</main>
-<dialog id="options" aria-label="Opções de leitura"><form method="dialog"><button aria-label="Fechar">×</button></form>
-<h2>Sua leitura</h2><label>Tamanho da letra <input type="range" id="size" min="16" max="30" value="20"></label>
-<label><input type="checkbox" id="night"> Papel escuro</label><label><input type="checkbox" id="flow"> Leitura contínua</label>
-<a href="#p1" id="reset">Voltar ao início</a></dialog>
-<nav id="bar" aria-label="Paginação"><button id="prev" aria-label="Página anterior">←</button><label><input type="number" id="num" aria-label="Ir para página" min="1" max="300"> / 300</label><button id="next" aria-label="Próxima página">→</button></nav>
-<div id="alert" role="status"></div></body></html>'''
+
+    body.append(f'<div id="p{n}" class="passage"><h3>{n} · {heading}</h3>{text}{picture}<div class="source">{link}</div></div>')
+    if n % 10 == 0:
+        body.append('</section>')
+    figure = picture.replace('src="', 'src="ensaio/')
+    signature = '<span class="autograph">Kauê Igor</span>' if n == len(pages) else ''
+    leaves.append([group,f'<h2>{heading}</h2>{text}{figure}<div class="source">{link}</div>{signature}'])
+    printpic = picture.replace('tabindex="0" role="button" title="Ampliar diagrama" ', "")
+    epub.append(f'<h2>{n} · {heading}</h2>{text}{printpic}<p>{link}</p>')
+epub.append('<p><em>Kauê Igor</em></p>')
+front = f'<p><em>{opening}</em></p><p>Para quem ainda está digitando.</p><p>{note}</p><p>© 2026 Kauê Igor · Edição revista</p><img class="seal" width="96" src="../assets/selo.png" alt="Biblioteca de Kauê Igor">'
+dedication = "Para quem ainda está digitando."
+data=dict(title=title,author=author,chapters=chapters,pages=leaves,dedication=dedication,notice=note)
+(folder/'obra.js').write_text('window.essayEdition = '+json.dumps(data,ensure_ascii=False,indent=1)+';\n',encoding="utf-8")
+template=(folder.parent/'modelo.html').read_text(encoding="utf-8")
+html=template.format(id="ensaio",count=len(pages),title=title,author=author,base="../",
+    cover="capa.jpg",alt="Uma galáxia sai de um bolso sobre fundo azul.",epub="e-se-couber-mais.epub",
+    dedication=dedication,notice=note,links="".join(contents),body="".join(body))
 (folder/'index.html').write_text(html,encoding="utf-8")
 subprocess.run(['pandoc','-f','html','-t','epub3','--toc','--toc-depth=1','--metadata','lang=pt-BR',
                 '--metadata','title='+title,'--metadata','author='+author,'--metadata','toc-title=Sumário',

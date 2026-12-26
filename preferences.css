@@ -41,7 +41,7 @@ footer .clock {
 [data-quality="low"] dialog::backdrop {
   backdrop-filter: none !important;
 }
-[data-quality="low"] #volume .cover:after,
+[data-quality="low"] :is(#volume,#essay) .cover:after,
 [data-quality="low"] .case:before {
   display: none;
 }

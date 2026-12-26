@@ -1,0 +1,31 @@
+# E se couber mais? · Caderno de edição
+
+O primeiro problema do livro cabe numa tela de celular. Se Kauê escreve só “não”, o leitor pode ouvir uma certeza que ele não tem. Se escreve “sei lá”, some a parte da resposta que ele conhece. A edição parte dessa hesitação e dá ao leitor tempo para formar a própria resposta.
+
+## O que mudou
+
+| Páginas | Risco de leitura | Decisão editorial |
+| --- | --- | --- |
+| 1–50 | Usar uma palavra difícil para esconder uma dúvida simples | Separar crença, conhecimento e confiança em quem conta uma história. Dar ao “Abertismo de bolso” o lugar de expressão pessoal do autor. |
+| 51–150 | Reduzir uma tradição às respostas de um formulário | Confrontar perguntas do narrador com textos, práticas e diferenças entre pessoas da mesma tradição. O copo da página 60 reaparece na 150. |
+| 151–210 | Confundir uma ideia concebível com algo já observado | Partir da viagem da luz, passar por hipóteses físicas e perguntar qual observação permitiria distinguir duas explicações. |
+| 211–250 | Usar a força emocional de um relato como medida de sua precisão | Separar experiência, memória, relato e teste. Explicar quem participou de cada etapa dos estudos. |
+| 251–300 | Encerrar uma pergunta sobre identidade com uma definição abstrata | Dar a duas pessoas a mesma memória e escolhas diferentes. Voltar à conversa com que o livro começou. |
+
+## Quatro pausas visuais
+
+A página 15 permite conferir a conta com os olhos. Das dezoito mãos levantadas, nove pertencem a quem sabe o truque. A 17 coloca a observação e sua interpretação lado a lado. A 151 mostra quanto tempo a luz viaja. Na 252, dois caminhos saem de uma memória comum. Cada desenho aparece uma vez por formato, com legenda e alternativa em texto. Nos dois leitores web, toque ou use o teclado para ampliar. Esc devolve o foco ao desenho.
+
+## Como conferir uma afirmação
+
+- **Palavras.** O verbete [Atheism and Agnosticism](https://plato.stanford.edu/entries/atheism-agnosticism/) compara usos diferentes dos termos. O leitor pode discordar do rótulo pessoal do narrador e ainda entender a posição dele.
+- **Religiões.** A [abordagem de Harvard](https://rpl.hds.harvard.edu/what-we-do/our-approach) orienta a leitura da diversidade interna. Uma passagem de um texto sagrado informa o que consta daquela tradução. Para falar de práticas, entram também estudos e relatos sobre as comunidades.
+- **Cosmologia.** A [explicação da NASA sobre o Webb](https://science.nasa.gov/mission/webb/science-overview/science-explainers/how-does-webb-see-back-in-time/) ajuda a entender a página 151. O exemplo local evita tratar distâncias cosmológicas em expansão como uma regra de três. O [CERN](https://home.cern/science/physics/extra-dimensions-gravitons-and-tiny-black-holes) descreve como procurar sinais de dimensões extras. A possibilidade de um teste deixa o resultado em aberto.
+- **Experiências de quase-morte.** Nas páginas 238 e 239, os números do [AWARE II](https://pubmed.ncbi.nlm.nih.gov/37423492/) mudam de sentido conforme o grupo. Houve 567 casos hospitalares, 53 sobreviventes e 28 entrevistas completas. Onze entrevistados relataram lembranças ou percepções sugestivas de consciência. O estudo não resolve a pergunta sobre vida após a morte.
+- **Identidade.** O verbete [Personal Identity](https://plato.stanford.edu/entries/identity-personal/) discute o problema da continuidade psicológica quando uma história pessoal se ramifica. A máquina das páginas 251 e 252 é um experimento mental.
+
+## Limites da edição
+
+O livro seleciona caminhos de leitura. Algumas tradições recebem mais espaço que outras. A filosofia acadêmica de língua inglesa ocupa uma parte grande das indicações. Uma referência pode sustentar o conceito e deixar em aberto a interpretação do autor. Cenas imaginadas e conversas são recursos do ensaio. Os endereços distintos incluem verbetes, traduções e páginas institucionais, além de artigos científicos. As fontes externas exigem conexão e podem mudar.
+
+Cada página numerada corresponde a uma unidade de texto em [paginas.json](../ensaio/paginas.json). No celular, uma unidade pode exigir rolagem. No EPUB, a quantidade de telas depende do aplicativo e do tamanho da letra.

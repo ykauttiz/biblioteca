@@ -476,7 +476,7 @@ output {
 .t4 i {
   border-radius: 50%;
 }
-#volume:before {
+:is(#volume,#essay):before {
   content: "";
   position: absolute;
   inset: 98% -22% -3%;
@@ -500,7 +500,7 @@ output {
     inset -2px -2px 4px #3a210e65,
     inset 0 1px 2px #fff6dd;
 }
-#volume .cover {
+:is(#volume,#essay) .cover {
   box-shadow:
     inset -2px -2px 4px #3a210e65,
     inset 0 1px 2px #fff6dd,
@@ -583,7 +583,7 @@ output {
   rotate: 18deg;
 }
 @media (hover: hover) {
-  #volume:hover .cover {
+  :is(#volume,#essay):hover .cover {
     transform: translateY(-6%) rotateY(var(--y, 9deg)) rotateX(var(--x, 4deg))
       scale(1.07);
   }
@@ -611,7 +611,7 @@ output {
     transform: translateY(-24%) rotateY(-70deg) scale(1.28);
   }
 }
-.ready #volume {
+.ready :is(#volume,#essay) {
   animation: bookIn 1s var(--ease) backwards;
 }
 #stage {
@@ -1037,7 +1037,7 @@ footer {
     transform: rotate(-20deg) scale(0.4);
   }
 }
-#volume {
+:is(#volume,#essay) {
   position: relative;
   aspect-ratio: 300/460;
   height: 100%;
@@ -1046,7 +1046,7 @@ footer {
   flex: none;
   align-self: end;
 }
-#volume:after {
+:is(#volume,#essay):after {
   content: "";
   position: absolute;
   inset: -6% -18%;
@@ -1140,7 +1140,7 @@ footer small {
   .featured {
     gap: 12px;
   }
-  #volume {
+  :is(#volume,#essay) {
     max-height: 69vw;
   }
   footer {
@@ -1388,7 +1388,7 @@ footer small {
     scale: 1.1;
   }
 }
-button:not(.spine, #volume) {
+button:not(.spine, :is(#volume,#essay)) {
   transition:
     background-color 0.3s,
     color 0.3s,
@@ -1396,11 +1396,11 @@ button:not(.spine, #volume) {
     scale 0.22s,
     translate 0.25s;
 }
-button:not(.spine, #volume):active {
+button:not(.spine, :is(#volume,#essay)):active {
   scale: 0.93;
 }
 @media (hover: hover) {
-  button:not(.spine, #volume):hover {
+  button:not(.spine, :is(#volume,#essay)):hover {
     translate: 0 -2px;
   }
 }
@@ -1424,7 +1424,7 @@ button:not(.spine, #volume):active {
 .close:hover svg {
   transform: rotate(90deg);
 }
-.shelf :is(.spine, #volume) {
+.shelf :is(.spine, :is(#volume,#essay)) {
   transform-origin: center bottom;
 }
 #mystery {
@@ -1451,7 +1451,7 @@ button:not(.spine, #volume):active {
     transform: translateY(7px) scaleY(0.95);
   }
 }
-.ready #volume {
+.ready :is(#volume,#essay) {
   animation: spotlight 1.12s var(--ease) 0.26s backwards;
 }
 @keyframes spotlight {
@@ -1689,7 +1689,7 @@ main.ready ~ #plain-preview { display: none; }
 .window-light::before {content:"";position:absolute;inset:-30%;background:linear-gradient(115deg,transparent 32%,#ffd78e27 34%,#ffcc7c15 39%,transparent 39.3% 40%,#fff2c520 40.3%,#ffd78e12 47%,transparent 48%);transform-origin:center top}
 :root[data-quality="low"] .window-light {display:none}
 #reader #index-open::after {height:3px;border-radius:3px}
-#volume::after {background:radial-gradient(ellipse,#f5bd5566,transparent 70%)}
+:is(#volume,#essay)::after {background:radial-gradient(ellipse,#f5bd5566,transparent 70%)}
 @media(prefers-reduced-motion:no-preference){
  :root:not([data-motion="reduced"]) .ready .window-light::before {animation:window-pass 4.6s cubic-bezier(.2,.64,.29,1) backwards}
  @keyframes window-pass {from{translate:-34% 0;opacity:0}40%{opacity:.9}to{translate:0 0}}
@@ -1701,5 +1701,5 @@ main.ready ~ #plain-preview { display: none; }
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  :root:not([data-motion="reduced"],[data-quality="low"]) .spine:has(+ .spine:hover) {transform:translate(-2px,-2%) rotate(-1deg)}
  :root:not([data-motion="reduced"],[data-quality="low"]) .spine:hover + .spine {transform:translate(2px,-2%) rotate(1deg)}
- :root:not([data-motion="reduced"]) #volume:hover::after {opacity:1;scale:1.23;transition:scale .45s}
+ :root:not([data-motion="reduced"]) :is(#volume,#essay):hover::after {opacity:1;scale:1.23;transition:scale .45s}
 }

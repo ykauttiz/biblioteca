@@ -8,13 +8,13 @@
 
 `Sala de leitura noturna` · azul-tinta, latão e marfim · [Abrir a estante ↗](https://ykauttiz.github.io/biblioteca/)
 
-<a href="https://ykauttiz.github.io/biblioteca/"><img src="obra/capa.jpg" width="245" alt="O lado das setas, de Kauê Igor. Duas figuras e uma seta em fundo vermelho."></a>　<a href="https://ykauttiz.github.io/biblioteca/ensaio/index.html"><img src="ensaio/capa.jpg" width="245" alt="E se couber mais? Uma galáxia sai de um bolso azul."></a>
+<a href="https://ykauttiz.github.io/biblioteca/"><img src="obra/capa.jpg" width="245" alt="O lado das setas, de Kauê Igor. Duas figuras e uma seta em fundo vermelho."></a>　<a href="https://ykauttiz.github.io/biblioteca/?edicao=ensaio-2026-12&amp;pagina=1"><img src="ensaio/capa.jpg" width="245" alt="E se couber mais? Uma galáxia sai de um bolso azul."></a>
 
 ## E se couber mais?
 
 *Eu não acredito em Deus. Também não sei se ele existe.*
 
-[**Abrir o ensaio**](https://ykauttiz.github.io/biblioteca/ensaio/index.html)　·　[EPUB ilustrado](https://ykauttiz.github.io/biblioteca/ensaio/e-se-couber-mais.epub)
+[**Abrir o ensaio**](https://ykauttiz.github.io/biblioteca/?edicao=ensaio-2026-12&pagina=1)　·　[Ler contínuo](https://ykauttiz.github.io/biblioteca/ensaio/index.html)　·　[EPUB ilustrado](https://ykauttiz.github.io/biblioteca/ensaio/e-se-couber-mais.epub)
 
 </div>
 
@@ -22,13 +22,19 @@
 
 Uma mensagem que nunca termina de ser digitada abre uma viagem por crenças, relatos pessoais e pesquisas sobre o universo, a mente e a morte. Kauê chama sua maneira de lidar com a dúvida de **Abertismo de bolso**. É uma expressão pessoal para uma atitude agnóstica.
 
-**300 páginas digitais** · 30 percursos de dez páginas · oito ilustrações · 179 endereços de referência, incluindo textos religiosos, enciclopédias, pesquisas e artigos acadêmicos.
+**300 páginas digitais** · 33.328 palavras · quatro diagramas ampliáveis · 183 endereços de leitura complementar
 
-- [A pergunta que travou o cadastro](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p51)
-- [O céu chega atrasado](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p151)
-- [Tem alguém me ouvindo?](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p221)
+### Por onde começar
 
-Use **Índice** para pesquisar, **Aa** para trocar papel, tamanho e modo de leitura, e **Marcar** para guardar uma página no aparelho. O EPUB se adapta à tela. As referências externas precisam de internet.
+- [Dezoito mãos levantadas](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p15) · pág. 15
+- [O botão que faltava](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p51) · pág. 51
+- [O aniversário de uma estrela](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p151) · pág. 151
+- [A distância entre 567 e 28](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p239) · pág. 239
+- [Duas camas, uma lembrança](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p252) · pág. 252
+
+Toque em uma das capas. O mesmo gesto vira a página dos dois livros. A fita, as notas e o ponto de retomada ficam guardados por obra. Para mudar de livro sem abrir a capa, use o seletor de **Meu caderno**. Na leitura contínua, abra **Sumário** e procure uma palavra ou um trecho, mesmo sem acentos.
+
+[Decisões da revisão, fontes e limites da pesquisa](docs/revisao-ensaio.md)
 
 <br clear="all"><div align="center">
 
@@ -85,19 +91,21 @@ A estante é uma sala de leitura noturna: fundo azul-tinta com luzes suaves em m
 
 O marcador de página é uma fita de cetim. Na estante, ela desce pela margem direita da capa, longe do título. Na página marcada, cai do alto com um balanço, repousa no canto de fora e continua a balançar de leve. A mesma fita aparece na leitura contínua.
 
-O cartão **Sobre o autor** usa a foto de perfil de Kauê Igor no GitHub (`assets/author.jpg`) dentro de uma moldura animada, com citação, números da biblioteca, mini capa e um atalho para abrir o livro. O mesmo cartão abre pelo nome no letreiro e pela assinatura do rodapé.
+O cartão **Sobre o autor** usa a foto de perfil de Kauê Igor no GitHub (`assets/author.jpg`) dentro de uma moldura animada, com citação, números da biblioteca, as duas capas e um atalho para a obra selecionada. O mesmo cartão abre pelo nome no letreiro e pela assinatura do rodapé.
 
 Em aparelhos fracos, o modo **Automático** (padrão) detecta pouca memória, poucos núcleos, economia de dados, conexão lenta ou preferência por movimento reduzido e ativa a qualidade baixa: sem luzes, sem filtros pesados e com menos animações. O site respeita `prefers-reduced-motion` em todos os efeitos.
 
 ## Abrir o livro
 
-Tocar na capa vermelha inicia uma sequência em três tempos: o livro sai da estante e sobe até o centro, a capa gira pela lombada e a página de leitura aparece por baixo, com um halo de luz e o som da encadernação. Se houver fita, a leitura recomeça na página guardada. O botão **Estante** ou a tecla `Esc` devolvem o livro ao lugar; a fita da capa cai de novo quando o livro volta à prateleira.
+O [catálogo](catalogo.js) conecta as duas obras ao [leitor de folhas](app.js) e ao [modelo contínuo](modelo.html). O código de cada edição identifica os links compartilháveis. A fita e o caderno pertencem ao livro selecionado. As configurações de som e as pistas da estante são compartilhadas.
+
+Tocar em qualquer uma das duas capas inicia uma sequência em três tempos: o livro sai da estante e sobe até o centro, a capa gira pela lombada e a página de leitura aparece por baixo, com um halo de luz e o som da encadernação. Se houver fita, a leitura recomeça na página guardada. O botão **Estante** ou a tecla `Esc` devolvem o livro ao lugar; a fita da capa cai de novo quando o livro volta à prateleira.
 
 As animações foram feitas para durar pouco e responder ao gesto. O movimento reduzido encurta a abertura para uma troca direta de páginas.
 
 ## Primeira leitura
 
-1. Toque na capa vermelha. Role para ler até o fim da página. Arraste na horizontal para virar a folha ou use as setas do teclado.
+1. Toque em qualquer uma das duas capas. Role para ler até o fim da página. Arraste na horizontal para virar a folha ou use as setas do teclado.
 2. Toque no marcador e volte à estante. Ao reabrir o livro, procure a fita na página guardada.
 3. Escolha uma lombada cinza para revelar [uma pista](docs/misterio.webp). Se preferir ler sem animação, use a [versão em texto](leitura.html), que funciona sem JavaScript.
 
@@ -111,7 +119,7 @@ As animações foram feitas para durar pouco e responder ao gesto. O movimento r
 
 | Gesto | O que acontece |
 | --- | --- |
-| Toque na capa vermelha | O volume sai da estante, abre a capa e mostra a página. |
+| Toque em qualquer uma das duas capas | O volume sai da estante, abre a capa e mostra a página. |
 | Toque em uma lombada cinza | Só a fileira tocada treme. Cada volume guarda uma pista própria entre 118 pequenas histórias. |
 | Arraste a página ou toque nela | Na tela pequena, toque à direita para avançar e à esquerda para voltar. No computador, toque na folha que deseja virar. As setas também funcionam. |
 | Toque no marcador | Uma fita marca a folha. Ao reabrir, você volta à página guardada. O botão de voltar à capa mantém a fita. |
@@ -177,7 +185,7 @@ Na primeira visita, a Biblioteca guarda neste navegador as páginas, os scripts,
 
 A abertura das andorinhas acompanha o destaque atual. A versão geral está disponível em `?abertura=acervo`. Para adotá-la como padrão, use `data-theme="collection"` no elemento `#loader`.
 
-A abertura dura de três a quatro segundos. O botão de pular dispensa a espera artística. A espera complementar por fontes e ilustrações tem limite de 1,25 s, para que um recurso travado nunca prenda a visita. O navegador desenha o fio em SVG, move as andorinhas e revela a estante sem carregar um vídeo. Quem prefere movimento reduzido entra direto na biblioteca.
+A abertura dura de cinco a sete segundos. O botão de pular dispensa a espera artística. A espera complementar por fontes e ilustrações tem limite de 1,25 s, para que um recurso travado nunca prenda a visita. O navegador desenha o fio em SVG, move as andorinhas e revela a estante sem carregar um vídeo. Quem prefere movimento reduzido entra direto na biblioteca.
 
 - [Estante](shelf.js) — a textura da madeira e as dimensões das lombadas usam uma sequência determinística. Tab percorre os grupos e as setas laterais alternam entre lombadas. Enter revela a pista.
 - [Capas](motion.css) — o vermelho da seta e o azul da galáxia identificam cada volume. O [selo da Biblioteca](assets/selo.png) acompanha o ensaio.
@@ -220,7 +228,7 @@ python tests/guided.py
 python tests/compatibility.py
 ```
 
-Para regenerar o ensaio a partir de [paginas.json](ensaio/paginas.json), execute `python ensaio/editar.py` com Pandoc instalado. Para atualizar o romance, edite os capítulos em [obra](obra) e execute `python obra/edicao.py --epub` com o Pandoc instalado. O teste `book.py` compara cada parágrafo com as três edições.
+Para regenerar o ensaio a partir de [paginas.json](ensaio/paginas.json), execute `python ensaio/editar.py` com Pandoc instalado. Para atualizar o romance, edite os capítulos em [obra](obra) e execute `python obra/edicao.py --epub` com o Pandoc instalado. Depois de regenerar as edições ou alterar o site, execute `python tools/manifest.py` para atualizar os recursos offline. O teste `book.py` compara cada parágrafo com as três edições.
 
 O teste do leitor simula 1280 × 800, 390 × 844, 320 × 568 e 844 × 390. O teste de layout verifica 16 tamanhos de tela com a fita ativa. O teste de áudio mede o sinal enviado à saída do navegador, inclusive ao silenciar a música e os efeitos. A variável opcional `CHROMIUM` aceita o caminho para um executável instalado.
 

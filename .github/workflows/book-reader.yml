@@ -28,7 +28,7 @@ jobs:
           python tests/book.py
           python tests/cache_manifest.py
           node tests/storage.cjs
-          for file in *.js; do node --check "$file"; done
+          for file in *.js ensaio/*.js; do node --check "$file"; done
   browser:
     name: Browser / ${{ matrix.test }}
     runs-on: ubuntu-latest

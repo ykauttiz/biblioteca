@@ -121,7 +121,7 @@ a svg {
 /* A fita é de cetim: nasce na borda de cima, cai com balanço e fica pendurada.
    Na capa fica na margem direita, longe do título. */
 .cover-ribbon,
-#volume.marked .cover-ribbon {
+:is(#volume,#essay).marked .cover-ribbon {
   top: -4%;
   right: 8%;
   width: 9%;
@@ -134,7 +134,7 @@ a svg {
   filter: drop-shadow(2px 4px 5px #00000066);
   transition: opacity 0.3s ease, translate 0.55s var(--ease);
 }
-#volume.marked .cover-ribbon {
+:is(#volume,#essay).marked .cover-ribbon {
   opacity: 1;
   translate: 0 0;
 }
@@ -161,7 +161,7 @@ a svg {
   animation: ribbon-sheen 5.8s 1.5s ease-in-out infinite;
   pointer-events: none;
 }
-#volume.marked.ribbon-drop .cover-ribbon::before {
+:is(#volume,#essay).marked.ribbon-drop .cover-ribbon::before {
   animation:
     ribbon-drop 0.95s cubic-bezier(0.2, 0.9, 0.25, 1.15) both,
     ribbon-sway 4.2s 1.15s ease-in-out infinite alternate;

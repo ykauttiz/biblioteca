@@ -121,7 +121,7 @@ main header {
   filter: drop-shadow(0 0 8px #e8b56766);
 }
 .brand:after {
-  content: "VOL. 01";
+  content: "02 OBRAS";
   margin-left: 4px;
   padding: 4px 7px;
   border-radius: 999px;
@@ -463,7 +463,7 @@ h1 i {
 }
 
 /* Capa do volume em destaque: marfim, tinta-tom e latão. */
-#volume .cover {
+:is(#volume,#essay) .cover {
   border-radius: 4px 8px 8px 4px;
   background:
     linear-gradient(200deg, #fdf7ea 0%, #f3e6cd 55%, #e6d4b4 100%);
@@ -478,7 +478,7 @@ h1 i {
     11px 2px #8a6a44,
     14px 12px 30px #000d;
 }
-#volume .cover:before {
+:is(#volume,#essay) .cover:before {
   inset: 0 90% 0 0;
   background: linear-gradient(
     90deg,
@@ -492,18 +492,18 @@ h1 i {
     transparent
   );
 }
-#volume .cover:after {
+:is(#volume,#essay) .cover:after {
   background: linear-gradient(105deg, transparent 30%, #ffffffa6 46%, transparent 60%);
   animation: shine 6s infinite;
 }
-#volume .cover em {
+:is(#volume,#essay) .cover em {
   top: 11%;
   font: 500 18.5cqw/0.8 Book, Georgia, serif;
   letter-spacing: -0.055em;
   color: #17233a;
   text-shadow: none;
 }
-#volume .cover em i {
+:is(#volume,#essay) .cover em i {
   display: block;
   font: italic 500 27cqw/0.85 Book, Georgia, serif;
   font-size: 27cqw;
@@ -519,18 +519,18 @@ h1 i {
   font: 600 3.6cqw/1 Sans, system-ui, sans-serif;
   letter-spacing: 0.3em;
 }
-#volume .cover {
+:is(#volume,#essay) .cover {
   background:
     radial-gradient(120% 70% at 78% 72%, #e8c48e66 0%, transparent 55%),
     url(assets/fio.svg) center/100% 100%,
     linear-gradient(200deg, #fdf7ea 0%, #f3e6cd 55%, #e6d4b4 100%);
 }
-#volume:after {
+:is(#volume,#essay):after {
   inset: -10% -24% -6%;
   background: radial-gradient(ellipse, #e8b56773, transparent 68%);
   filter: blur(26px);
 }
-#volume.marked .cover-ribbon {
+:is(#volume,#essay).marked .cover-ribbon {
   top: -5%;
 }
 .cover-ribbon::before {
