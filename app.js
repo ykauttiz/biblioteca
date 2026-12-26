@@ -169,12 +169,12 @@ addEventListener("storage", (event) => {
     replayRibbon();
   }
 });
-/* O rótulo do convite é sempre o mesmo; a fita indica onde a leitura recomeça. */
+/* Identifica o volume ligado à fita. */
 function syncCallToAction() {
   const button = $("#feature-read");
   if (!button) return;
   const label = button.querySelector(".cta-label");
-  const text = "Começar a leitura";
+  const text = bookmark ? "Retomar romance" : "Ler o romance";
   if (label && label.textContent !== text) label.textContent = text;
   button.setAttribute("aria-label", bookmark > 0 ? text + " · página " + bookmark : text);
 }

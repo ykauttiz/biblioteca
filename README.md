@@ -4,11 +4,33 @@
 
 # Biblioteca
 
-**KAUÊ IGOR**　·　VOLUME 01　·　HISTÓRIAS PARA LER DEVAGAR
+**KAUÊ IGOR**　·　DOIS LIVROS　·　HISTÓRIAS PARA LER DEVAGAR
 
 `Sala de leitura noturna` · azul-tinta, latão e marfim · [Abrir a estante ↗](https://ykauttiz.github.io/biblioteca/)
 
-<a href="https://ykauttiz.github.io/biblioteca/"><img src="obra/capa.jpg" width="245" alt="O lado das setas, de Kauê Igor. Um ônibus vermelho sobe a serra ao entardecer."></a>
+<a href="https://ykauttiz.github.io/biblioteca/"><img src="obra/capa.jpg" width="245" alt="O lado das setas, de Kauê Igor. Duas figuras e uma seta em fundo vermelho."></a>　<a href="https://ykauttiz.github.io/biblioteca/ensaio/index.html"><img src="ensaio/capa.jpg" width="245" alt="E se couber mais? Uma galáxia sai de um bolso azul."></a>
+
+## E se couber mais?
+
+*Eu não acredito em Deus. Também não sei se ele existe.*
+
+[**Abrir o ensaio**](https://ykauttiz.github.io/biblioteca/ensaio/index.html)　·　[EPUB ilustrado](https://ykauttiz.github.io/biblioteca/ensaio/e-se-couber-mais.epub)
+
+</div>
+
+<img align="right" src="docs/ensaio.webp" width="146" alt="Primeira página do ensaio no celular">
+
+Uma mensagem que nunca termina de ser digitada abre uma viagem por crenças, relatos pessoais e pesquisas sobre o universo, a mente e a morte. Kauê chama sua maneira de lidar com a dúvida de **Abertismo de bolso**. É uma expressão pessoal para uma atitude agnóstica.
+
+**300 páginas digitais** · 30 percursos de dez páginas · oito ilustrações · 179 endereços de referência, incluindo textos religiosos, enciclopédias, pesquisas e artigos acadêmicos.
+
+- [A pergunta que travou o cadastro](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p51)
+- [O céu chega atrasado](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p151)
+- [Tem alguém me ouvindo?](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p221)
+
+Use **Índice** para pesquisar, **Aa** para trocar papel, tamanho e modo de leitura, e **Marcar** para guardar uma página no aparelho. O EPUB se adapta à tela. As referências externas precisam de internet.
+
+<br clear="all"><div align="center">
 
 ## O lado das setas
 
@@ -20,9 +42,9 @@
 
 Falta a tecla da esquerda. O comprador paga o mesmo preço sem ela, mas o rapaz insiste em procurar. No fundo de uma gaveta, encontra o mapa de uma cidade que duas crianças inventaram. Anos depois, ele ainda sabe o caminho de cor. O que faria se pudesse voltar?
 
-**Ficha rápida** · 25.943 palavras · 14 capítulos · 108 páginas interativas · ficção · leitura livre, sem cadastro e sem anúncios.
+**Ficha rápida** · 27.127 palavras · 14 capítulos · 108 páginas interativas · ficção · leitura livre, sem cadastro e sem anúncios.
 
-[![Um livro em cores entre três fileiras de lombadas cinza](docs/estante.webp)](https://ykauttiz.github.io/biblioteca/)
+[![Dois livros em cores entre três fileiras de lombadas cinza](docs/estante.webp)](https://ykauttiz.github.io/biblioteca/)
 
 ## A viagem · atualização de 26 de dezembro de 2026
 
@@ -59,7 +81,7 @@ A fita acompanha a divisão real das páginas nos dois modos. O caderno protege 
 
 ## Design
 
-A estante é uma sala de leitura noturna: fundo azul-tinta com luzes suaves em movimento, capa ilustrada com a estrada ao entardecer e lombadas que ganham cor própria quando a pista é descoberta. No letreiro ficam três ações: **Começar a leitura**, **Ler contínuo** e **Meu caderno**. No leitor, as páginas mantêm o papel marfim e a dobra real; o cabeçalho, os controles, o índice, o caderno e as configurações seguem o mesmo tema em cartões de vidro escuro.
+A estante é uma sala de leitura noturna: fundo azul-tinta com luzes suaves em movimento, capas em vermelho e azul e lombadas que ganham cor própria quando a pista é descoberta. No letreiro ficam três ações: **Começar a leitura**, **Ler contínuo** e **Meu caderno**. No leitor, as páginas mantêm o papel marfim e a dobra real; o cabeçalho, os controles, o índice, o caderno e as configurações seguem o mesmo tema em cartões de vidro escuro.
 
 O marcador de página é uma fita de cetim. Na estante, ela desce pela margem direita da capa, longe do título. Na página marcada, cai do alto com um balanço, repousa no canto de fora e continua a balançar de leve. A mesma fita aparece na leitura contínua.
 
@@ -69,13 +91,13 @@ Em aparelhos fracos, o modo **Automático** (padrão) detecta pouca memória, po
 
 ## Abrir o livro
 
-Tocar na capa do ônibus inicia uma sequência em três tempos: o livro sai da estante e sobe até o centro, a capa gira pela lombada e a página de leitura aparece por baixo, com um halo de luz e o som da encadernação. Se houver fita, a leitura recomeça na página guardada. O botão **Estante** ou a tecla `Esc` devolvem o livro ao lugar; a fita da capa cai de novo quando o livro volta à prateleira.
+Tocar na capa vermelha inicia uma sequência em três tempos: o livro sai da estante e sobe até o centro, a capa gira pela lombada e a página de leitura aparece por baixo, com um halo de luz e o som da encadernação. Se houver fita, a leitura recomeça na página guardada. O botão **Estante** ou a tecla `Esc` devolvem o livro ao lugar; a fita da capa cai de novo quando o livro volta à prateleira.
 
 As animações foram feitas para durar pouco e responder ao gesto. O movimento reduzido encurta a abertura para uma troca direta de páginas.
 
 ## Primeira leitura
 
-1. Toque na capa do ônibus. Role para ler até o fim da página. Arraste na horizontal para virar a folha ou use as setas do teclado.
+1. Toque na capa vermelha. Role para ler até o fim da página. Arraste na horizontal para virar a folha ou use as setas do teclado.
 2. Toque no marcador e volte à estante. Ao reabrir o livro, procure a fita na página guardada.
 3. Escolha uma lombada cinza para revelar [uma pista](docs/misterio.webp). Se preferir ler sem animação, use a [versão em texto](leitura.html), que funciona sem JavaScript.
 
@@ -89,7 +111,7 @@ As animações foram feitas para durar pouco e responder ao gesto. O movimento r
 
 | Gesto | O que acontece |
 | --- | --- |
-| Toque na capa do ônibus | O volume sai da estante, abre a capa e mostra a página. |
+| Toque na capa vermelha | O volume sai da estante, abre a capa e mostra a página. |
 | Toque em uma lombada cinza | Só a fileira tocada treme. Cada volume guarda uma pista própria entre 118 pequenas histórias. |
 | Arraste a página ou toque nela | Na tela pequena, toque à direita para avançar e à esquerda para voltar. No computador, toque na folha que deseja virar. As setas também funcionam. |
 | Toque no marcador | Uma fita marca a folha. Ao reabrir, você volta à página guardada. O botão de voltar à capa mantém a fita. |
@@ -144,7 +166,7 @@ Na primeira visita, a Biblioteca guarda neste navegador as páginas, os scripts,
 
 ## Edição editorial
 
-25.943 palavras, 108 páginas interativas e quatorze capítulos. O texto foi reorganizado e recebeu sete novas cenas, preservando a abertura e o desfecho. [Notas da revisão ampliada](docs/edicao-ampliada.md) · [Revisão técnica do leitor](docs/revisao-tecnica-v2.md).
+27.127 palavras, 108 páginas interativas e quatorze capítulos. Nesta edição, a busca pela tecla perdida liga a infância de Caio à última cena. A revisão refez diálogos, a sequência dos encontros e o destino do jogo. [Histórico da edição anterior](docs/edicao-ampliada.md) · [Revisão técnica do leitor](docs/revisao-tecnica-v2.md).
 
 ## Nos bastidores
 
@@ -158,7 +180,7 @@ A abertura das andorinhas acompanha o destaque atual. A versão geral está disp
 A abertura dura de três a quatro segundos. O botão de pular dispensa a espera artística. A espera complementar por fontes e ilustrações tem limite de 1,25 s, para que um recurso travado nunca prenda a visita. O navegador desenha o fio em SVG, move as andorinhas e revela a estante sem carregar um vídeo. Quem prefere movimento reduzido entra direto na biblioteca.
 
 - [Estante](shelf.js) — a textura da madeira e as dimensões das lombadas usam uma sequência determinística. Tab percorre os grupos e as setas laterais alternam entre lombadas. Enter revela a pista.
-- [Capa](livro.css) — tipografia Cormorant Garamond sobre uma [ilustração vetorial da estrada](assets/estrada.svg).
+- [Capas](motion.css) — o vermelho da seta e o azul da galáxia identificam cada volume. O [selo da Biblioteca](assets/selo.png) acompanha o ensaio.
 - [Leitor](app.js) — a capa rígida faz uma transição entre spreads. A [dobra da folha](fold.js) recorta a página e reflete o verso conforme a posição e a direção do gesto. A posição de leitura só muda quando a animação termina. Ao arrastar, a dobra e a sombra seguem a progressão do gesto. Soltar cedo ou cancelar deixa a página no lugar. Durante uma animação, os botões guardam somente a última intenção. Fechar o leitor cancela a fila, libera gestos e limpa as folhas transitórias.
 - [Som](sound.js) — envelopes curtos, ruído filtrado e notas sintetizadas com Web Audio. A abertura começa em silêncio. Escolha **Ouvir abertura** para ativá-la. Navegadores que pausam o contexto ao trocar de app podem exigir um novo gesto. O gesto de virar uma folha controla o início, a passagem pelo meio e o pouso do papel.
 - [Ajustes](preferences.js) — o [painel](controls.js) salva preferências neste navegador. O relógio usa America/Sao_Paulo e confere a hora no servidor a cada 15 minutos e ao voltar à aba. Sem resposta válida, usa a hora do dispositivo com a última correção disponível.
@@ -180,6 +202,7 @@ Em outro terminal, instale o Playwright e execute os testes.
 python -m pip install playwright
 python -m playwright install chromium
 python tests/book.py
+python tests/essay.py
 python tests/cache_manifest.py
 node tests/storage.cjs
 python tests/reader.py
@@ -197,7 +220,7 @@ python tests/guided.py
 python tests/compatibility.py
 ```
 
-Para atualizar o volume, edite os capítulos em [obra](obra) e execute `python obra/edicao.py --epub` com o Pandoc instalado. O teste `book.py` compara cada parágrafo com as três edições.
+Para regenerar o ensaio a partir de [paginas.json](ensaio/paginas.json), execute `python ensaio/editar.py` com Pandoc instalado. Para atualizar o romance, edite os capítulos em [obra](obra) e execute `python obra/edicao.py --epub` com o Pandoc instalado. O teste `book.py` compara cada parágrafo com as três edições.
 
 O teste do leitor simula 1280 × 800, 390 × 844, 320 × 568 e 844 × 390. O teste de layout verifica 16 tamanhos de tela com a fita ativa. O teste de áudio mede o sinal enviado à saída do navegador, inclusive ao silenciar a música e os efeitos. A variável opcional `CHROMIUM` aceita o caminho para um executável instalado.
 

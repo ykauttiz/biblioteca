@@ -1,15 +1,30 @@
 "use strict";
 /* Offline shell: network-first pages, versioned static cache, music cached on demand. */
-const CACHE = "biblioteca-offline-2026-12-26-viagem1";
+const CACHE = "biblioteca-offline-2026-12-26-volumes2";
 const MEDIA = "biblioteca-media-v1";
 const FILES=[
-  "atlas.js?v=1", "atlas.css?v=1", "motion.css?v=1",
+  "ensaio/index.html",
+  "ensaio/livro.css?v=1",
+  "ensaio/livro.js?v=1",
+  "ensaio/capa.jpg",
+  "ensaio/e-se-couber-mais.epub",
+  "ensaio/fig0.jpg",
+  "ensaio/fig1.jpg",
+  "ensaio/fig2.jpg",
+  "ensaio/fig3.jpg",
+  "ensaio/fig4.jpg",
+  "ensaio/fig5.jpg",
+  "ensaio/fig6.jpg",
+  "ensaio/fig7.jpg",
+
+  "atlas.js?v=1", "atlas.css?v=1", "motion.css?v=2",
   "storage.js?v=4",
   "index.html",
   "leitura.html",
   "obra/capa.jpg",
   "obra/o-lado-das-setas.epub",
   "assets/marca.svg",
+  "assets/selo.png",
   "assets/author.jpg",
   "assets/cormorant-garamond-latin-500-normal.woff2",
   "style.css?v=editorial-7",
@@ -19,8 +34,8 @@ const FILES=[
   "preferences.js?v=leitor-6",
   "sound.js",
   "livro.css?v=editorial-7",
-  "obra.js?v=edicao-ampliada-1",
-  "app.js?v=viagem1",
+  "obra.js?v=final-2",
+  "app.js?v=volumes2",
   "controls.js?v=leitor-9",
   "caderno.css?v=6",
   "caderno.js?v=backup-10",
@@ -39,7 +54,7 @@ const FILES=[
   "assets/caveat-latin-500-normal.woff2",
   "assets/cormorant-garamond-latin-500-italic.woff2",
   "assets/manrope-latin-500-normal.woff2",
-  "offline.js?v=3"
+  "offline.js?v=4"
 ];
 const scoped = (p) => new URL(p, self.registration.scope).href;
 
@@ -71,6 +86,7 @@ self.addEventListener("message", (event) => {
 function pageFor(pathname) {
   const base = new URL(self.registration.scope).pathname;
   if (pathname === base || pathname === base + "index.html") return "index.html";
+  if (pathname === base + "ensaio/" || pathname === base + "ensaio/index.html") return "ensaio/index.html";
   if (pathname === base + "leitura.html") return "leitura.html";
   return null;
 }

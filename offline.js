@@ -3,6 +3,7 @@
   /* Offline reading controls: registration, update prompt and connection status. */
   if (!("serviceWorker" in navigator) || !isSecureContext || location.protocol === "file:") return;
 
+  const workerURL = new URL("sw.js", document.currentScript.src);
   const status = document.createElement("div");
   status.id = "offline-status";
   status.setAttribute("role", "status");
@@ -135,7 +136,7 @@
       state.caching = true;
       notify();
       try {
-        registration = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
+        registration = await navigator.serviceWorker.register(workerURL, { updateViaCache: "none" });
         watchInstall(registration);
         registration.addEventListener("updatefound", () => watchInstall(registration));
         if (!registration.installing && !registration.waiting) {

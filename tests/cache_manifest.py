@@ -9,8 +9,9 @@ class Assets(HTMLParser):
         attrs=dict(attrs)
         value=attrs.get("src") if tag in ("script","img") else attrs.get("href") if tag=="link" else None
         if value and not value.startswith(("#","http:","https:","data:","//")):
-            assert value in files, f"Missing offline asset: {value}"
-for name in ("index.html","leitura.html"):
+            full=(root/Path(name).parent/value).resolve().relative_to(root).as_posix()
+            assert full in files, f"Missing offline asset: {value}"
+for name in ("index.html","leitura.html","ensaio/index.html"):
     Assets().feed((root/name).read_text())
 for css in [p for p in files if p.split("?")[0].endswith(".css")]:
     path=root/css.split("?")[0]

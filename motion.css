@@ -1,6 +1,6 @@
 /* A mesma arte na estante, em movimento e na primeira folha. */
 #volume .cover, #reader #pages [data-page="0"] .cover {
-  background: url(assets/cloth.svg), url(assets/estrada.svg) center/100% 100%;
+  background: url(obra/capa.jpg) center/100% 100%;
   color: #ffedcb;
 }
 #volume .cover::before {
@@ -56,3 +56,23 @@
 }
 #reader #pages h2 {position:relative}
 @keyframes chapter-rule {from {transform:scaleX(0)}}
+/* Duas edições, cada qual com a mesma capa na estante e no leitor. */
+#volume .cover :is(small,em,.genre),#reader #pages [data-page="0"] .cover :is(small,em,.genre),.author-book-cover > * {display:none}
+#reader #pages .face.board[data-page="0"]>.cover,.author-book .author-book-cover {
+  background: url(obra/capa.jpg) center/100% 100%;
+}
+#reader #pages .face.board .reverse-cover {
+  background:linear-gradient(120deg,#35171b,#8a2116);color:#fff1d2;
+}
+#essay {display:block;position:relative;align-self:end;flex:none;aspect-ratio:2/3;height:100%;z-index:3;perspective:720px}
+#essay img {display:block;width:100%;height:100%;border-radius:3px 6px 6px 3px;box-shadow:0 5px 15px #040815b3}
+#essay:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#080c33aa,#fff2 4%,#0002 7%,transparent 10%);pointer-events:none}
+#essay:focus-visible {outline:2px solid var(--gold);outline-offset:3px}
+.featured :is(#essay,#volume){max-height:39vw}
+@media(max-width:600px){.case .featured{gap:8px}}
+@media(prefers-reduced-motion:no-preference){
+ :root:not([data-motion=reduced]) #essay img{transition:transform .44s ease}
+ :root:not([data-motion=reduced]) #essay:is(:hover,:focus-visible) img{transform:translateY(-5%) rotateY(-9deg)}
+ :root:not([data-motion=reduced]) .ready #essay{animation: essayIn .76s .35s backwards}
+}
+@keyframes essayIn{from{opacity:0;transform:translateY(10px) rotate(-4deg)}}

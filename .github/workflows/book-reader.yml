@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - 'obra/**'
+      - 'ensaio/**'
       - 'assets/**'
       - '*.js'
       - '*.css'
@@ -35,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [reader, edge_cases, cover_regression, preferences, layout, audio, caderno, continuous, offline, atlas, motion, guided]
+        test: [reader, edge_cases, cover_regression, preferences, layout, audio, caderno, continuous, offline, atlas, motion, guided, essay]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
