@@ -1,0 +1,58 @@
+/* A mesma arte na estante, em movimento e na primeira folha. */
+#volume .cover, #reader #pages [data-page="0"] .cover {
+  background: url(assets/cloth.svg), url(assets/estrada.svg) center/100% 100%;
+  color: #ffedcb;
+}
+#volume .cover::before {
+  background: linear-gradient(90deg,#080e1e,#445065 30%,#151729 48%,#fff3 56%,#0b0f1b88 62%,transparent);
+}
+#volume .cover em, #reader #pages [data-page="0"] .cover em {
+  top: 14%;
+  font: 500 20cqw/.88 Book,Georgia,serif;
+  color: #ffedcb;
+  letter-spacing: -.055em;
+  text-shadow: 0 2px 8px #14203677;
+}
+#volume .cover em i, #reader #pages [data-page="0"] .cover em i {
+  font: italic 500 21.7cqw/.87 Book,Georgia,serif;
+  color: #ffddae;
+  letter-spacing: -.065em;
+}
+#volume .cover small, #reader #pages [data-page="0"] .cover small {
+  top: 6%;
+  font: 500 4.7cqw Sans;
+  letter-spacing: .24em;
+  color: #ffe3b9;
+}
+#reader.closing-book { pointer-events: none }
+#reader[open].closing-book > :not(#stage) {
+  animation: none;
+  opacity: 0;
+  transition: opacity .18s;
+}
+#reader[open].returning-book::before,
+:root #reader[open].returning-book::backdrop {
+  animation: shelf-reveal .49s ease-in-out both;
+}
+@keyframes shelf-reveal {
+  from {opacity:1}
+  to {opacity:0}
+}
+/* Ligar a luz do papel sem apagar o texto no fim de cada virada. */
+:root #reader #pages.turned .face.board,
+:root #reader #pages.turned .face.paper article > div {animation:none}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-motion="reduced"],[data-quality="low"]) #reader #pages.turned:not([aria-busy]) h2::after {
+    content:"";
+    position:absolute;
+    left: 0;
+    bottom: -.25em;
+    width: 1.5em;
+    height: 1px;
+    background: var(--accent);
+    transform-origin: left;
+    animation: chapter-rule .52s ease-out both;
+  }
+}
+#reader #pages h2 {position:relative}
+@keyframes chapter-rule {from {transform:scaleX(0)}}

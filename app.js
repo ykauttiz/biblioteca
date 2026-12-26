@@ -49,6 +49,8 @@ const content = [
 ];
 // A cancelled turn must also keep the position within a long page.
 const offsets = new Map();
+// A scroll event queued before PageDown must not reclaim the previous column.
+const settledOffsets = new WeakMap();
 function rememberScroll() {
   for (const el of pages.querySelectorAll(".face article"))
     offsets.set(Number(el.parentElement.dataset.page), el.scrollTop);
@@ -155,7 +157,7 @@ function setBookmark(value) {
   return bookmark;
 }
 addEventListener("storage", (event) => {
-  if (event.key !== key) return;
+  if (event.key !== key && event.key !== null) return;
   let next = Number(event.newValue) || 0;
   if (!Number.isInteger(next) || next < 1 || next > leaves.length) next = 0;
   if (next === bookmark) return;
@@ -189,7 +191,7 @@ let position = 0,
   pointer = null,
   pending = null,
   flight = null,
-  coverFlip = null;
+  closing = false;
 let readerClean = true;
 let openingTarget = 1;
 function spread(n) {
@@ -233,7 +235,13 @@ function face(n, side) {
     };
     article.onscroll = () => {
       track();
-      if (!motion && !opening && reader.open && pair(position).includes(n)) { focusPage=n; document.dispatchEvent(new Event("biblioteca-scroll")); }
+      if (!article.isConnected || settledOffsets.get(article) === article.scrollTop) return;
+      settledOffsets.delete(article);
+      if (!motion && !opening && !closing && reader.open && pair(position).includes(n)) {
+        focusPage = n;
+        syncMark();
+        document.dispatchEvent(new Event("biblioteca-scroll"));
+      }
     };
     track();
   }
@@ -296,9 +304,15 @@ function syncRibbon(sheet) {
     } else if (!marked) ribbon?.remove();
   }
 }
+function syncMark() {
+  const marked = bookmark > 0 && bookmark === focusPage;
+  const mark = $("#mark");
+  mark.setAttribute("aria-pressed", marked);
+  mark.title = marked ? "Remover marcador" : "Marcar página";
+  mark.setAttribute("aria-label", mark.title);
+}
 function update() {
   const indices = pair(position).filter((n) => n !== null);
-  const marked = bookmark > 0 && indices.includes(bookmark);
   $("#index-open").disabled = opening;
   const progress = position === last ? 1 : Math.max(...indices) / leaves.length;
   $("#index-open").style.setProperty("--read", (progress * 100) + "%");
@@ -312,12 +326,7 @@ function update() {
         : indices.join(" – ") + " / " + leaves.length;
   $("#index-open").setAttribute("aria-label","Abrir índice de páginas · " + $("output").textContent);
   $("#mark").disabled = opening || position === 0 || position === last;
-  $("#mark").setAttribute("aria-pressed", marked);
-  $("#mark").setAttribute(
-    "aria-label",
-    marked ? "Remover marcador" : "Marcar página",
-  );
-  $("#mark").title = $("#mark").getAttribute("aria-label");
+  syncMark();
   $("#restart").hidden = bookmark === 0 || position === 0;
   $("#restart").disabled = opening;
   volume.classList.toggle("marked", bookmark > 0);
@@ -329,7 +338,7 @@ function update() {
   document.dispatchEvent(new Event("biblioteca-position"));
 }
 $("#mark").onclick = () => {
-  if (motion || pointer || opening) return;
+  if (motion || pointer || opening || closing) return;
   // Só desmarca quando a fita está exatamente na página em foco.
   const visible = pair(position).filter((n) => n !== null);
   const target = visible.includes(focusPage) ? focusPage : visible[0];
@@ -347,14 +356,10 @@ $("#mark").onclick = () => {
   }
 };
 $("#restart").onclick = () => {
-  if (opening || pointer || motion || position === 0) return;
-  offsets.clear();
-  position = focusPage = 0;
-  draw(0);
-  update();
-  $("#next").focus({ preventScroll: true });
-  $("#hint").textContent = "Capa · Seu marcador foi mantido";
-  sound("place");
+  if (opening || closing || pointer || motion || position === 0) return;
+  begin(0);
+  motion.restart = true;
+  settle(true);
 };
 const menu = $("#page-index");
 $("#dedication").textContent=edition.dedication;
@@ -362,7 +367,7 @@ $("#notice").textContent=edition.notice;
 function jumpTo(page) {
   if (!Number.isInteger(page) || page<1 || page>leaves.length) return;
   if (menu.open) menu.close();
-  if (!reader.open || opening || pointer || motion) return;
+  if (!reader.open || closing || opening || pointer || motion) return;
   const target = spread(page);
   if (target === position) {
     focusPage = page;
@@ -381,7 +386,7 @@ $("#jump").onsubmit = event => {
   jumpTo($("#folio").valueAsNumber);
 };
 $("#index-open").onclick = () => {
-  if (opening || pointer || motion) return;
+  if (opening || closing || pointer || motion) return;
   const entries=[...edition.chapters];
   if (bookmark) entries.unshift([bookmark,"Minha fita"]);
   const links=entries.map(([page,title],i)=>{
@@ -401,14 +406,15 @@ $("#index-open").onclick = () => {
 };
 
 function begin(target, requestedPage = target, fromShelf = false) {
+  clearTimeout(turnTimer);
+  pages.classList.remove("turned");
   rememberScroll();
   const forward = target > position;
   const rigid = [position, target].some(n => n === 0 || n === last);
   let outgoing, incoming;
   pages.replaceChildren();
   if (rigid) {
-    // A cover is a rigid board, not a curled paper leaf. Crossfade whole
-    // spreads so both book ends work on a phone and on a double spread.
+    // The rigid board and its inside face pivot around the same moving spine.
     const make = (n, layer) => pair(n).map((p, i) => {
       const el = face(p, wide.matches && i === 0 ? "--left" : "--right");
       if (el) {
@@ -422,6 +428,7 @@ function begin(target, requestedPage = target, fromShelf = false) {
     const nextFaces = make(target, "rigid-to");
     motion = {target, requestedPage, fromShelf, forward, rigid, previousFaces,
       nextFaces, progress: 0, frame: 0, curl: null};
+    motion.hinge = createHinge(position, target, previousFaces, nextFaces, wide.matches);
     $("#index-open").disabled = $("#mark").disabled = $("#restart").disabled = true;
     pages.setAttribute("aria-busy", "true");
     paint(0);
@@ -453,23 +460,26 @@ function begin(target, requestedPage = target, fromShelf = false) {
     frame: 0,
     curl:null
   };
-  if (!rigid && !reducedMotion()) motion.curl=createFold(motion,wide.matches);
+  if (!reducedMotion()) motion.curl = createFold(motion, wide.matches);
+  for (const sheet of pages.querySelectorAll(".face")) sheet.inert = true;
   $("#index-open").disabled = $("#mark").disabled = $("#restart").disabled = true;
   pages.setAttribute("aria-busy", "true");
   paint(0);
-  sound(rigid ? "hinge" : "lift");
+  sound("lift");
 }
 function paint(t) {
   const m = motion;
   if (!m) return;
   if (m.rigid) {
-    const progress = Math.max(0, Math.min(1, t));
-    m.progress = progress;
-    for (const el of m.previousFaces) el.style.opacity = String(1 - progress);
-    for (const el of m.nextFaces) el.style.opacity = String(progress);
+    m.progress = t;
+    m.hinge(t);
+    if (!m.swept && t >= .48) {
+      m.swept = true;
+      sound("sweep");
+    }
     return;
   }
-  if (!m.rigid && !m.swept && t >= 0.34) {
+  if (!m.swept && t >= 0.34) {
     m.swept = true;
     sound("sweep");
   }
@@ -492,6 +502,12 @@ let turnTimer = 0;
 function finish(commit) {
   if (!motion) return;
   cancelAnimationFrame(motion.frame);
+  if (closing) {
+    motion = null;
+    returnToShelf();
+    return;
+  }
+  const { restart, readingDirection } = motion;
   if (commit) {
     offsets.clear();
     position = motion.target;
@@ -510,6 +526,11 @@ function finish(commit) {
     turnTimer = setTimeout(() => pages.classList.remove("turned"), 540);
   }
   update();
+  if (readingDirection && commit) focusColumn(focusPage, readingDirection);
+  if (restart && commit) {
+    $("#next").focus({ preventScroll: true });
+    $("#hint").textContent = "Capa · Seu marcador foi mantido";
+  }
   const next = pending;
   pending = null;
   if (next !== null) turn(next);
@@ -524,7 +545,7 @@ function settle(commit) {
   }
   // Smooth a short release without stretching a nearly finished drag.
   const distance = Math.abs(to - from);
-  const duration = Math.max(1, (current.rigid ? (current.fromShelf ? 400 : 710) : 560) * prefs.speed / 100 * Math.sqrt(distance));
+  const duration = Math.max(1, (closing ? 445 : current.rigid ? 685 : 560) * prefs.speed / 100 * Math.sqrt(distance));
   const start = performance.now();
   function animate(now) {
     if (motion !== current) return;
@@ -538,7 +559,7 @@ function settle(commit) {
   current.frame = requestAnimationFrame(animate);
 }
 function turn(forward) {
-  if (!reader.open || opening || pointer) return;
+  if (!reader.open || opening || closing || pointer) return;
   if (motion) {
     pending = forward;
     return;
@@ -550,7 +571,7 @@ function turn(forward) {
 }
 // A tap uses the visible page. For one-page layouts the drag direction wins over the starting side.
 pages.onpointerdown = (e) => {
-  if (opening || motion || pointer || !e.isPrimary || e.button !== 0) return;
+  if (opening || closing || motion || pointer || !e.isPrimary || e.button !== 0) return;
   const page = e.target.closest(".face");
   if (!page || !reader.open) return;
   const article = e.target.closest("article");
@@ -633,15 +654,54 @@ pages.onpointerup =
 $("#prev").onclick = () => turn(false);
 $("#next").onclick = () => turn(true);
 const coarsePointer = matchMedia("(pointer: coarse)");
+// Page Down and Page Up follow the text, including the second half of a spread.
+function column(n) {
+  return pages.querySelector('[data-page="' + n + '"] article');
+}
+function focusColumn(n, direction) {
+  const article = column(n);
+  if (!article) return;
+  const previous = column(focusPage);
+  if (previous && previous !== article) settledOffsets.set(previous, previous.scrollTop);
+  focusPage = n;
+  article.focus({preventScroll:true});
+  article.scrollTop = direction > 0 ? 0 : article.scrollHeight;
+  syncMark();
+  document.dispatchEvent(new Event("biblioteca-scroll"));
+}
+function readScreen(direction) {
+  if (motion || pointer || opening || closing) return;
+  const article = column(focusPage);
+  if (!article) return turn(direction > 0);
+  const remaining = direction === 1
+    ? article.scrollHeight - article.clientHeight - article.scrollTop
+    : article.scrollTop;
+  if (remaining > 1) {
+    article.focus({preventScroll:true});
+    article.scrollTop += direction * Math.round(article.clientHeight * .85);
+    return;
+  }
+  const next = focusPage + direction;
+  if (pair(position).includes(next)) return focusColumn(next, direction);
+  begin(spread(next), next);
+  motion.readingDirection = direction;
+  settle(true);
+}
 reader.onkeydown = (e) => {
-  if (document.querySelector("#desk")?.open || menu.open || document.querySelector("#preferences")?.open) return;
+  if (closing || document.querySelector("#desk")?.open || menu.open || document.querySelector("#preferences")?.open) return;
   if (e.target.closest("input,select,textarea")) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "PageDown" || e.key === "PageUp") {
+    e.preventDefault();
+    if (!e.repeat) readScreen(e.key === "PageDown" ? 1 : -1);
+    return;
+  }
   if (["ArrowRight", "ArrowLeft"].includes(e.key)) {
     e.preventDefault();
     if (!e.repeat) turn(e.key === "ArrowRight");
     return;
   }
-  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.repeat) return;
   const shortcut = e.key.toLowerCase();
   if (shortcut === "m") { e.preventDefault(); $("#mark").click(); }
   else if (shortcut === "f") { e.preventDefault(); $("#focus-toggle").click(); }
@@ -664,16 +724,14 @@ function stop() {
     flight.cancel();
   }
   flight = null;
-  if (coverFlip) {
-    coverFlip.onfinish = null;
-    coverFlip.cancel();
-  }
-  coverFlip = null;
+  clearTimeout(turnTimer);
+  pages.classList.remove("turned");
   opening = false;
   reader.classList.remove("opening-book");
 }
 function reset() {
   if (!reader.open) return;
+  if (closing) return completeClose();
   if (!motion) rememberScroll();
   const desired = opening ? openingTarget : motion?.fromShelf ? motion.requestedPage : position === 0 || position === last ? position : focusPage;
   stop();
@@ -684,7 +742,7 @@ function reset() {
 }
 wide.addEventListener("change", reset);
 function interruptGesture() {
-  if (pointer || motion || opening) reset();
+  if (pointer || motion || opening || closing) reset();
 }
 window.addEventListener("blur", interruptGesture);
 document.addEventListener("visibilitychange", () => {
@@ -695,18 +753,31 @@ const observeStage = new ResizeObserver(([entry]) => {
   const { width, height } = entry.contentRect;
   if (!width || !height) { stageSize = null; return; }
   const next = [Math.round(width), Math.round(height)].join("×");
-  if (stageSize && next !== stageSize && (motion || pointer || opening)) reset();
+  if (stageSize && next !== stageSize) {
+    // Closing the dialog changes the observed box. Defer that write so the
+    // observer can finish delivery before returning focus to the shelf.
+    if (closing) {
+      const active = flight || motion;
+      requestAnimationFrame(() => {
+        if (closing && active === (flight || motion)) completeClose();
+      });
+    } else if (motion || pointer || opening) reset();
+  }
   stageSize = next;
 });
 observeStage.observe(stage);
 function refreshMotionPreference() {
-  if (reader.open && reducedMotion() && (motion || opening || pointer)) reset();
+  if (reader.open && reducedMotion() && (motion || opening || pointer || closing)) reset();
 }
 motionMedia.addEventListener("change", refreshMotionPreference);
 reader.addEventListener("reading-settings", refreshMotionPreference);
 function cleanupClosedReader() {
   if (reader.open || readerClean) return;
   readerClean = true;
+  closing = false;
+  reader.classList.remove("closing-book", "returning-book");
+  reader.inert = false;
+  reader.querySelector(".open-bloom")?.getAnimations().forEach(a => a.cancel());
   stop();
   offsets.clear();
   if (menu.open) menu.close();
@@ -722,18 +793,64 @@ function cleanupClosedReader() {
   sound("place");
   replayRibbon();
   volume.focus({preventScroll: true});
+  requestAnimationFrame(() => {
+    if (!reader.open && document.activeElement === document.body) volume.focus({preventScroll: true});
+  });
+}
+function completeClose() {
+  if (reader.open) reader.close();
+  cleanupClosedReader();
+}
+function returnToShelf() {
+  draw(0);
+  const board = pages.firstElementChild;
+  const start = board.getBoundingClientRect();
+  const end = volume.querySelector(".cover").getBoundingClientRect();
+  if (!start.width || !end.width || !start.height || !end.height) return completeClose();
+  const x = end.x + end.width / 2 - start.x - start.width / 2;
+  const y = end.y + end.height / 2 - start.y - start.height / 2;
+  const sx = end.width / start.width, sy = end.height / start.height;
+  reader.classList.add("returning-book");
+  flight = board.animate([
+    {transform:"none"},
+    {transform:`translate(${x*.32}px,${y*.30-start.height*.06}px) scale(.83) rotateY(-18deg) rotateZ(-2deg)`,offset:.34},
+    {transform:`translate(${x}px,${y-end.height*.06}px) scale(${sx*1.04},${sy*1.04}) rotateY(-6deg)`,offset:.84},
+    {transform:`translate(${x}px,${y}px) scale(${sx},${sy})`}
+  ], {duration:510, easing:"cubic-bezier(.36,.02,.2,1)", fill:"both"});
+  const returning = flight;
+  returning.onfinish = () => {
+    if (closing && returning === flight) completeClose();
+  };
 }
 function closeReader() {
-  if (!reader.open) return;
+  if (!reader.open || closing) return;
   document.dispatchEvent(new Event("biblioteca-closing"));
+  const interrupted = !!motion;
+  const lifting = opening && flight;
+  closing = true;
+  reader.inert = true;
+  reader.classList.add("closing-book");
+  if (reducedMotion() || document.hidden || !pages.animate) return completeClose();
+  if (lifting) {
+    // Retoma do ponto exato em que o leitor desistiu de abrir.
+    reader.classList.add("returning-book");
+    flight.onfinish = () => { if (closing && flight === lifting) completeClose(); };
+    flight.reverse();
+    return;
+  }
   stop();
-  reader.close();
-  cleanupClosedReader();
+  if (interrupted) draw(position);
+  if (position === 0) returnToShelf();
+  else {
+    begin(0);
+    settle(true);
+  }
 }
 $(".back").onclick = closeReader;
 reader.onclose = cleanupClosedReader;
 function openReader(requestedPage) {
-  if (reader.open || opening) return;
+  if (reader.open) return;
+  if (!readerClean) cleanupClosedReader();
   dismiss();
   stop();
   openingTarget = Number.isInteger(requestedPage) && requestedPage >= 1 && requestedPage <= leaves.length ? requestedPage : bookmark || 1;
@@ -761,39 +878,10 @@ function openReader(requestedPage) {
     opening = false;
     reader.classList.remove("opening-book");
     const desired = openingTarget;
-    const coverFace = pages.firstElementChild;
     begin(spread(desired), desired, true);
-    const openingTurn = motion;
-    if (!coverFace || !openingTurn || reducedMotion()) {
-      settle(true);
-      return;
-    }
-    // O livro pego na estante agora abre: a página já está embaixo e a capa gira pela lombada.
-    paint(1);
-    coverFace.removeAttribute("style");
-    coverFace.classList.add("open-cover");
-    coverFace.setAttribute("aria-hidden", "true");
-    coverFace.inert = true;
-    pages.append(coverFace);
-    coverFlip = coverFace.animate(
-      [
-        { transform: "rotateY(0deg)", opacity: 1, filter: "brightness(1)", offset: 0 },
-        { transform: "rotateY(-16deg)", opacity: 1, filter: "brightness(0.95)", offset: 0.18 },
-        { transform: "rotateY(-62deg)", opacity: 1, filter: "brightness(0.78)", offset: 0.52 },
-        { transform: "rotateY(-94deg)", opacity: 1, filter: "brightness(0.6)", offset: 0.84 },
-        { transform: "rotateY(-106deg)", opacity: 0, filter: "brightness(0.56)", offset: 1 },
-      ],
-      { duration: 720, easing: "cubic-bezier(.36,.03,.22,1)", fill: "both" },
-    );
-    const activeFlip = coverFlip;
-    coverFlip.onfinish = () => {
-      if (coverFlip !== activeFlip) return;
-      coverFlip = null;
-      if (motion === openingTurn) finish(true);
-    };
-    sound("sweep");
+    settle(true);
   }
-  if (reducedMotion()) {
+  if (reducedMotion() || !pages.animate || !from.width || !box.width) {
     reveal();
     return;
   }

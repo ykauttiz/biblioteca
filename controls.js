@@ -376,17 +376,18 @@ function save(k, v) {
   prefs[k] = v;
   let saved = true;
   try {
-    saved = BibliotecaStorage.merge(prefKey, { [k]: v });
+    // Persist all migrated values when creating the modern settings record.
+    saved = BibliotecaStorage.merge(prefKey, BibliotecaStorage.read(prefKey) ? { [k]: v } : prefs);
   } catch {
     saved = false;
   }
   if (k === "paper" || k === "size") {
     try {
       const mapped = BibliotecaStorage.continuousPreferences(prefs);
-      BibliotecaStorage.merge(
+      saved = BibliotecaStorage.merge(
         BibliotecaStorage.keys.continuous,
         k === "paper" ? { theme: mapped.theme } : { size: mapped.size },
-      );
+      ) && saved;
     } catch {
       saved = false;
     }
@@ -396,18 +397,8 @@ function save(k, v) {
   announceSave(saved);
 }
 addEventListener("storage", (e) => {
-  if (e.key !== prefKey) return;
-  const current = BibliotecaStorage.read(prefKey);
-  if (!current) {
-    Object.assign(prefs, defaults);
-  } else {
-    for (const k of Object.keys(defaults))
-      if (typeof current[k] === typeof defaults[k]) prefs[k] = current[k];
-    if (!Number.isFinite(prefs.size)) prefs.size = defaults.size;
-    prefs.size = Math.max(80, Math.min(155, prefs.size));
-    if (!["ivory", "white", "dark"].includes(prefs.paper))
-      prefs.paper = defaults.paper;
-  }
+  if (e.key !== prefKey && e.key !== null && e.key !== BibliotecaStorage.keys.legacySettings) return;
+  Object.assign(prefs, loadPreferences());
   apply();
   if (panel.open) renderControls();
   announceSave(true);
@@ -423,10 +414,10 @@ $("#defaults").onclick = () => {
     cleared = false;
   }
   try {
-    BibliotecaStorage.merge(
+    cleared = BibliotecaStorage.merge(
       BibliotecaStorage.keys.continuous,
       BibliotecaStorage.continuousPreferences(defaults),
-    );
+    ) && cleared;
   } catch {
     cleared = false;
   }

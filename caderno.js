@@ -22,7 +22,7 @@
   const clueKey = storage.keys.clues;
   const clueRows = typeof stories !== "undefined" ? stories : [];
   const totalClues = clueRows.reduce((sum, row) => sum + row.length, 0);
-  const clueOf = n => clueRows[n % 4]?.[Math.floor(n / 4)] || "";
+  const clueOf = n => typeof clue === "function" ? clue(n) || "" : "";
   function readClues() {
     try {
       const raw = JSON.parse(localStorage.getItem(clueKey));
@@ -61,13 +61,30 @@
     }
     return clean;
   }
-  try { const saved=localStorage.getItem(key); if(saved) state=validate(JSON.parse(saved)); }
+  // Compare against the snapshot we actually read. A hidden tab must never
+  // overwrite a newer notebook merely because the reader is being closed.
+  let snapshot=null;
+  try {
+    const saved=localStorage.getItem(key);
+    if(saved) state=validate(JSON.parse(saved));
+    snapshot=saved;
+  }
   catch { storageAvailable=false; }
   function status(message){el("desk-status").textContent=message;}
   let restoring=false;
-  function persist(){
+  function persist(automatic=false){
     if(restoring)return true;
-    try { localStorage.setItem(key, JSON.stringify(state)); storageAvailable=true; }
+    try {
+      const serialized=JSON.stringify(state);
+      if(localStorage.getItem(key)!==snapshot){
+        if(automatic)reloadNotebook();
+        else storageAvailable=false;
+        return false;
+      }
+      if(serialized!==snapshot)localStorage.setItem(key,serialized);
+      snapshot=serialized;
+      storageAvailable=true;
+    }
     catch { storageAvailable=false; }
     return storageAvailable;
   }
@@ -83,15 +100,15 @@
     }
     state.progress={page,anchor:anchorFor(page),fraction};
     if(!state.visited.includes(page))state.visited.push(page);
-    if(save)persist();
+    if(save)persist(true);
     const anchor=anchorFor(page);if(!restoring&&share&&!document.hidden)storage.publish({source:"interactive",anchor,updated:Date.now()});
   }
   document.addEventListener("biblioteca-position",()=>{clearTimeout(scrollTimer);if(!desk.open)pausedCapture=false;capture();});
-  document.addEventListener("biblioteca-scroll",()=>{if(!desk.open)pausedCapture=false;capture(null,false);clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>persist(),250);});
-  document.addEventListener("biblioteca-closing",()=>{clearTimeout(scrollTimer);capture(null,true,false);persist();pendingRestore=null;});
-  reader.addEventListener("close",()=>{clearTimeout(scrollTimer);persist();pendingRestore=null;});
+  document.addEventListener("biblioteca-scroll",()=>{if(!desk.open)pausedCapture=false;capture(null,false);clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>persist(true),250);});
+  document.addEventListener("biblioteca-closing",()=>{clearTimeout(scrollTimer);if(!pausedCapture)persist(true);pendingRestore=null;});
+  reader.addEventListener("close",()=>{clearTimeout(scrollTimer);if(!pausedCapture)persist(true);pendingRestore=null;});
   // Persist on leaving the page even if the scroll debounce has not fired.
-  addEventListener("pagehide",()=>{clearTimeout(scrollTimer);capture(null,false,false);persist();});
+  addEventListener("pagehide",()=>{clearTimeout(scrollTimer);if(!pausedCapture)persist(true);});
   let pendingRestore=null;
   document.addEventListener("biblioteca-position",()=>{
     if(!pendingRestore || opening || motion || !reader.open || !pair(position).includes(pendingRestore.page))return;
@@ -170,6 +187,7 @@
   }
   function pageLink(page){const url=new URL(location.pathname.replace(/[^/]*$/,""),location.href);url.searchParams.set("pagina",String(page));url.searchParams.set("edicao",editionId);return url.href;}
   function saveNote(text,page){
+    reloadNotebook();
     if(state.notes.length>=500){status("Limite de 500 anotações. Exporte o caderno.");return false;}
     let id=1;const ids=new Set(state.notes.map(n=>n.id));while(ids.has(id))id++;
     state.notes.push({id,page,anchor:anchorFor(page),text:text.slice(0,2000)});
@@ -180,14 +198,14 @@
     const mark=document.createElement("mark");mark.textContent=text.slice(at,at+q.length);
     node.replaceChildren(document.createTextNode(text.slice(0,at)),mark,document.createTextNode(text.slice(at+q.length)));
   }
-  function search(){
+  function search(limit=40){
     const q=normalize(el("desk-query").value.trim());
     const results=el("desk-results");results.replaceChildren();
     if(q.length<2){el("desk-count").textContent="Digite pelo menos duas letras.";return;}
     let matches=0;
     pageText.forEach((p,i)=>{
       if(!p.normalized.includes(q))return;
-      matches++;if(matches>40)return;
+      matches++;if(matches>limit)return;
       const para=p.paragraphs.find(t=>normalize(t).includes(q)) || p.text;
       const at=normalize(para).indexOf(q),start=Math.max(0,at-65);
       const end=Math.max(start+180,at+q.length+70);
@@ -198,18 +216,72 @@
       actions.append(button("Abrir página",()=>go(i+1),"open","primary"),button("Copiar trecho",()=>copyText("“"+snippet+"” — Kauê Igor, O lado das setas, pág. "+(i+1)),"copy"),button("Guardar trecho",()=>saveNote("“"+snippet+"”",i+1),"save"),button("Copiar link",()=>copyText(pageLink(i+1),"Link da página copiado."),"link"));
       item.append(actions);results.append(item);
     });
-    el("desk-count").textContent=matches?(matches===1?"1 página encontrada":matches+" páginas encontradas")+(matches>40?" · mostrando as primeiras 40":""):"Nenhuma página encontrada.";
+    el("desk-count").textContent=matches?(matches===1?"1 página encontrada":matches+" páginas encontradas")+(matches>limit?" · mostrando "+limit:""):"Nenhuma página encontrada.";
+    if(matches>limit){
+      const more=document.createElement("div");
+      more.className="desk-actions";
+      more.append(button("Ver mais resultados",()=>{
+        search(limit+40);
+        results.children[limit]?.querySelector("button")?.focus();
+      },"open"));
+      results.append(more);
+    }
+  }
+  const filter=document.createElement("input");
+  filter.type="search";
+  filter.id="desk-note-filter";
+  filter.placeholder="Buscar nas anotações…";
+  filter.setAttribute("aria-label","Buscar nas anotações");
+  filter.addEventListener("input",notes);
+  const field=document.createElement("div");
+  field.className="desk-field";
+  field.append(filter);
+  const undo=document.createElement("div");
+  undo.className="desk-actions";
+  el("desk-note-list").before(undo,field);
+  function removeNote(n){
+    if(!confirm("Excluir esta anotação?"))return;
+    reloadNotebook();
+    if(!state.notes.includes(n)){
+      status("O caderno mudou em outra aba. Confira a anotação antes de excluir.");
+      return;
+    }
+    const index=state.notes.indexOf(n);
+    state.notes.splice(index,1);
+    if(editing===n.id)resetEdit();
+    const saved=persist();
+    notes();summary();
+    status(saved?"Anotação excluída.":"Anotação excluída apenas nesta sessão.");
+    undo.replaceChildren(button("Desfazer exclusão",()=>{
+      if(state.notes.length>=500){status("Limite de 500 anotações.");return;}
+      const ids=new Set(state.notes.map(note=>note.id));
+      let id=n.id;
+      while(ids.has(id))id=id===Number.MAX_SAFE_INTEGER?1:id+1;
+      state.notes.splice(index,0,{...n,id});
+      undo.replaceChildren();
+      filter.value="";
+      const ok=persist();
+      notes();summary();
+      status(ok?"Anotação recuperada.":"Anotação recuperada apenas nesta sessão.");
+    },"save"));
   }
   function notes(){
     const list=el("desk-note-list");list.replaceChildren();
     if(!state.notes.length){const p=document.createElement("p");p.textContent="Nenhuma anotação guardada.";list.append(p);return;}
+    const q=normalize(filter.value.trim());
     for(const n of [...state.notes].reverse()){
+      if(q&&!normalize(n.text).includes(q))continue;
       const item=card(n.page?"Página "+n.page:"Anotação sem página nesta edição",n.text,"save");
       const actions=document.createElement("div");actions.className="desk-actions";
       if(validPage(n.page))actions.append(button("Abrir página",()=>go(n.page),"open","primary"),button("Copiar link",()=>copyText(pageLink(n.page),"Link da página copiado."),"link"));
-      actions.append(button("Editar",()=>{el("desk-note").value=n.text;editing=n.id;setSaveLabel("Salvar alteração");saveDraft();el("desk-note").focus();},"edit"),button("Excluir",()=>{if(!confirm("Excluir esta anotação?"))return;state.notes=state.notes.filter(x=>x.id!==n.id);if(editing===n.id)resetEdit();persist();notes();summary();status("Anotação excluída.");},"trash","danger"));
+      if(q)highlight(item.querySelector("p"),n.text,q);
+      actions.append(button("Editar",()=>{
+        const draft=el("desk-note");
+        if(draft.value.trim()&&draft.value!==n.text&&!confirm("Substituir o rascunho atual?"))return;
+        draft.value=n.text;editing=n.id;setSaveLabel("Salvar alteração");saveDraft();el("desk-note").focus();},"edit"),button("Excluir",()=>removeNote(n),"trash","danger"));
       item.append(actions);list.append(item);
     }
+    if(!list.children.length)list.textContent="Nenhuma anotação encontrada.";
   }
   let editing=null;
   const draftKey=key+"-draft";
@@ -217,7 +289,36 @@
   function saveDraft(){if(restoring)return;try{const text=el("desk-note").value.slice(0,2000);if(!text && editing===null)localStorage.removeItem(draftKey);else localStorage.setItem(draftKey,JSON.stringify({text,editing}));}catch{status("Não foi possível salvar o rascunho neste navegador.");}}
   try{const draft=JSON.parse(localStorage.getItem(draftKey));if(typeof draft?.text==="string"){el("desk-note").value=draft.text.slice(0,2000);editing=state.notes.some(n=>n.id===draft.editing)?draft.editing:null;if(editing!==null)setSaveLabel("Salvar alteração");}}catch{}
   el("desk-note").addEventListener("input",saveDraft);
-  addEventListener("pagehide",saveDraft);
+  // Input is synchronous. Replaying a draft on pagehide erased drafts in other tabs.
+  function reloadNotebook(){
+    if(restoring||!storageAvailable)return;
+    try{
+      const raw=localStorage.getItem(key);
+      if(raw===snapshot)return;
+      const next=raw?validate(JSON.parse(raw)):empty();
+      const changed=JSON.stringify(next.notes)!==JSON.stringify(state.notes);
+      const current=state.notes.find(n=>n.id===editing);
+      if(current&&!next.notes.some(n=>n.id===editing&&n.text===current.text&&n.page===current.page)){
+        editing=null;
+        setSaveLabel("Guardar anotação");
+        if(desk.open)status("A nota mudou em outra aba. Guarde este rascunho como nova anotação.");
+      }
+      state=next;
+      snapshot=raw;
+      clearTimeout(scrollTimer);
+      pausedCapture=true;
+      if(changed)undo.replaceChildren();
+      if(desk.open){
+        summary();
+        if(changed&&!el("desk-notes").hidden)notes();
+      }
+    }catch{storageAvailable=false;}
+  }
+  addEventListener("storage",e=>{
+    if(e.key===key||e.key===null)reloadNotebook();
+    if(desk.open&&e.key===storage.keys.progress)summary();
+  });
+  addEventListener("pageshow",reloadNotebook);
   function resetEdit(){editing=null;el("desk-note").value="";setSaveLabel("Guardar anotação");saveDraft();}
   function clues(){
     const found=[...new Set(readClues())].sort((a,b)=>a-b);
@@ -227,7 +328,7 @@
     el("desk-clues-clear").hidden=!found.length;
     if(!found.length){const p=document.createElement("p");p.textContent="Nenhuma pista ainda. Toque em uma lombada cinzenta da estante.";list.append(p);return;}
     for(const n of [...found].reverse()){
-      const item=card("Pista "+(n+1)+" · Prateleira "+["superior","de destaque","inferior","rara"][n%4],clueOf(n),"star");
+      const item=card("Pista "+(n+1),clueOf(n),"star");
       const actions=document.createElement("div");actions.className="desk-actions";
       actions.append(button("Copiar pista",()=>copyText("“"+clueOf(n)+"” — Biblioteca de Kauê Igor","Pista copiada."),"copy"));
       item.append(actions);list.append(item);
@@ -266,10 +367,12 @@
   el("desk-open").addEventListener("click",open);
   el("desk-from-reader").addEventListener("click",open);
   desk.querySelectorAll("[data-desk-tab]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.deskTab)));
-  el("desk-query").addEventListener("input",search);
+  el("desk-query").addEventListener("input",()=>search());
   el("desk-resume").addEventListener("click",()=>{const p=sharedPage();go(p||state.progress?.page||1,p?0:state.progress?.fraction||0);});
   el("desk-save").addEventListener("click",()=>{
     const text=el("desk-note").value.trim();if(!text){status("Escreva uma anotação primeiro.");return;}
+    filter.value="";
+    reloadNotebook();
     const existing=state.notes.find(n=>n.id===editing);
     if(existing)existing.text=text;
     else{const page=currentPage()||state.progress?.page||1;if(!saveNote(text,page))return;}
@@ -294,7 +397,26 @@
       const backup=JSON.parse(await file.text());
       if(backup?.format!=="biblioteca-backup"||backup.version!==1||!backup.data||typeof backup.data!=="object"||Array.isArray(backup.data))throw Error("Backup inválido.");
       const data=backup.data;
-      for(const [k,v] of Object.entries(data)){if(!backupKeys.includes(k)||typeof v!=="string")throw Error("Dados inválidos.");if(k==="biblioteca-muted"){if(!["yes","no"].includes(v))throw Error("Áudio inválido.");continue;}const parsed=JSON.parse(v);if(k===key+"-draft"&&(typeof parsed?.text!=="string"||parsed.text.length>2000))throw Error("Rascunho inválido.");if(k===clueKey&&(!Array.isArray(parsed)||parsed.length>totalClues||parsed.some(n=>!Number.isInteger(n)||n<0||n>=totalClues)))throw Error("Pistas inválidas.");if(k==="biblioteca-shared-position-v1"&&(!["interactive","continuous"].includes(parsed?.source)||typeof parsed.anchor!=="string"||parsed.anchor.length>180))throw Error("Posição inválida.");}
+      for(const [k,v] of Object.entries(data)){
+        if(!backupKeys.includes(k)||typeof v!=="string")throw Error("Dados inválidos.");
+        if(k===storage.keys.muted){
+          if(!["yes","no"].includes(v))throw Error("Áudio inválido.");
+          continue;
+        }
+        const parsed=JSON.parse(v);
+        if(k===draftKey&&(typeof parsed?.text!=="string"||parsed.text.length>2000))
+          throw Error("Rascunho inválido.");
+        if(k===clueKey&&(!Array.isArray(parsed)||parsed.length>totalClues||
+            parsed.some(n=>!Number.isInteger(n)||n<0||n>=totalClues)))
+          throw Error("Pistas inválidas.");
+        if(k===storage.keys.progress&&!storage.validPosition(parsed))
+          throw Error("Posição inválida.");
+        if(k===storage.keys.bookmark&&parsed!==0&&!validPage(parsed))
+          throw Error("Página da fita inválida.");
+        if([storage.keys.settings,storage.keys.legacySettings,storage.keys.continuous].includes(k)&&
+            (!parsed||typeof parsed!=="object"||Array.isArray(parsed)))
+          throw Error("Preferências inválidas.");
+      }
       if(typeof data[key]!=="string")throw Error("Caderno ausente.");
       const clean=validate(JSON.parse(data[key]));
       if(!confirm("Restaurar o backup completo e substituir os dados locais?"))return;
@@ -308,7 +430,7 @@
   el("desk-export-text").addEventListener("click",()=>download("CADERNO DE LEITURA — O lado das setas\n\n"+state.notes.map(n=>(n.page?"Página "+n.page:"Sem página")+"\n"+n.text).join("\n\n"),"biblioteca-anotacoes.txt","text/plain;charset=utf-8"));
   el("desk-import").addEventListener("change",async e=>{
     const input=e.currentTarget,file=input.files?.[0];if(!file)return;
-    try{if(file.size>2_000_000)throw Error("Arquivo muito grande.");const clean=validate(JSON.parse(await file.text()));if(!confirm("Substituir o caderno atual pela cópia?"))return;clearTimeout(scrollTimer);pausedCapture=true;state=clean;resetEdit();persist();summary();notes();status(storageAvailable?"Cópia restaurada.":"Cópia restaurada somente nesta sessão.");}
+    try{if(file.size>2_000_000)throw Error("Arquivo muito grande.");const clean=validate(JSON.parse(await file.text()));if(!confirm("Substituir o caderno atual pela cópia?"))return;clearTimeout(scrollTimer);pausedCapture=true;state=clean;undo.replaceChildren();filter.value="";resetEdit();persist();summary();notes();status(storageAvailable?"Cópia restaurada.":"Cópia restaurada somente nesta sessão.");}
     catch(err){status("Não foi possível restaurar: "+err.message);}finally{input.value="";}
   });
   document.addEventListener("biblioteca-clues",()=>{if(desk.open && !el("desk-clues").hidden){clues();summary();}});
@@ -332,6 +454,6 @@
   },{once:true});
   el("desk-clear").addEventListener("click",()=>{
     if(!confirm("Apagar todas as anotações e o progresso do caderno?"))return;
-    clearTimeout(scrollTimer);pausedCapture=true;try{localStorage.removeItem(storage.keys.progress);}catch{}state=empty();resetEdit();persist();summary();notes();status(storageAvailable?"Caderno apagado.":"Caderno limpo apenas nesta sessão.");
+    clearTimeout(scrollTimer);pausedCapture=true;try{localStorage.removeItem(storage.keys.progress);}catch{}state=empty();undo.replaceChildren();filter.value="";resetEdit();persist();summary();notes();status(storageAvailable?"Caderno apagado.":"Caderno limpo apenas nesta sessão.");
   });
 })();

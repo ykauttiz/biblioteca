@@ -1,9 +1,10 @@
 "use strict";
 /* Offline shell: network-first pages, versioned static cache, music cached on demand. */
-const CACHE = "biblioteca-offline-2026-12-23-27";
+const CACHE = "biblioteca-offline-2026-12-26-viagem1";
 const MEDIA = "biblioteca-media-v1";
 const FILES=[
-  "storage.js?v=3",
+  "atlas.js?v=1", "atlas.css?v=1", "motion.css?v=1",
+  "storage.js?v=4",
   "index.html",
   "leitura.html",
   "obra/capa.jpg",
@@ -12,17 +13,17 @@ const FILES=[
   "assets/author.jpg",
   "assets/cormorant-garamond-latin-500-normal.woff2",
   "style.css?v=editorial-7",
-  "shelf.js?v=editorial-10",
+  "shelf.js?v=viagem1",
   "preferences.css",
-  "fold.js",
-  "preferences.js?v=leitor-5",
+  "fold.js?v=2",
+  "preferences.js?v=leitor-6",
   "sound.js",
   "livro.css?v=editorial-7",
   "obra.js?v=edicao-ampliada-1",
-  "app.js?v=leitor-10",
-  "controls.js?v=leitor-8",
+  "app.js?v=viagem1",
+  "controls.js?v=leitor-9",
   "caderno.css?v=6",
-  "caderno.js?v=backup-9",
+  "caderno.js?v=backup-10",
   "editorial.css?v=10",
   "design.css?v=3",
   "refino.css?v=9",
@@ -30,15 +31,15 @@ const FILES=[
   "assets/andorinha.svg",
   "leitura.css?v=4",
   "leitura-design.css?v=2",
-  "leitura-v2.css?v=3",
-  "leitura.js?v=17",
+  "leitura-v2.css?v=4",
+  "leitura.js?v=18",
   "assets/cloth.svg",
   "assets/estrada.svg",
   "assets/fio.svg",
   "assets/caveat-latin-500-normal.woff2",
   "assets/cormorant-garamond-latin-500-italic.woff2",
   "assets/manrope-latin-500-normal.woff2",
-  "offline.js?v=2"
+  "offline.js?v=3"
 ];
 const scoped = (p) => new URL(p, self.registration.scope).href;
 
@@ -47,7 +48,8 @@ self.addEventListener("install", (event) =>
     (async () => {
       const cache = await caches.open(CACHE);
       await cache.addAll(FILES.map((p) => new Request(scoped(p), { cache: "reload" })));
-      await self.skipWaiting();
+      // Existing tabs keep the previous shell until the reader accepts the update.
+      // First installation activates automatically when there is no older worker.
     })(),
   ),
 );
@@ -63,7 +65,7 @@ self.addEventListener("activate", (event) =>
 );
 
 self.addEventListener("message", (event) => {
-  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+  if (event.data?.type === "SKIP_WAITING") event.waitUntil(self.skipWaiting());
 });
 
 function pageFor(pathname) {
@@ -74,7 +76,7 @@ function pageFor(pathname) {
 }
 
 async function networkFirstPage(request, page) {
-  const cached = await caches.match(scoped(page), { cacheName: CACHE });
+  const cached = await caches.match(scoped(page), { cacheName: CACHE }).catch(() => null);
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 4000);
@@ -84,43 +86,28 @@ async function networkFirstPage(request, page) {
     } finally {
       clearTimeout(timer);
     }
-    if (response && response.ok) {
-      const cache = await caches.open(CACHE);
-      cache.put(scoped(page), response.clone()).catch(() => {});
-      return response;
-    }
+    // Never overwrite the installed shell with HTML referencing a future
+    // release whose JS or CSS might not have finished downloading.
+    if (response && response.ok) return response;
     return cached || response;
   } catch {
     return cached || Response.error();
   }
 }
 
-async function cacheFirst(request) {
-  const cached = await caches.match(request, { cacheName: CACHE });
+async function cacheFirst(request, cacheName) {
+  const cached = await caches.match(request, { cacheName }).catch(() => null);
   if (cached) return cached;
-  try {
-    const response = await fetch(request);
-    if (response && response.ok) {
-      const cache = await caches.open(CACHE);
-      cache.put(request, response.clone()).catch(() => {});
+  const response = await fetch(request);
+  if (response.ok) {
+    try {
+      const cache = await caches.open(cacheName);
+      await cache.put(request, response.clone());
+    } catch {
+      // A full device can still read or listen online.
     }
-    return response;
-  } catch {
-    return Response.error();
   }
-}
-
-async function mediaCacheFirst(request) {
-  const cache = await caches.open(MEDIA);
-  const cached = await cache.match(request);
-  if (cached) return cached;
-  try {
-    const response = await fetch(request);
-    if (response && response.ok) cache.put(request, response.clone()).catch(() => {});
-    return response;
-  } catch {
-    return Response.error();
-  }
+  return response;
 }
 
 self.addEventListener("fetch", (event) => {
@@ -129,14 +116,15 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET" || req.headers.has("range") || !url.href.startsWith(self.registration.scope)) return;
   if (req.mode === "navigate") {
     const page = pageFor(url.pathname);
-    if (!page) return;
-    event.respondWith(networkFirstPage(req, page));
-    return;
+    if (page) {
+      event.respondWith(networkFirstPage(req, page));
+      return;
+    }
   }
   if (url.pathname.startsWith(new URL("assets/music/", self.registration.scope).pathname)) {
-    event.respondWith(mediaCacheFirst(req));
+    event.respondWith(cacheFirst(req, MEDIA));
     return;
   }
   if (!FILES.some((p) => scoped(p) === url.href)) return;
-  event.respondWith(cacheFirst(req));
+  event.respondWith(cacheFirst(req, CACHE));
 });

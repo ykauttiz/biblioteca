@@ -13,9 +13,10 @@
   const key = storage.keys.continuous;
   const bookmarkKey = storage.keys.bookmark;
   const editionId = "setas-ampliada-2026-12";
-  const totalPages = 108;
-  /* Onde cada capítulo começa no livro impresso, para ligar a fita aos dois modos. */
-  const chapterStarts = [1, 9, 19, 27, 33, 41, 47, 55, 63, 73, 79, 91, 95, 105, totalPages];
+  // A última fronteira é exclusiva. Sem a edição paginada, mantenha o texto legível.
+  const book = typeof edition !== "undefined" && edition.chapters?.length === sections.length ? edition : null;
+  const totalPages = book?.pages.length ?? 108;
+  const chapterStarts = [...(book?.chapters.map(([n]) => n) ?? [1, 9, 19, 27, 33, 41, 47, 55, 63, 73, 79, 91, 95, 105]), totalPages + 1];
   const themes = ["dark", "paper", "night"];
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
   const icon = (d) =>
@@ -32,6 +33,15 @@
     paragraph: Number.isInteger(saved?.paragraph) && saved.paragraph >= 0 ? saved.paragraph : null,
   };
   const paragraphs = sections.map((s) => [...s.querySelectorAll("p")]);
+  const pageForParagraph = paragraphs.map((list, i) => {
+    if (!book) return [];
+    const pages = [];
+    for (let page = chapterStarts[i]; page < chapterStarts[i + 1]; page++) {
+      const count = book.pages[page - 1][1].match(/<p(?:\s[^>]*)?>/gi)?.length ?? 0;
+      for (let j = 0; j < count; j++) pages.push(page);
+    }
+    return pages.length === list.length ? pages : [];
+  });
   sections.forEach((section, i) => {
     const prev = sections[i - 1], next = sections[i + 1];
     const start = chapterStarts[i], end = chapterStarts[i + 1] - 1;
@@ -114,21 +124,17 @@
     const i = sections.findIndex((s) => s.id === state.chapter);
     if (i < 0) return 1;
     const list = paragraphs[i];
-    const at = Number.isInteger(state.paragraph) ? state.paragraph : 0;
-    const inside = clamp((at + state.offset) / Math.max(1, list.length), 0, 1);
+    const at = state.paragraph ?? list.length - 1;
     const start = chapterStarts[i], end = chapterStarts[i + 1] - 1;
-    return clamp(Math.round(start + inside * (end - start)), start, end);
+    return pageForParagraph[i][at] ?? clamp(Math.round(start + (at / Math.max(1, list.length - 1)) * (end - start)), start, end);
   }
-  function chapterOfPage(page) {
-    for (let i = 0; i < sections.length; i++)
-      if (page >= chapterStarts[i] && page <= chapterStarts[i + 1] - 1) return i;
-    return -1;
-  }
+  let renderedBookmark = -1, renderedPage = -1;
   function syncBookmark() {
     const page = readBookmark(), mine = currentPage();
-    const chapter = sections.findIndex((s) => s.id === state.chapter);
-    // A fita continua "presa" enquanto você lê o mesmo capítulo do livro.
-    const pressed = page > 0 && chapter >= 0 && chapterOfPage(page) === chapter;
+    if (renderedBookmark === page && renderedPage === mine) return;
+    renderedPage = mine;
+    const pressed = page === mine;
+    markButton.querySelector("span").textContent = pressed ? "Retirar fita" : "Marcar página";
     markButton.setAttribute("aria-pressed", String(pressed));
     markButton.setAttribute(
       "aria-label",
@@ -136,6 +142,8 @@
     );
     markButton.title = pressed ? "Remover fita" : "Marcar página no livro";
     markButton.classList.toggle("marked", pressed);
+    if (renderedBookmark === page) return;
+    renderedBookmark = page;
     fita.hidden = page === 0;
     if (page > 0) {
       fita.innerHTML =
@@ -152,13 +160,18 @@
   }
   markButton.addEventListener("click", () => {
     const page = readBookmark(), mine = currentPage();
-    const chapter = sections.findIndex((s) => s.id === state.chapter);
-    if (page > 0 && chapter >= 0 && chapterOfPage(page) === chapter) {
-      try { localStorage.removeItem(bookmarkKey); } catch {}
+    if (page === mine) {
+      try { localStorage.removeItem(bookmarkKey); } catch {
+        indicator.textContent = "Não foi possível retirar a fita";
+        return;
+      }
       indicator.textContent = "Fita removida da capa do livro";
       markButton.classList.remove("pulse");
     } else {
-      try { localStorage.setItem(bookmarkKey, String(mine)); } catch {}
+      try { localStorage.setItem(bookmarkKey, String(mine)); } catch {
+        indicator.textContent = "Não foi possível guardar a fita";
+        return;
+      }
       const anchor = anchorAtCurrent();
       if (anchor) storage.publish({ source: "continuous", anchor, updated: Date.now() });
       indicator.textContent = "Fita marcada na página " + mine + " do livro";
@@ -209,8 +222,124 @@
     const p = Number.isInteger(position.paragraph) ? paragraphs[i][position.paragraph] : null;
     const section = sections[i];
     const top = p ? p.getBoundingClientRect().top : section.getBoundingClientRect().top + section.offsetHeight * position.offset;
-    window.scrollTo(0, top + scrollY - header());
+    window.scrollTo({top: top + scrollY - header(), behavior: "instant"});
   }
+  // Leitura guiada. O texto permanece selecionável e a rolagem continua livre.
+  const guide = document.createElement("button");
+  guide.type = "button";
+  guide.id = "reading-guide";
+  guide.title = "Leitura guiada por parágrafo";
+  guide.setAttribute("aria-pressed", "false");
+  guide.setAttribute("aria-label", "Leitura guiada por parágrafo");
+  guide.innerHTML = icon("M4 5h16M4 19h16M2 9h20v6H2z") + "Guia";
+  bar.insertBefore(guide, tools);
+  const dock = document.createElement("div");
+  dock.id = "guide-dock";
+  dock.hidden = true;
+  dock.setAttribute("role", "group");
+  dock.setAttribute("aria-label", "Guia de leitura");
+  dock.innerHTML = `
+    <button type="button" aria-label="Voltar no texto" aria-keyshortcuts="ArrowLeft">${icon("M15 5l-7 7 7 7")}</button>
+    <output aria-live="polite"></output>
+    <button type="button" aria-label="Avançar no texto" aria-keyshortcuts="ArrowRight">${icon("M9 5l7 7-7 7")}</button>
+    <button type="button" aria-label="Sair da leitura guiada" aria-keyshortcuts="Escape">${icon("M6 6l12 12M6 18L18 6")}</button>`;
+  document.body.append(dock);
+  const [back, forward, leave] = dock.querySelectorAll("button");
+  const label = dock.querySelector("output");
+  const remaining = paragraphs.map(list => {
+    let words = 0;
+    return list.slice().reverse().map(p => words += p.textContent.trim().split(/\s+/).length).reverse();
+  });
+  let guided = false, active = null, pinned = null;
+  function highlight(i, j) {
+    const p = paragraphs[i][j];
+    if (active?.p === p) return;
+    active?.p.classList.remove("guide-current");
+    active = { i, j, p };
+    p.classList.add("guide-current");
+    label.textContent = "Cap. " + (i + 1) + "  ·  " + (j + 1) + "/" + paragraphs[i].length;
+    const eta = document.createElement("small");
+    eta.textContent = "≈ " + Math.ceil(remaining[i][j] / 200) + " min no capítulo";
+    label.append(eta);
+  }
+  function focusParagraph(i, j) {
+    if (!paragraphs[i]?.[j]) return;
+    pinned = {i, j};
+    highlight(i, j);
+    lastInteraction = Date.now();
+    const top = scrollY + active.p.getBoundingClientRect().top - header() - 8;
+    window.scrollTo({top, behavior: Math.abs(top - scrollY) > innerHeight ? "instant" : "auto"});
+    schedule();
+  }
+  function toggleGuide(on) {
+    guided = on;
+    guide.setAttribute("aria-pressed", String(on));
+    root.classList.toggle("guided", on);
+    dock.hidden = !on;
+    if (on) {
+      const i = Math.max(0, sections.findIndex(s => s.id === state.chapter));
+      focusParagraph(i, paragraphs[i][state.paragraph] ? state.paragraph : 0);
+    } else {
+      active?.p.classList.remove("guide-current");
+      active = pinned = null;
+      schedule();
+    }
+  }
+  function step(direction) {
+    if (!active) return;
+    let {i, j, p} = active;
+    // Se o parágrafo for mais alto que a tela, avance em blocos com uma linha de sobreposição.
+    let rect = p.getBoundingClientRect();
+    const bottom = dock.getBoundingClientRect().top - 10;
+    if (pinned && rect.top > header() + 10) {
+      window.scrollBy({top: rect.top - header() - 8, behavior: "instant"});
+      rect = p.getBoundingClientRect();
+    }
+    const stride = Math.max(32, bottom - header() - state.size * 2.5);
+    if ((direction > 0 && rect.bottom > bottom + 2) || (direction < 0 && rect.top < header() - 2)) {
+      const delta = direction > 0 ? Math.min(stride, rect.bottom - bottom) : Math.max(-stride, rect.top - header() + 8);
+      window.scrollBy({top: delta, behavior: "instant"});
+      return;
+    }
+    j += direction;
+    if (j < 0 && i > 0) j = paragraphs[--i].length - 1;
+    else if (j >= paragraphs[i].length && i < sections.length - 1) { i++; j = 0; }
+    if (!paragraphs[i]?.[j]) {
+      if (direction > 0) {
+        toggleGuide(false);
+        guide.focus({preventScroll: true});
+        document.querySelector(".autograph")?.scrollIntoView({block: "center"});
+      }
+      return;
+    }
+    focusParagraph(i, j);
+  }
+  guide.addEventListener("click", () => toggleGuide(!guided));
+  leave.addEventListener("click", () => { toggleGuide(false); guide.focus({preventScroll: true}); });
+  back.addEventListener("click", () => step(-1));
+  forward.addEventListener("click", () => step(1));
+  document.addEventListener("keydown", e => {
+    if (!guided || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+    if (e.key === "Escape") leave.click();
+    else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      step(e.key === "ArrowRight" ? 1 : -1);
+    } else if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) pinned = null;
+  });
+  for (const event of ["wheel", "touchmove", "pointerdown"]) {
+    addEventListener(event, e => {
+      if (guided && !dock.contains(e.target) && !bar.contains(e.target)) pinned = null;
+    }, { passive: true });
+  }
+  document.addEventListener("click", e => {
+    if (!guided) return;
+    if (e.target.closest("a, #reading-top, #reading-resume")) { toggleGuide(false); return; }
+    const p = e.target.closest("section p");
+    if (!p || !window.getSelection()?.isCollapsed) return;
+    const i = sections.indexOf(p.closest("section"));
+    if (i >= 0) focusParagraph(i, paragraphs[i].indexOf(p));
+  });
+
   let frame = 0, timer = 0, pendingPosition = null;
   let lastInteraction = 0, activeChapter = "";
   addEventListener("scroll", () => { if (!document.hidden) lastInteraction = Date.now(); }, { passive: true });
@@ -229,14 +358,25 @@
     if (lastSection <= innerHeight && first < line) progress.value = 100;
     progress.title = Math.round(progress.value) + "% lido";
     toTop.hidden = scrollY < innerHeight * 0.9;
-    const i = sections.findIndex((s) => { const r = s.getBoundingClientRect(); return r.top <= line && r.bottom > line; });
-    if (i < 0) return;
+    const i = pinned ? pinned.i : sections.findIndex((s) => {
+      const r = s.getBoundingClientRect();
+      return r.top <= line + 1 && r.bottom > line;
+    });
+    if (i < 0) {
+      if (guided && first > innerHeight) toggleGuide(false);
+      return;
+    }
     const section = sections[i];
     let lo = 0, hi = paragraphs[i].length;
     while (lo < hi) { const mid = (lo + hi) >> 1; if (paragraphs[i][mid].getBoundingClientRect().bottom <= line) lo = mid + 1; else hi = mid; }
+    if (pinned) lo = pinned.j;
+    if (guided) {
+      lo = Math.min(lo, paragraphs[i].length - 1);
+      highlight(i, lo);
+    }
     if (lastInteraction && !document.hidden) positionDirty = true;
     state.chapter = section.id;
-    state.paragraph = lo < paragraphs[i].length ? lo : null;
+    state.paragraph = Math.min(lo, paragraphs[i].length - 1);
     state.offset = clamp((line - section.getBoundingClientRect().top) / Math.max(1, section.offsetHeight), 0, 1);
     resume.hidden = false;
     if (activeChapter !== section.id) {

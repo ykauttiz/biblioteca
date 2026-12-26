@@ -66,11 +66,11 @@ data = dict(title=title,author=author,chapters=toc,pages=pages,dedication=dedica
 links=''.join(f'<li><a href="#c{i}">{escape(name)}</a></li>' for i,(_,name) in enumerate(toc,1))
 (root/'leitura.html').write_text(f'''<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} · {author}</title><meta name="theme-color" content="#181b20"><link rel="stylesheet" href="leitura.css?v=2"><script defer src="storage.js?v=2"></script><script defer src="leitura.js?v=11"></script>
-<script defer src="offline.js"></script></head><body class="plain-reader"><main id="plain-reader">
-<header class="reading-bar"><a href="index.html">← Estante</a><span class="reading-brand">O lado das setas</span><div class="reading-tools"><a href="#sumario">Sumário</a><button type="button" id="reading-theme" aria-label="Alternar tema">Tema</button><button type="button" id="reading-smaller" aria-label="Diminuir texto">A−</button><button type="button" id="reading-larger" aria-label="Aumentar texto">A+</button></div><progress id="reading-progress" max="100" value="0" aria-label="Progresso de leitura"></progress></header>
+<title>{title} · {author}</title><meta name="theme-color" content="#0b1220"><link rel="icon" href="assets/marca.svg"><link rel="stylesheet" href="leitura.css?v=4"><link rel="stylesheet" href="leitura-design.css?v=2"><link rel="stylesheet" href="leitura-v2.css?v=4"><script defer src="storage.js?v=4"></script><script defer src="obra.js?v=edicao-ampliada-1"></script><script defer src="leitura.js?v=18"></script>
+<script defer src="offline.js?v=3"></script></head><body class="plain-reader"><main id="plain-reader">
+<header class="reading-bar"><a href="index.html">← Estante</a><span class="reading-brand">{title}</span><div class="reading-tools"><a href="#sumario">Sumário</a><button type="button" id="reading-theme" aria-label="Alternar tema">Tema</button><button type="button" id="reading-smaller" aria-label="Diminuir texto">A−</button><button type="button" id="reading-larger" aria-label="Aumentar texto">A+</button></div><progress id="reading-progress" max="100" value="0" aria-label="Progresso de leitura"></progress></header>
 <div class="front"><img width="300" height="460" src="obra/capa.jpg" alt="Ônibus vermelho na estrada ao pôr do sol"><div><h1>{title}</h1>
-<p>{author} · Romance de formação</p><p><em>{dedication}</em></p>
+<p>{author}</p><p><em>{dedication}</em></p>
 <div class="reading-actions"><a class="primary" href="#c1">Começar a leitura →</a><a href="obra/o-lado-das-setas.epub" download>Baixar EPUB</a><button type="button" id="reading-resume" hidden>Continuar leitura</button></div></div></div>
 <p class="note">{notice}</p>
 <nav aria-label="Sumário" id="sumario"><h2>Sumário</h2><ol>{links}</ol></nav>

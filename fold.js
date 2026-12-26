@@ -105,3 +105,39 @@ function createFold(m, double) {
     front.style.setProperty("--lift", ease);
   };
 }
+
+// A capa e a contracapa usam a mesma dobradiça, em sentidos opostos.
+// No computador, o miolo acompanha o deslocamento da lombada até o centro.
+function createHinge(from, to, before, after, double) {
+  const openingBoard = from === 0 || from === last;
+  const outer = openingBoard ? before[0] : after[0];
+  const inner = openingBoard ? after : before;
+  if (inner[0].classList.contains("board")) {
+    // Da contracapa à capa, o volume inteiro gira em torno do próprio centro.
+    return t => {
+      before[0].style.transform = `rotateY(${180*t}deg)`;
+      after[0].style.transform = `rotateY(${180*(t-1)}deg)`;
+    };
+  }
+  const side = (openingBoard ? from : to) === 0 ? 1 : -1;
+  const fixed = inner[double && side === 1 ? 1 : 0];
+  const facing = double ? inner[side === 1 ? 0 : 1] : null;
+  outer.style.transformOrigin = side === 1 ? "left center" : "right center";
+  outer.style.zIndex = 5;
+  if (facing) facing.style.zIndex = 4;
+  return t => {
+    const p = openingBoard ? t : 1-t;
+    const lift = Math.sin(Math.PI*p);
+    const angle = side * (double ? 180 : 96);
+    const shift = double ? 50*side*p : 0;
+    outer.style.transform = `translateX(${shift}%) rotateY(${-angle*p}deg)`;
+    outer.style.setProperty("--shade", lift*.45);
+    fixed.style.setProperty("--shade", lift*.44);
+    if (facing) {
+      const spine = shift - 50*side;
+      fixed.style.transform = `translateX(${spine}%)`;
+      facing.style.transform = `translateX(${spine}%) rotateY(${angle*(1-p)}deg)`;
+      facing.style.setProperty("--shade", lift*.38);
+    }
+  };
+}

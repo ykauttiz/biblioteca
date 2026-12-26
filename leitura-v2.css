@@ -813,3 +813,101 @@ section {
     display: none !important;
   }
 }
+
+/* Guia de leitura. O filete acompanha o parágrafo sem deslocar as linhas. */
+#reading-guide {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 13px;
+  border-radius: 99px;
+  font: 600 12px/1 Sans, system-ui, sans-serif;
+}
+#reading-guide svg, #guide-dock svg { width: 17px; height: 17px; }
+#reading-guide[aria-pressed="true"], #guide-dock button:hover {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+#guide-dock {
+  position: fixed;
+  z-index: 35;
+  left: 50%;
+  translate: -50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 42px 42px;
+  gap: 2px;
+  align-items: center;
+  width: min(350px, calc(100vw - 18px));
+  padding: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  box-shadow: 0 9px 35px #0004;
+}
+#guide-dock button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  height: 42px;
+  border-radius: 50%;
+  color: var(--accent);
+}
+#guide-dock button:last-child { border-color: transparent; }
+#guide-dock output {
+  text-align: center;
+  font: 600 12px/1.5 Sans, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#guide-dock small { display: block; font-size: 10px; color: var(--muted); }
+.guided #reading-top { display: none; }
+.guided #offline-status { bottom: calc(80px + env(safe-area-inset-bottom)); }
+.guided #plain-reader { padding-bottom: max(100svh, 120px); }
+.guided section p { color: var(--muted); cursor: pointer; }
+.guided section p.guide-current {
+  position: relative;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 7%, transparent);
+  border-radius: 4px;
+}
+.guide-current::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -13px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--accent);
+  transform-origin: top;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #guide-dock { animation: guide-in .32s var(--ease); }
+  .guide-current::before { animation: guide-rule .36s var(--ease); }
+  .guided section p { transition: color .2s, background-color .2s; }
+  #reading-guide, #guide-dock button { transition: color .18s, background-color .18s; }
+  @keyframes guide-in { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes guide-rule { from { transform: scaleY(0); } }
+}
+@media (max-width: 700px) {
+  .reading-bar { justify-content: space-between; gap: 6px; padding-block: 7px; }
+  .reading-status { order: 0; flex: 1; text-align: right; font-size: 10px; }
+  .reading-tools { order: 2; flex-basis: 100%; justify-content: space-between; }
+  .reading-bookmark span { display: none; }
+  .reading-tools button, .reading-tools a { min-height: 36px; }
+  #reading-guide { padding: 8px 10px; }
+}
+@media (max-width: 380px) {
+  .reading-tools button, .reading-tools a { padding-inline: 7px; }
+  #reading-theme { padding-left: 24px; }
+  #reading-theme::before { left: 8px; }
+}
+@media print {
+  #plain-reader section.watch { opacity: 1 !important; }
+  #guide-dock, .guide-current::before { display: none !important; }
+  .guided #plain-reader { padding-bottom: 0; }
+  .guided section p, .guided section p.guide-current {
+    color: black;
+    background: none;
+    box-shadow: none;
+  }
+}

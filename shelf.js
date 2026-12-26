@@ -165,9 +165,22 @@ const stories = [
     "Um farol de bicicleta cortou a neblina.",
   ],
 ];
-function clue(n) {
-  return stories[n % 4][Math.floor(n / 4)];
-}
+// Keep all valid legacy IDs. Fill holes left by the shorter middle rows
+// with the previously unreachable stories from the two outer rows.
+const storyIds = stories.map((row, j) => row.map((_, i) => 4 * i + j));
+const catalogue = new Array(stories.flat().length);
+let vacancy = 0;
+stories.forEach((row, j) => row.forEach((story, i) => {
+  const id = storyIds[j][i];
+  if (id < catalogue.length) catalogue[id] = story;
+}));
+storyIds.forEach((row, j) => row.forEach((id, i) => {
+  if (id < catalogue.length) return;
+  while (catalogue[vacancy]) vacancy++;
+  row[i] = vacancy;
+  catalogue[vacancy] = stories[j][i];
+}));
+function clue(n) { return catalogue[n]; }
 // Collectible clues. Only the local browser keeps what was already found.
 const clueKey = (window.BibliotecaStorage?.keys.clues) || "biblioteca-pistas-v1";
 const totalClues = stories.reduce((sum, row) => sum + row.length, 0);
@@ -277,7 +290,7 @@ const observer = new ResizeObserver((entries) => {
     if (group.contains(selected)) dismiss();
     group.replaceChildren();
     for (let i = 0; i < count; i++) {
-      const n = i * 4 + j;
+      const n = storyIds[j][i];
       const val = (k) => Math.abs(Math.sin(n * 21.243 + k * 71.7) * 493.41) % 1;
       const spine = document.createElement("button");
       spine.className = "spine t" + Math.floor(val(2) * 6);
@@ -311,7 +324,7 @@ const observer = new ResizeObserver((entries) => {
         adjacent.tabIndex = 0;
         adjacent.focus();
       };
-      spine.onclick = () => discover(spine, n);
+      spine.onclick = () => discover(spine, Number(spine.dataset.clue));
       group.append(spine);
     }
     if (focusedIndex >= 0) group.querySelector('[tabindex="0"]')?.focus({ preventScroll: true });
@@ -329,3 +342,41 @@ document.addEventListener("storage", (e) => {
   found = readClues();
   refreshFound();
 });
+
+// Reassign only the visible spines, leaving the layout and keyboard order intact.
+const moreClues = document.querySelector("#new-clues");
+function refreshHunt() {
+  moreClues.disabled = found.size >= totalClues;
+  moreClues.textContent = moreClues.disabled ? "Coleção completa!" : "Procurar novas pistas na estante";
+}
+document.addEventListener("biblioteca-clues", refreshHunt);
+window.addEventListener("storage", refreshHunt);
+refreshHunt();
+moreClues.onclick = () => {
+  const items = [...document.querySelectorAll(".spine")];
+  if (!items.length) return;
+  const ids = catalogue.map((_, i) => i);
+  const visible = new Set(items.map(el => Number(el.dataset.clue)));
+  const rank = i => (found.has(i) ? 2 : 0) + Number(visible.has(i));
+  ids.sort((a,b) => rank(a) - rank(b));
+  dismiss();
+  items.forEach((el,i) => {
+    el.dataset.clue = ids[i];
+    el.setAttribute("aria-label", "Volume misterioso " + (ids[i] + 1) + " · Em breve");
+  });
+  refreshFound();
+  document.querySelector("#desk").close();
+  const reveal = () => {
+    if (items[0].isConnected) items[0].focus({preventScroll:true});
+    if (reducedMotion() || document.documentElement.dataset.quality === "low") return;
+    items.forEach((el,i) => el.animate(
+      [{translate:"0 0"},{translate:"0 -7px"},{translate:"0 0"}],
+      {duration:430,delay:Math.min(480,i*16),easing:"ease-out"}
+    ));
+  };
+  const book = document.querySelector("#reader");
+  if (book.open) {
+    book.addEventListener("close", reveal, {once:true});
+    closeReader();
+  } else reveal();
+};

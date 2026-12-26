@@ -6,27 +6,9 @@ on:
     paths:
       - 'obra/**'
       - 'assets/**'
-      - 'obra.js'
-      - 'leitura.html'
-      - 'app.js'
-      - 'shelf.js'
-      - 'fold.js'
-      - 'controls.js'
-      - 'caderno.js'
-      - 'caderno.css'
-      - 'sound.js'
-      - 'preferences.js'
-      - 'preferences.css'
-      - 'style.css'
-      - 'livro.css'
-      - 'index.html'
-      - 'leitura.css'
-      - 'leitura.js'
-      - 'offline.js'
-      - 'sw.js'
-      - 'storage.js'
-      - 'editorial.css'
-      - 'atmosphere.js'
+      - '*.js'
+      - '*.css'
+      - '*.html'
       - 'tests/**'
       - '.github/workflows/book-reader.yml'
 permissions:
@@ -53,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [reader, edge_cases, cover_regression, preferences, layout, audio, caderno, continuous, offline]
+        test: [reader, edge_cases, cover_regression, preferences, layout, audio, caderno, continuous, offline, atlas, motion, guided]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

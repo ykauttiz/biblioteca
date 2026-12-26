@@ -24,6 +24,25 @@ Falta a tecla da esquerda. O comprador paga o mesmo preço sem ela, mas o rapaz 
 
 [![Um livro em cores entre três fileiras de lombadas cinza](docs/estante.webp)](https://ykauttiz.github.io/biblioteca/)
 
+## A viagem · atualização de 26 de dezembro de 2026
+
+<div align="center">
+<img src="docs/mapa.webp" width="75%" alt="Mapa da viagem com a prévia do capítulo Seis estrelas e um ônibus na serra">
+<img src="docs/guia.webp" width="21.6%" alt="Guia de leitura no celular com destaque no primeiro parágrafo">
+</div>
+
+**Quer espiar o próximo capítulo?** Abra o livro, toque na numeração e escolha **Mapa da viagem**. O ônibus acompanha a página escolhida. Mova o controle para ler uma prévia. **Voltar** preserva seu lugar e **Ler página** confirma a troca. O tempo até o fim do capítulo é uma estimativa de 200 palavras por minuto a partir do começo da página.
+
+| Para experimentar | Caminho |
+| --- | --- |
+| Seguir uma linha de pensamento | Em [Ler contínuo](https://ykauttiz.github.io/biblioteca/leitura.html), ative **Guia**. Toque em um parágrafo ou avance com as setas. Esc encerra o destaque. |
+| Ler sem tirar a mão do teclado | No livro, use **Page Down** e **Page Up** para percorrer o texto de cada folha. **V** abre o mapa. |
+| Ver o livro voltar à estante | Toque em **Estante**. O volume se fecha pela lombada e pousa no ponto de onde saiu. O movimento reduzido permite uma troca direta. |
+| Descobrir as 118 pistas | Em **Meu caderno → Pistas**, toque em **Procurar novas pistas na estante**. A estante dá prioridade às que ainda faltam, mesmo em telas pequenas. |
+| Reencontrar um comentário | Filtre as anotações no caderno. Se excluir uma por engano, use **Desfazer** enquanto a opção estiver disponível. |
+
+A fita acompanha a divisão real das páginas nos dois modos. O caderno protege anotações contra gravações de progresso em outras abas. Uma atualização instalada em segundo plano aguarda confirmação enquanto a edição anterior está aberta.
+
 ## Sumário
 
 - [Design](#design)
@@ -40,7 +59,7 @@ Falta a tecla da esquerda. O comprador paga o mesmo preço sem ela, mas o rapaz 
 
 ## Design
 
-A estante é uma sala de leitura noturna: fundo azul-tinta com luzes suaves em movimento, capa em marfim e latão e lombadas que ganham cor própria quando a pista é descoberta. No letreiro ficam três ações: **Começar a leitura**, **Ler contínuo** e **Meu caderno**. No leitor, as páginas mantêm o papel marfim e a dobra real; o cabeçalho, os controles, o índice, o caderno e as configurações seguem o mesmo tema em cartões de vidro escuro.
+A estante é uma sala de leitura noturna: fundo azul-tinta com luzes suaves em movimento, capa ilustrada com a estrada ao entardecer e lombadas que ganham cor própria quando a pista é descoberta. No letreiro ficam três ações: **Começar a leitura**, **Ler contínuo** e **Meu caderno**. No leitor, as páginas mantêm o papel marfim e a dobra real; o cabeçalho, os controles, o índice, o caderno e as configurações seguem o mesmo tema em cartões de vidro escuro.
 
 O marcador de página é uma fita de cetim. Na estante, ela desce pela margem direita da capa, longe do título. Na página marcada, cai do alto com um balanço, repousa no canto de fora e continua a balançar de leve. A mesma fita aparece na leitura contínua.
 
@@ -143,7 +162,7 @@ A abertura dura de três a quatro segundos. O botão de pular dispensa a espera 
 - [Leitor](app.js) — a capa rígida faz uma transição entre spreads. A [dobra da folha](fold.js) recorta a página e reflete o verso conforme a posição e a direção do gesto. A posição de leitura só muda quando a animação termina. Ao arrastar, a dobra e a sombra seguem a progressão do gesto. Soltar cedo ou cancelar deixa a página no lugar. Durante uma animação, os botões guardam somente a última intenção. Fechar o leitor cancela a fila, libera gestos e limpa as folhas transitórias.
 - [Som](sound.js) — envelopes curtos, ruído filtrado e notas sintetizadas com Web Audio. A abertura começa em silêncio. Escolha **Ouvir abertura** para ativá-la. Navegadores que pausam o contexto ao trocar de app podem exigir um novo gesto. O gesto de virar uma folha controla o início, a passagem pelo meio e o pouso do papel.
 - [Ajustes](preferences.js) — o [painel](controls.js) salva preferências neste navegador. O relógio usa America/Sao_Paulo e confere a hora no servidor a cada 15 minutos e ao voltar à aba. Sem resposta válida, usa a hora do dispositivo com a última correção disponível.
-- [Testes](tests) — integridade do texto, manifest offline e nove suítes de navegador (leitor, casos-limite, capa, preferências, layout, áudio, caderno, leitura contínua e offline), além da compatibilidade em Chromium, Firefox e WebKit.
+- [Testes](tests) — integridade editorial, armazenamento, cache, gestos, acessibilidade, compatibilidade, áudio, mapa, guia e interrupções durante a animação.
 
 </details>
 
@@ -172,6 +191,10 @@ python tests/audio.py
 python tests/caderno.py
 python tests/continuous.py
 python tests/offline.py
+python tests/atlas.py
+python tests/motion.py
+python tests/guided.py
+python tests/compatibility.py
 ```
 
 Para atualizar o volume, edite os capítulos em [obra](obra) e execute `python obra/edicao.py --epub` com o Pandoc instalado. O teste `book.py` compara cada parágrafo com as três edições.

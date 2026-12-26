@@ -22,23 +22,26 @@
     <link rel="preload" href="assets/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css?v=editorial-7" />
 
-    <script defer src="shelf.js?v=editorial-10"></script>
+    <script defer src="shelf.js?v=viagem1"></script>
     <link rel="stylesheet" href="preferences.css" />
-    <script defer src="fold.js"></script>
-    <script defer src="storage.js?v=3"></script>
-    <script defer src="preferences.js?v=leitor-5"></script>
+    <script defer src="fold.js?v=2"></script>
+    <script defer src="storage.js?v=4"></script>
+    <script defer src="preferences.js?v=leitor-6"></script>
     <script defer src="sound.js"></script>
     <link rel="stylesheet" href="livro.css?v=editorial-7">
     <script defer src="obra.js?v=edicao-ampliada-1"></script>
-    <script defer src="app.js?v=leitor-10"></script>
-    <script defer src="controls.js?v=leitor-8"></script>
+    <script defer src="app.js?v=viagem1"></script>
+    <script defer src="controls.js?v=leitor-9"></script>
     <link rel="stylesheet" href="caderno.css?v=6" />
-    <script defer src="caderno.js?v=backup-9"></script>
+    <script defer src="caderno.js?v=backup-10"></script>
     <link rel="stylesheet" href="editorial.css?v=10" />
     <script defer src="atmosphere.js?v=5"></script>
-    <script defer src="offline.js?v=2"></script>
+    <script defer src="offline.js?v=3"></script>
     <link rel="stylesheet" href="design.css?v=3" />
     <link rel="stylesheet" href="refino.css?v=9" />
+    <link rel="stylesheet" href="atlas.css?v=1">
+    <link rel="stylesheet" href="motion.css?v=1">
+    <script defer src="atlas.js?v=1"></script>
   </head>
   <body>
     <main inert>
@@ -232,6 +235,7 @@
         ></button>
       </div>
       <time class="clock" title="Horário de Brasília"></time>
+      <div id="chapter-light" aria-hidden="true"></div>
       <div id="hint" role="status">Role para ler e deslize para folhear</div>
     </dialog>
     <dialog id="page-index" aria-labelledby="index-title">
@@ -240,12 +244,32 @@
       <form id="jump"><label for="folio">Página</label>
         <input id="folio" inputmode="numeric" type="number" min="1" required>
         <span id="total"></span><button type="submit">Ir</button></form>
+      <button type="button" id="atlas-open" aria-haspopup="dialog">Mapa da viagem <span>Explorar páginas →</span></button>
       <button type="button" id="desk-from-reader" aria-haspopup="dialog">Busca e caderno de leitura</button>
       <div id="index-links"></div>
       <details class="colophon"><summary>Dedicatória e nota de leitura</summary><p id="dedication"></p><p id="notice"></p></details>
-      <details class="shortcuts"><summary>Atalhos de leitura</summary><ul><li><kbd>←</kbd> <kbd>→</kbd> virar a folha</li><li><kbd>M</kbd> marcar ou desmarcar a página</li><li><kbd>F</kbd> modo foco</li><li><kbd>I</kbd> abrir este índice</li><li><kbd>Esc</kbd> voltar à estante</li></ul></details>
+      <details class="shortcuts"><summary>Atalhos de leitura</summary><ul><li><kbd>←</kbd> <kbd>→</kbd> virar a folha</li><li><kbd>M</kbd> marcar ou desmarcar a página</li><li><kbd>F</kbd> modo foco</li><li><kbd>Page Up</kbd> <kbd>Page Down</kbd> percorrer o texto</li><li><kbd>V</kbd> explorar a viagem</li><li><kbd>I</kbd> abrir este índice</li><li><kbd>Esc</kbd> voltar à estante</li></ul></details>
       <div class="formats"><a href="leitura.html">Ler contínuo</a><a download href="obra/o-lado-das-setas.epub">Baixar EPUB</a></div>
       <form method="dialog"><button type="submit">Voltar à leitura</button></form>
+    </dialog>
+    <dialog id="atlas" aria-labelledby="atlas-heading">
+      <div class="atlas-head"><h2 id="atlas-heading">Mapa da viagem</h2><button id="atlas-close" aria-label="Fechar mapa" autofocus>×</button></div>
+      <div id="landscape" aria-hidden="true">
+        <div class="atlas-sun"></div><div class="hills"></div><div class="hills near"></div>
+        <div id="coach"><i></i></div>
+      </div>
+      <div class="itinerary">
+        <label for="stops">Escolha um capítulo</label>
+        <select id="stops"></select>
+        <div class="atlas-time"><span id="route-span"></span><span id="route-time"></span></div>
+        <div id="glimpse" tabindex="0" aria-label="Prévia do texto" role="region"></div>
+        <div class="seek">
+          <button id="earlier" aria-label="Prévia anterior">←</button>
+          <input type="range" min="1" id="route" aria-label="Explorar páginas">
+          <button id="later" aria-label="Próxima prévia">→</button>
+        </div>
+        <div class="route-actions"><button id="stay">Voltar</button><button id="go">Ler aqui</button></div>
+      </div>
     </dialog>
     <dialog id="desk" aria-labelledby="desk-title">
       <div class="desk-head">
@@ -289,7 +313,7 @@
         <p class="desk-hint">Toque nas lombadas cinzentas da estante para revelar pistas. As pistas ficam guardadas neste navegador.</p>
         <p id="desk-clues-progress" role="status"></p>
         <div class="desk-clue-bar" aria-hidden="true"><span id="desk-clues-fill"></span></div>
-        <div id="desk-clue-list"></div>
+        <button id="new-clues" type="button">Procurar novas pistas na estante</button><div id="desk-clue-list"></div>
         <button type="button" id="desk-clues-clear">Limpar pistas</button>
       </section>
       <section id="desk-data" aria-label="Dados locais" hidden>

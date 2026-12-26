@@ -66,17 +66,27 @@
     if (run) run();
   });
 
+  let applying = false;
   function applyUpdate() {
-    const waiting = registration?.waiting || registration?.installing;
-    if (waiting) waiting.postMessage({ type: "SKIP_WAITING" });
-    if (registration?.waiting) {
-      registration.waiting.addEventListener("statechange", () => {
-        if (registration.waiting === null || registration.waiting.state === "activated") location.reload();
-      });
-      setTimeout(() => location.reload(), 600);
-    } else {
-      location.reload();
+    if (applying) return;
+    const waiting = registration?.waiting;
+    if (!waiting) {
+      if (state.update) location.reload();
+      return;
     }
+    applying = true;
+    state.caching = true;
+    notify();
+    // Reload only when the new worker takes control, once. A fixed timer can
+    // reload the old app twice or interrupt a long activation.
+    waiting.addEventListener("statechange", () => {
+      if (waiting.state === "redundant" && applying) {
+        applying = state.caching = state.update = false;
+        notify();
+        show("Não foi possível aplicar a atualização");
+      }
+    });
+    waiting.postMessage({ type: "SKIP_WAITING" });
   }
   function reportUpdate() {
     state.ready = true;
@@ -111,11 +121,11 @@
     }
     state.caching = true;
     notify();
-    registration
+    return registration
       .update()
-      .catch(() => {})
+      .catch(() => show("Não foi possível verificar atualizações"))
       .finally(() => {
-        state.caching = false;
+        state.caching = !!registration.installing;
         if (!registration.waiting) notify();
       });
   }
@@ -160,6 +170,10 @@
   }
 
   navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (applying) {
+      location.reload();
+      return;
+    }
     if (hadController) reportUpdate();
   });
   addEventListener("offline", () => {

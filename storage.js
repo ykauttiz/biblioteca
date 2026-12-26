@@ -10,5 +10,5 @@
   function continuousPreferences(p){return {theme:p?.paper==="dark"?"dark":p?.paper==="white"||p?.paper==="ivory"?"paper":undefined,size:Number.isFinite(p?.size)?clamp(Math.round(p.size*21/100),17,30):undefined};}
   function interactivePreferences(p){return {paper:p?.theme==="paper"?"ivory":["dark","night"].includes(p?.theme)?"dark":undefined,size:Number.isFinite(p?.size)?clamp(Math.round(p.size*100/21),80,155):undefined};}
   function merge(key,patch){try{const old=read(key);localStorage.setItem(key,JSON.stringify({...((old&&typeof old==="object"&&!Array.isArray(old))?old:{}),...patch}));return true;}catch{return false;}}
-  window.BibliotecaStorage=Object.freeze({keys,read,position,publish,continuousPreferences,interactivePreferences,merge});
+  window.BibliotecaStorage=Object.freeze({keys,read,position,publish,validPosition:valid,continuousPreferences,interactivePreferences,merge});
 })();
