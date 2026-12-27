@@ -1,0 +1,275 @@
+main #explore {
+  height: auto;
+  width: auto;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+main #explore::after {
+  content: "Explorar";
+  text-transform: uppercase;
+}
+main #explore svg {
+  width: 17px;
+  height: 17px;
+  color: #e9bf82;
+}
+#acervo {
+  width: min(94vw, 780px);
+  max-width: none;
+  max-height: 89dvh;
+  margin: auto;
+  padding: clamp(16px, 3vw, 32px);
+  background: radial-gradient(ellipse at 15% 0, #1f344f, transparent 60%), #0d1626;
+  color: #fff0da;
+  border: 1px solid #a6b4cd42;
+  border-radius: 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 28px 100px #0009;
+  font:
+    500 14px/1.5 Sans,
+    system-ui,
+    sans-serif;
+}
+#acervo::backdrop {
+  background: #030913d9;
+}
+#acervo .acervo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+#acervo h2,
+#acervo h3 {
+  font:
+    500 clamp(30px, 4vw, 40px) / 1.06 Book,
+    Georgia,
+    serif;
+  letter-spacing: -0.025em;
+  margin: 5px 0;
+  text-wrap: balance;
+}
+#acervo h3 {
+  font-size: 26px;
+}
+#acervo small {
+  color: #ecc78d;
+  letter-spacing: 0.09em;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+#acervo button,
+#acervo a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  min-height: 40px;
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  border-radius: 8px;
+}
+#acervo form button {
+  font-size: 26px;
+  width: 42px;
+  background: #fff1;
+  border-radius: 50%;
+}
+#acervo label,
+#acervo-status {
+  font-size: 12px;
+  color: #c5d3e8;
+}
+#acervo-input {
+  width: 100%;
+  min-width: 0;
+  margin: 6px 0 12px;
+  border-radius: 12px;
+  background: #081020b3;
+  border: 1px solid #879ab664;
+  color: #fff;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 16px;
+}
+#acervo-input::placeholder {
+  color: #a6b5ce;
+}
+#acervo .volume-grid,
+#acervo .routes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 6px 0 24px;
+}
+#acervo .routes {
+  margin: 14px 0 0;
+}
+.volume-card {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  align-items: center;
+  background: #ffffff08;
+  border: 1px solid #b5c5dd29;
+  border-radius: 14px;
+  padding: 14px;
+  gap: 14px;
+}
+.volume-card img {
+  width: 100%;
+  border-radius: 3px 6px 6px 3px;
+  box-shadow: 3px 5px 14px #0007;
+}
+#acervo .primary {
+  background: #efc482;
+  color: #111726;
+  padding: 6px 14px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+#acervo .formats-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  font-size: 12px;
+  color: #cfddf0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#acervo .result-row {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  text-align: left;
+  gap: 4px;
+  padding: 14px;
+  background: #ffffff08;
+  border: 1px solid #b5c5dd24;
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+#acervo .result-row span {
+  color: #b8c9e0;
+  font-size: 13px;
+}
+#acervo .result-row strong {
+  font:
+    500 21px/1.12 Book,
+    Georgia,
+    serif;
+}
+#acervo :is(button, a):hover {
+  filter: brightness(1.16);
+  box-shadow: 0 0 0 1px #efc482;
+}
+#acervo :focus-visible {
+  outline: 2px solid #ffce87;
+  outline-offset: 2px;
+}
+@media (max-width: 730px) {
+  #acervo .volume-grid,
+  #acervo .routes {
+    grid-template-columns: 1fr;
+  }
+  .volume-card {
+    grid-template-columns: min(29%, 98px) 1fr;
+  }
+  main #explore:after {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  main #explore {
+    font-size: 18px;
+    padding: 4px 8px;
+    gap: 4px;
+  }
+  .volume-card {
+    padding: 10px;
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) #acervo[open] {
+    animation: catalogue-in 0.32s ease-out;
+  }
+  :root:not([data-motion="reduced"]) #acervo[open] .volume-card {
+    animation: catalogue-in 0.42s 0.08s backwards;
+  }
+  :root:not([data-motion="reduced"]) #acervo[open] .volume-card + .volume-card {
+    animation-delay: 0.16s;
+  }
+}
+@keyframes catalogue-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+#page-index #index-links [hidden] {
+  display: none;
+}
+#index-filter {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  font-size: 16px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid #8c9ab872;
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+#index-filter::placeholder {
+  color: inherit;
+  opacity: 0.75;
+}
+#index-status {
+  display: block;
+  margin: 5px 0;
+}
+#acervo .routes {
+  align-items: start;
+}
+#acervo .routes details {
+  border-bottom: 1px solid #b5c5dd29;
+  padding: 6px 0;
+}
+#acervo summary {
+  padding: 10px 0;
+  cursor: pointer;
+  color: #f8e7cc;
+}
+#acervo summary small {
+  display: block;
+  margin-left: 16px;
+}
+#acervo details button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px;
+  color: #c9d9ef;
+}
+#index-topic {
+  display: block;
+  font: inherit;
+  color: #f3e4d2;
+  background: #12233b;
+  padding: 10px;
+  width: 100%;
+  border-radius: 9px;
+  border: 1px solid #b5c5dd66;
+  margin-top: 8px;
+}
+#index-topic[hidden] {
+  display: none;
+}

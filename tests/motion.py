@@ -40,7 +40,7 @@ with sync_playwright() as pw:
         page.click("#essay")
         page.wait_for_function("opening || motion")
         assert "ensaio/capa.jpg" in page.evaluate("getComputedStyle(document.querySelector('#pages .cover')).backgroundImage")
-        page.wait_for_function("reader.open && !opening && !motion && last===301")
+        page.wait_for_function("reader.open && !opening && !motion && activeBook.id==='ensaio' && last===essayEdition.pages.length+1")
         page.click("#next")
         page.evaluate("turn(true); turn(false); closeReader(); closeReader()")
         page.wait_for_function("!reader.open && !motion && !closing && !flight")

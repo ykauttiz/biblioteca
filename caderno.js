@@ -26,7 +26,10 @@
       const text = [heading, ...paragraphs].join(" ").trim();
       const words = text.split(/\s+/).filter(Boolean).length;
       cumulative.push(cumulative.at(-1) + words);
-      return { chapter, paragraphs, text, normalized: normalize(text), words };
+      const link = fragment.content.querySelector(".source a");
+      const reference = link?.textContent || "";
+      const source = normalize(reference + " " + (link?.getAttribute("href") || ""));
+      return { chapter, paragraphs, text, normalized: normalize(text), words, reference, source };
     });
     const result = { pageText, cumulative, totalWords: cumulative.at(-1) };
     indexes.set(data, result);
@@ -160,7 +163,7 @@
     if (save) persist(true);
     const anchor = anchorFor(page);
     if (!restoring && share && !document.hidden)
-      storage.publish({ source: "interactive", anchor, updated: Date.now() });
+      storage.publish({ source: "interactive", anchor, page, edition: editionId, updated: Date.now() });
   }
   document.addEventListener("biblioteca-position", () => {
     clearTimeout(scrollTimer);
@@ -218,11 +221,23 @@
       if (pendingRestore) document.dispatchEvent(new Event("biblioteca-position"));
     } else openReader(page);
   }
+  // O acervo usa o mesmo índice da busca e a mesma restauração de rolagem.
+  window.LibraryIndex = Object.freeze({
+    indexFor,
+    normalize,
+    visit(book, page) {
+      if (!selectBook(book)) return;
+      if (page) return go(page);
+      reloadNotebook();
+      const shared = sharedPage();
+      go(shared || state.progress?.page || 1, shared ? 0 : state.progress?.fraction || 0);
+    },
+  });
   function sharedPage() {
     try {
       const p = storage.position();
       return p?.source === "continuous" && typeof p.anchor === "string" && p.anchor.length <= 180
-        ? resolvePage({ anchor: p.anchor }, "shared")
+        ? resolvePage(p, p.edition)
         : null;
     } catch {
       return null;
@@ -769,9 +784,12 @@
     const input = e.currentTarget,
       file = input.files?.[0];
     if (!file) return;
+    const destination = editionId;
     try {
       if (file.size > 4_000_000) throw Error("Arquivo muito grande.");
       const backup = JSON.parse(await file.text());
+      if (destination !== editionId || !desk.open)
+        throw Error("O caderno mudou durante a leitura da cópia.");
       if (
         backup?.format !== "biblioteca-backup" ||
         backup.version !== 1 ||
@@ -797,7 +815,11 @@
             parsed.some((n) => !Number.isInteger(n) || n < 0 || n >= totalClues))
         )
           throw Error("Pistas inválidas.");
-        if (k === storage.keys.progress && !storage.validPosition(parsed))
+        if (
+          k === storage.keys.progress &&
+          (!storage.validPosition(parsed) ||
+            (parsed.page !== undefined && (parsed.edition !== editionId || !validPage(parsed.page))))
+        )
           throw Error("Posição inválida.");
         if (k === storage.keys.bookmark && parsed !== 0 && !validPage(parsed))
           throw Error("Página da fita inválida.");
@@ -808,7 +830,10 @@
           throw Error("Preferências inválidas.");
       }
       if (typeof data[key] !== "string") throw Error("Caderno ausente.");
-      const clean = validate(JSON.parse(data[key]));
+      const imported = JSON.parse(data[key]);
+      if (imported.edition !== editionId)
+        throw Error("O livro da cópia não corresponde ao selecionado.");
+      const clean = validate(imported);
       if (
         !confirm("Restaurar este caderno, a fita, o progresso, as pistas e os ajustes compartilhados?")
       )
@@ -858,9 +883,12 @@
     const input = e.currentTarget,
       file = input.files?.[0];
     if (!file) return;
+    const destination = editionId;
     try {
       if (file.size > 2_000_000) throw Error("Arquivo muito grande.");
       const parsed = JSON.parse(await file.text());
+      if (destination !== editionId || !desk.open)
+        throw Error("O caderno mudou durante a leitura da cópia.");
       if (parsed.edition !== editionId && books.some((b) => b.code === parsed.edition))
         throw Error("Selecione primeiro o livro da cópia.");
       const clean = validate(parsed);

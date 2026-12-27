@@ -1,4 +1,4 @@
-"""Confere as 300 páginas, o EPUB, a retomada e a separação entre livros."""
+"""Confere todas as páginas, o EPUB, a retomada e a separação entre livros."""
 import json
 import os
 from pathlib import Path
@@ -9,10 +9,19 @@ from playwright.sync_api import sync_playwright, expect
 root = Path(__file__).resolve().parents[1]
 book = root / 'ensaio'
 data = json.loads((book/'paginas.json').read_text(encoding='utf-8'))
-assert len(data) == len(set(p['title'] for p in data)) == len(set(p['text'] for p in data)) == 300
+assert len(data) == len(set(p['title'] for p in data)) == len(set(p['text'] for p in data)) >= 350
+import re
+from html import unescape
+edition = json.loads((book/'obra.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
+assert len(edition["pages"]) == len(data)
+assert [n for n,_ in edition["chapters"]] == list(range(1,len(data)+1,10))
+for page, (_, source) in zip(data,edition["pages"]):
+    text=' '.join(unescape(p) for p in re.findall(r'<p>(.*?)</p>',source,re.S))
+    assert text.split() == page['text'].split(), page['title']
+    assert page["source"] in unescape(source)
 with ZipFile(book/'e-se-couber-mais.epub') as epub:
     assert epub.testzip() is None
-    parts = [ET.fromstring(epub.read(f'EPUB/text/ch{i:03}.xhtml')) for i in range(2,32)]
+    parts = [ET.fromstring(epub.read(f'EPUB/text/ch{i:03}.xhtml')) for i in range(2,2+len(data)//10)]
     text = ' '.join(' '.join(x.itertext()) for x in parts)
     normal = ' '.join(text.split())
     assert sum(len(list(x.iterfind('.//{*}img'))) for x in parts) == 4
@@ -33,7 +42,7 @@ with sync_playwright() as pw:
         def close_book():
             t.click('#reader .back')
             t.wait_for_function('!reader.open && !closing')
-        open_book('#essay',300,1)
+        open_book('#essay',len(data),1)
         t.click('#index-open')
         t.fill('#folio','15')
         t.press('#folio','Enter')
@@ -48,7 +57,7 @@ with sync_playwright() as pw:
         open_book('#volume',108,1)
         assert t.evaluate('bookmark===0')
         close_book()
-        open_book('#essay',300,15)
+        open_book('#essay',len(data),15)
         close_book()
         t.click('#desk-open')
         t.click('[data-desk-tab="notes"]')
@@ -65,11 +74,13 @@ with sync_playwright() as pw:
         t.fill("#find-text",data[14]["title"])
         t.locator(".hits a").first.click()
         assert t.evaluate("document.querySelector(location.hash).closest('.passage').id") == "p15"
+        t.locator('#p15 img').evaluate("img=>img.scrollIntoView({block:'start'})")
+        t.wait_for_function("document.querySelector('#reading-bookmark').getAttribute('aria-label').includes('15')")
         t.click('#p15 img')
         expect(t.locator('#diagramZoom')).to_be_visible()
         t.click('#diagramZoom button')
-        t.goto((root/'index.html').as_uri()+'?pagina=300&edicao=ensaio-2026-12')
-        t.wait_for_function('reader.open && !opening && !motion && focusPage===300', timeout=14000)
+        t.goto((root/'index.html').as_uri()+f'?pagina={len(data)}&edicao=ensaio-2026-12')
+        t.wait_for_function(f'reader.open && !opening && !motion && focusPage==={len(data)}', timeout=14000)
         assert not errors, errors
         t.close()
         print(w,h,'OK')

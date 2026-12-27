@@ -61,7 +61,7 @@ try:
         expect(page.locator("#p300")).to_be_visible()
         assert page.locator("#p15 img").evaluate("img=>img.naturalWidth>0")
         page.goto(url+"index.html?pagina=15&edicao=ensaio-2026-12")
-        page.wait_for_function("reader.open && !opening && !motion && focusPage===15 && last===301")
+        page.wait_for_function("reader.open && !opening && !motion && focusPage===15 && activeBook.id==='ensaio' && last===essayEdition.pages.length+1")
         page.click("#pages figure img")
         expect(page.locator("#diagramZoom")).to_be_visible()
         browser.close()

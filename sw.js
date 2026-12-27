@@ -1,9 +1,11 @@
 "use strict";
 /* Offline shell: network-first pages, versioned static cache, music cached on demand. */
-const CACHE = "biblioteca-offline-d7bc8da72fed932d";
+const CACHE = "biblioteca-offline-d59d585bad918124";
 const MEDIA = "biblioteca-media-v1";
 const FILES=[
-  "app.js?v=livros3",
+  "acervo.css?v=1",
+  "acervo.js?v=1",
+  "app.js?v=livros4",
   "assets/andorinha.svg",
   "assets/author.jpg",
   "assets/caveat-latin-500-normal.woff2",
@@ -19,11 +21,12 @@ const FILES=[
   "atlas.js?v=livros3",
   "atmosphere.js?v=5",
   "caderno.css?v=6",
-  "caderno.js?v=livros3",
+  "caderno.js?v=livros4",
   "catalogo.js?v=1",
   "controls.js?v=leitor-9",
   "design.css?v=livros3",
   "edicao.css?v=1",
+  "edicao.css?v=2",
   "editorial.css?v=livros3",
   "ensaio/capa.jpg",
   "ensaio/e-se-couber-mais.epub",
@@ -31,7 +34,7 @@ const FILES=[
   "ensaio/luz.png",
   "ensaio/maos.png",
   "ensaio/memoria.png",
-  "ensaio/obra.js?v=livros3",
+  "ensaio/obra.js?v=livros4",
   "ensaio/relato.png",
   "fold.js?v=2",
   "index.html",
@@ -39,10 +42,10 @@ const FILES=[
   "leitura-v2.css?v=5",
   "leitura.css?v=4",
   "leitura.html",
-  "leitura.js?v=19",
+  "leitura.js?v=20",
   "livro.css?v=editorial-7",
   "motion.css?v=livros3",
-  "obra.js?v=livros3",
+  "obra.js?v=livros4",
   "obra/capa.jpg",
   "obra/o-lado-das-setas.epub",
   "offline.js?v=4",
@@ -51,7 +54,7 @@ const FILES=[
   "refino.css?v=livros3",
   "shelf.js?v=livros3",
   "sound.js",
-  "storage.js?v=5",
+  "storage.js?v=6",
   "style.css?v=livros3"
 ];
 const scoped = (p) => new URL(p, self.registration.scope).href;

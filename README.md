@@ -22,7 +22,9 @@
 
 Uma mensagem que nunca termina de ser digitada abre uma viagem por crenças, relatos pessoais e pesquisas sobre o universo, a mente e a morte. Kauê chama sua maneira de lidar com a dúvida de **Abertismo de bolso**. É uma expressão pessoal para uma atitude agnóstica.
 
-**300 páginas digitais** · 33.328 palavras · quatro diagramas ampliáveis · 183 endereços de leitura complementar
+**520 páginas digitais** · 71.723 palavras · quatro diagramas ampliáveis · 389 endereços de leitura complementar
+
+A conversa que começa com uma mensagem termina na página 300. Os cadernos de investigação começam na página 301. Abra o que mais despertar sua curiosidade. Cada trecho traz uma referência para quem quiser conferir a ideia ou discordar do narrador.
 
 ### Por onde começar
 
@@ -31,6 +33,12 @@ Uma mensagem que nunca termina de ser digitada abre uma viagem por crenças, rel
 - [O aniversário de uma estrela](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p151) · pág. 151
 - [A distância entre 567 e 28](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p239) · pág. 239
 - [Duas camas, uma lembrança](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p252) · pág. 252
+
+- [A cadeira que eu não pus lá](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p301) · pág. 301
+- [A chave da rádio](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p311) · pág. 311
+- [A bolinha e a luminária](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p381) · pág. 381
+- [O dedo e a goteira](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p441) · pág. 441
+- [Dois riscos na tampa](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p481) · pág. 481
 
 Toque em uma das capas. O mesmo gesto vira a página dos dois livros. A fita, as notas e o ponto de retomada ficam guardados por obra. Para mudar de livro sem abrir a capa, use o seletor de **Meu caderno**. Na leitura contínua, abra **Sumário** e procure uma palavra ou um trecho, mesmo sem acentos.
 
@@ -48,7 +56,7 @@ Toque em uma das capas. O mesmo gesto vira a página dos dois livros. A fita, as
 
 Falta a tecla da esquerda. O comprador paga o mesmo preço sem ela, mas o rapaz insiste em procurar. No fundo de uma gaveta, encontra o mapa de uma cidade que duas crianças inventaram. Anos depois, ele ainda sabe o caminho de cor. O que faria se pudesse voltar?
 
-**Ficha rápida** · 27.127 palavras · 14 capítulos · 108 páginas interativas · ficção · leitura livre, sem cadastro e sem anúncios.
+**Ficha rápida** · 27.194 palavras · 14 capítulos · 108 páginas interativas · ficção · leitura livre, sem cadastro e sem anúncios.
 
 [![Dois livros em cores entre três fileiras de lombadas cinza](docs/estante.webp)](https://ykauttiz.github.io/biblioteca/)
 
@@ -94,6 +102,14 @@ O marcador de página é uma fita de cetim. Na estante, ela desce pela margem di
 O cartão **Sobre o autor** usa a foto de perfil de Kauê Igor no GitHub (`assets/author.jpg`) dentro de uma moldura animada, com citação, números da biblioteca, as duas capas e um atalho para a obra selecionada. O mesmo cartão abre pelo nome no letreiro e pela assinatura do rodapé.
 
 Em aparelhos fracos, o modo **Automático** (padrão) detecta pouca memória, poucos núcleos, economia de dados, conexão lenta ou preferência por movimento reduzido e ativa a qualidade baixa: sem luzes, sem filtros pesados e com menos animações. O site respeita `prefers-reduced-motion` em todos os efeitos.
+
+## Explorar o acervo
+
+Toque na lupa ao lado de **Biblioteca** ou use **Ctrl + K** (⌘ + K no Mac). Busque trechos dos dois livros sem precisar de acentos. Também dá para buscar a instituição ou o domínio de uma fonte. As consultas ficam no navegador, e a busca do acervo não inclui as anotações pessoais.
+
+[![Painel de exploração dos livros](docs/acervo.webp)](https://ykauttiz.github.io/biblioteca/)
+
+Os atalhos de **Continuar leitura** e da fita são independentes. Use o primeiro para retomar o último trecho e o segundo para voltar a uma página escolhida. Dentro do livro, toque na numeração e filtre o índice por tema ou nome.
 
 ## Abrir o livro
 
@@ -174,7 +190,7 @@ Na primeira visita, a Biblioteca guarda neste navegador as páginas, os scripts,
 
 ## Edição editorial
 
-27.127 palavras, 108 páginas interativas e quatorze capítulos. Nesta edição, a busca pela tecla perdida liga a infância de Caio à última cena. A revisão refez diálogos, a sequência dos encontros e o destino do jogo. [Histórico da edição anterior](docs/edicao-ampliada.md) · [Revisão técnica do leitor](docs/revisao-tecnica-v2.md).
+27.194 palavras, 108 páginas interativas e quatorze capítulos. Nesta edição, a busca pela tecla perdida liga a infância de Caio à última cena. A revisão refez diálogos, a sequência dos encontros e o destino do jogo. [Histórico da edição anterior](docs/edicao-ampliada.md) · [Revisão técnica do leitor](docs/revisao-tecnica-v2.md).
 
 ## Nos bastidores
 
@@ -210,6 +226,8 @@ Em outro terminal, instale o Playwright e execute os testes.
 python -m pip install playwright
 python -m playwright install chromium
 python tests/book.py
+python tests/editions.py
+python tests/acervo.py
 python tests/essay.py
 python tests/cache_manifest.py
 node tests/storage.cjs

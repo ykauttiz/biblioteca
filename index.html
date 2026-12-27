@@ -25,17 +25,17 @@
     <script defer src="shelf.js?v=livros3"></script>
     <link rel="stylesheet" href="preferences.css?v=5" />
     <script defer src="fold.js?v=2"></script>
-    <script defer src="storage.js?v=5"></script>
+    <script defer src="storage.js?v=6"></script>
     <script defer src="preferences.js?v=leitor-6"></script>
     <script defer src="sound.js"></script>
     <link rel="stylesheet" href="livro.css?v=editorial-7">
-    <script defer src="obra.js?v=livros3"></script>
-    <script defer src="ensaio/obra.js?v=livros3"></script>
+    <script defer src="obra.js?v=livros4"></script>
+    <script defer src="ensaio/obra.js?v=livros4"></script>
     <script defer src="catalogo.js?v=1"></script>
-    <script defer src="app.js?v=livros3"></script>
+    <script defer src="app.js?v=livros4"></script>
     <script defer src="controls.js?v=leitor-9"></script>
     <link rel="stylesheet" href="caderno.css?v=6" />
-    <script defer src="caderno.js?v=livros3"></script>
+    <script defer src="caderno.js?v=livros4"></script>
     <link rel="stylesheet" href="editorial.css?v=livros3" />
     <script defer src="atmosphere.js?v=5"></script>
     <script defer src="offline.js?v=4"></script>
@@ -44,7 +44,9 @@
     <link rel="stylesheet" href="atlas.css?v=1">
     <link rel="stylesheet" href="motion.css?v=livros3">
     <script defer src="atlas.js?v=livros3"></script>
-  <link rel="stylesheet" href="edicao.css?v=1"></head>
+  <link rel="stylesheet" href="edicao.css?v=1">  <link rel="stylesheet" href="acervo.css?v=1">
+    <script defer src="acervo.js?v=1"></script>
+  </head>
   <body>
     <noscript><style>#plain-preview{display:none}</style><nav class="no-js" aria-label="Leitura em texto"><strong>Biblioteca</strong><a href="leitura.html" aria-label="Ler em texto · O lado das setas">O lado das setas</a><a href="ensaio/index.html">E se couber mais?</a></nav></noscript>
     <main inert>
@@ -52,7 +54,9 @@
       <div id="stars" aria-hidden="true"></div>
       <div class="window-light" aria-hidden="true"></div>
       <header>
-        <div class="brand"><img src="assets/marca.svg" alt="" />Biblioteca</div>
+        <button id="explore" type="button" class="brand" aria-haspopup="dialog" aria-label="Explorar e buscar na Biblioteca" title="Explorar e buscar (Ctrl + K)">
+          Biblioteca <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        </button>
         <nav aria-label="Controles da biblioteca">
           <button
             id="sound"
@@ -83,7 +87,7 @@
           </button>
         </h1>
         <p class="editorial-caption">Histórias para ler devagar.</p>
-        <p class="hero-meta" aria-hidden="true"><span>Biblioteca</span><b></b><span>2 livros</span><b></b><span>408 páginas</span></p>
+        <p class="hero-meta" aria-hidden="true"><span>Biblioteca</span><b></b><span>2 livros</span><b></b><span><span data-total-pages></span> páginas</span></p>
         <div class="hero-actions">
           <button type="button" id="feature-read" class="cta"><span class="cta-label">Ler · O lado das setas</span><span class="cta-arrow" aria-hidden="true">→</span></button>
           <a class="cta-quiet" href="leitura.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5c2.6-.9 5.4-.6 8 1 2.6-1.6 5.4-1.9 8-1V19c-2.6-.9-5.4-.6-8 1-2.6-1.6-5.4-1.9-8-1Z"/><path d="M12 6.5V20"/></svg><span>Ler contínuo</span></a>
@@ -162,7 +166,7 @@
       <div class="author-stats" aria-label="Números da biblioteca">
         <div><strong>02</strong><span>livros publicados</span></div>
         <div><strong>04</strong><span>diagramas no ensaio</span></div>
-        <div><strong>408</strong><span>páginas</span></div>
+        <div><strong data-total-pages></strong><span>páginas</span></div>
       </div>
       <div class="author-book">
         <span class="author-book-cover" aria-hidden="true"><small>Kauê Igor</small><em>O lado<i>das setas</i></em></span>
@@ -186,6 +190,16 @@
         <span class="author-sign" aria-hidden="true">Kauê Igor</span>
         <button class="author-start" type="button">Abrir livro</button>
       </div>
+    </dialog>
+    <dialog id="acervo" aria-labelledby="acervo-name">
+      <div class="acervo-bar">
+        <div><small>Biblioteca de Kauê Igor</small><h2 id="acervo-name">Explorar o acervo</h2></div>
+        <form method="dialog"><button aria-label="Fechar acervo" autofocus>×</button></form>
+      </div>
+      <label for="acervo-input">Procurar nos dois livros</label>
+      <input id="acervo-input" type="search" maxlength="100" placeholder="Assunto, frase, título ou fonte…" autocomplete="off">
+      <div id="acervo-status" role="status"></div>
+      <div id="acervo-results"></div>
     </dialog>
     <dialog id="reader" aria-label="O lado das setas">
       <div class="open-bloom" aria-hidden="true"></div>
@@ -259,6 +273,9 @@
         <span id="total"></span><button type="submit">Ir</button></form>
       <button type="button" id="atlas-open" aria-haspopup="dialog">Mapa da viagem <span>Explorar páginas →</span></button>
       <button type="button" id="desk-from-reader" aria-haspopup="dialog">Busca e caderno de leitura</button>
+      <select id="index-topic" aria-label="Tema do ensaio" hidden></select>
+      <input id="index-filter" type="search" aria-label="Filtrar o índice" placeholder="Filtrar o índice por nome ou número…" maxlength="80">
+      <small id="index-status" role="status"></small>
       <div id="index-links"></div>
       <details class="colophon"><summary>Dedicatória e nota de leitura</summary><p id="dedication"></p><p id="notice"></p></details>
       <details class="shortcuts"><summary>Atalhos de leitura</summary><ul><li><kbd>←</kbd> <kbd>→</kbd> virar a folha</li><li><kbd>M</kbd> marcar ou desmarcar a página</li><li><kbd>F</kbd> modo foco</li><li><kbd>Page Up</kbd> <kbd>Page Down</kbd> percorrer o texto</li><li><kbd>V</kbd> explorar a viagem</li><li><kbd>I</kbd> abrir este índice</li><li><kbd>Esc</kbd> voltar à estante</li></ul></details>

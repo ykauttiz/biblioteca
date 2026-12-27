@@ -7,7 +7,14 @@ import subprocess
 
 folder = Path(__file__).resolve().parent
 pages = json.loads((folder/'paginas.json').read_text(encoding='utf-8'))
-assert len(pages) == 300
+# O número de página é um endereço permanente nos três leitores.
+assert len(pages) >= 350 and len(pages) % 10 == 0
+for i, page in enumerate(pages):
+    assert bool(page.get('section')) == (i % 10 == 0), f'Seção inválida na página {i+1}'
+    assert page['text'].strip() and page['title'].strip()
+for key in ['text', 'title']:
+    assert len({p[key].casefold().strip() for p in pages}) == len(pages), f'Repetição em {key}'
+
 drawings = {
     15: ("maos", "Das dez pessoas que sabem o truque, nove levantam a mão. Das outras noventa, nove também levantam. Nove acertos em dezoito respostas."),
     17: ("relato", "O toque do telefone é observável. A ligação ser uma resposta à oração é uma interpretação."),
@@ -20,7 +27,8 @@ opening = 'Um ensaio sobre Deus, o universo e o direito de ter dúvidas'
 note = ('Chamo minha maneira de duvidar de Abertismo de bolso. É uma expressão pessoal. '
         'Os exemplos, inclusive os escritos em primeira pessoa, podem ser hipotéticos. Quatro diagramas acompanham os exemplos das páginas 15, 17, 151 e 252. As leituras indicadas em cada página '
         'permitem conferir conceitos e conhecer outras posições. Minhas conclusões são minhas. '
-        'As 300 páginas numeradas são unidades desta edição digital. No EPUB o texto se adapta à tela.')
+        'A conversa inicial termina na página 300. A partir da 301 você pode abrir os cadernos de investigação em qualquer ordem. '
+        f'As {len(pages)} páginas numeradas são unidades desta edição digital. No EPUB o texto se adapta à tela.')
 def citation(parsed):
     host = parsed.hostname.removeprefix('www.')
     slug = parsed.path.strip('/').split('/')[-1]
@@ -42,13 +50,22 @@ def citation(parsed):
 
 
 body, epub, contents, chapters, leaves = [], [], [], [], []
+topics = [[n,p['topic']] for n,p in enumerate(pages,1) if p.get('topic')]
+assert topics[0][0] == 1 and all(start%10 == 1 for start,_ in topics)
 for n, page in enumerate(pages,1):
     if (n-1) % 10 == 0:
-        group = esc(page['section'])
+        if page.get('topic'):
+            if contents:
+                contents.append('</ol></details></li>')
+            end = next((start-1 for start,_ in topics if start>n),len(pages))
+            contents.append(f'<li class="subject"><details><summary>{esc(page["topic"])} <small>{n}–{end}</small></summary><ol>')
+        group = page['section']
+        if n > 300:
+            group = f'Caderno {(n-301)//10+1} · {group}'
         chapters.append([n,group])
-        contents.append(f'<li><a href="#c{len(chapters)}">{group}</a></li>')
-        body.append(f'<section id="c{len(chapters)}"><h2>{group}</h2>')
-        epub.append(f'<h1>{group}</h1>')
+        contents.append(f'<li><a href="#c{len(chapters)}">{esc(group)}</a></li>')
+        body.append(f'<section id="c{len(chapters)}"><h2>{esc(group)}</h2>')
+        epub.append(f'<h1>{esc(group)}</h1>')
     heading = esc(page['title'])
     source = page['source'].strip()
     parsed = urlsplit(source)
@@ -69,13 +86,14 @@ for n, page in enumerate(pages,1):
     leaves.append([group,f'<h2>{heading}</h2>{text}{figure}<div class="source">{link}</div>{signature}'])
     printpic = picture.replace('tabindex="0" role="button" title="Ampliar diagrama" ', "")
     epub.append(f'<h2>{n} · {heading}</h2>{text}{printpic}<p>{link}</p>')
+contents.append('</ol></details></li>')
 epub.append('<p><em>Kauê Igor</em></p>')
 front = f'<p><em>{opening}</em></p><p>Para quem ainda está digitando.</p><p>{note}</p><p>© 2026 Kauê Igor · Edição revista</p><img class="seal" width="96" src="../assets/selo.png" alt="Biblioteca de Kauê Igor">'
 dedication = "Para quem ainda está digitando."
-data=dict(title=title,author=author,chapters=chapters,pages=leaves,dedication=dedication,notice=note)
+data=dict(title=title,author=author,chapters=chapters,topics=topics,pages=leaves,dedication=dedication,notice=note)
 (folder/'obra.js').write_text('window.essayEdition = '+json.dumps(data,ensure_ascii=False,indent=1)+';\n',encoding="utf-8")
 template=(folder.parent/'modelo.html').read_text(encoding="utf-8")
-html=template.format(id="ensaio",count=len(pages),title=title,author=author,base="../",
+html=template.format(id="ensaio",count=len(pages),counts=json.dumps([fragment.count("<p>") for _,fragment in leaves]),title=title,author=author,base="../",
     cover="capa.jpg",alt="Uma galáxia sai de um bolso sobre fundo azul.",epub="e-se-couber-mais.epub",
     dedication=dedication,notice=note,links="".join(contents),body="".join(body))
 (folder/'index.html').write_text(html,encoding="utf-8")

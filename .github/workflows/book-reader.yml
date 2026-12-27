@@ -26,6 +26,7 @@ jobs:
       - name: Integrity and syntax
         run: |
           python tests/book.py
+          python tests/editions.py
           python tests/cache_manifest.py
           node tests/storage.cjs
           for file in *.js ensaio/*.js; do node --check "$file"; done
@@ -36,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [reader, edge_cases, cover_regression, preferences, layout, audio, caderno, continuous, offline, atlas, motion, guided, essay]
+        test: [reader, edge_cases, cover_regression, preferences, layout, audio, caderno, continuous, offline, atlas, motion, guided, essay, acervo]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

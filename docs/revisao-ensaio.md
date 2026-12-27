@@ -12,6 +12,25 @@ O primeiro problema do livro cabe numa tela de celular. Se Kauê escreve só “
 | 211–250 | Usar a força emocional de um relato como medida de sua precisão | Separar experiência, memória, relato e teste. Explicar quem participou de cada etapa dos estudos. |
 | 251–300 | Encerrar uma pergunta sobre identidade com uma definição abstrata | Dar a duas pessoas a mesma memória e escolhas diferentes. Voltar à conversa com que o livro começou. |
 
+## Cadernos de investigação
+
+A história do celular chega ao fim na página 300. Os textos seguintes mudam de formato. Cada caderno parte de uma cena e acompanha uma pergunta durante dez páginas. O primeiro pede que o leitor desenhe uma cozinha. O segundo o põe numa rádio que precisa tomar uma decisão com que quase todo mundo concorda.
+
+| Páginas | Percurso | Entrada |
+| --- | --- | --- |
+| 301–350 | Como enxergamos | [Abrir a seção](../ensaio/index.html#p301) |
+| 351–380 | Textos, sons e lugares | [Abrir a seção](../ensaio/index.html#p351) |
+| 381–400 | Procurando companhia no céu | [Abrir a seção](../ensaio/index.html#p381) |
+| 401–440 | Contar o tempo e olhar o céu | [Abrir a seção](../ensaio/index.html#p401) |
+| 441–480 | Aprender e traduzir | [Abrir a seção](../ensaio/index.html#p441) |
+| 481–520 | Da mesa ao caminho | [Abrir a seção](../ensaio/index.html#p481) |
+
+## O que a revisão preservou
+
+O formulário da página 9 reaparece na página 291. O leitor consegue confrontar as respostas depois da viagem. Em outras passagens, a repetição da instrução de imaginar uma cena atrasava o início de cada pergunta. A carteira da página 30 agora passa diretamente à mão que disca o número na página 31.
+
+O leitor contínuo usa o número de parágrafos de cada página para reconstruir a posição da fita. A validação compara essas contagens com o texto paginado e detecta parágrafos literais repetidos de 25 palavras ou mais. Essa checagem não avalia, por si só, se dois argumentos dizem a mesma coisa.
+
 ## Quatro pausas visuais
 
 A página 15 permite conferir a conta com os olhos. Das dezoito mãos levantadas, nove pertencem a quem sabe o truque. A 17 coloca a observação e sua interpretação lado a lado. A 151 mostra quanto tempo a luz viaja. Na 252, dois caminhos saem de uma memória comum. Cada desenho aparece uma vez por formato, com legenda e alternativa em texto. Nos dois leitores web, toque ou use o teclado para ampliar. Esc devolve o foco ao desenho.

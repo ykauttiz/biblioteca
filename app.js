@@ -37,6 +37,8 @@ const books = catalogueBooks.map((item, index) => ({
   button: document.getElementById(item.button),
   data: index === 0 ? edition : typeof essayEdition !== "undefined" ? essayEdition : null,
 }));
+const pageCount = books.reduce((count, book) => count + (book.data?.pages.length ?? 0), 0);
+for (const value of document.querySelectorAll("[data-total-pages]")) value.textContent = pageCount;
 let activeBook = books[0],
   volume = activeBook.button;
 let leaves = edition.pages,
@@ -429,12 +431,36 @@ $("#index-open").onclick = () => {
   const links = entries.map(([page, title], i) => {
     const link = document.createElement("button");
     link.type = "button";
-    link.style.setProperty("--i", i);
+    link.style.setProperty("--i", Math.min(i, 7));
     link.textContent = String(page).padStart(2, "0") + "   " + title;
     if (leaves[focusPage - 1]?.[0] === title) link.setAttribute("aria-current", "page");
     link.onclick = () => jumpTo(page);
     return link;
   });
+  const filter = $("#index-filter");
+  const topic = $("#index-topic");
+  const groups = edition.topics || [];
+  topic.hidden = !groups.length;
+  topic.replaceChildren(
+    new Option("Todos os temas", ""),
+    ...groups.map(([start, label]) => new Option(label, String(start))),
+  );
+  topic.onchange = () => filter.oninput();
+  filter.value = "";
+  filter.oninput = () => {
+    const query = LibraryIndex.normalize(filter.value.trim());
+    let found = 0;
+    const start = Number(topic.value);
+    const end = !start ? last : groups.find(([n]) => n > start)?.[0] || last;
+    for (const [i, link] of links.entries()) {
+      const page = entries[i][0];
+      link.hidden =
+        page < start || page >= end || !LibraryIndex.normalize(link.textContent).includes(query);
+      if (!link.hidden) found++;
+    }
+    $("#index-status").textContent = query || start ? found + " no índice" : "";
+  };
+  $("#index-status").textContent = "";
   $("#folio").value = Math.min(leaves.length, Math.max(1, focusPage));
   $("#index-links").replaceChildren(...links);
   menu.showModal();

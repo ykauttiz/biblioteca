@@ -11,17 +11,14 @@
   if (!bar || !progress || !resume || !theme || !sections.length) return;
   const item = catalogueBooks.find((b) => b.id === root.dataset.book) || catalogueBooks[0];
   const storage = item.store;
-  const edition = item.id === "ensaio" ? window.essayEdition : window.romanceEdition;
   const key = storage.keys.continuous;
   const bookmarkKey = storage.keys.bookmark;
   const editionId = item.code;
-  // A última fronteira é exclusiva. Sem a edição paginada, mantenha o texto legível.
-  const book = edition?.chapters?.length === sections.length ? edition : null;
-  const totalPages = book?.pages.length ?? Number(root.dataset.pages);
-  const chapterStarts = [
-    ...(book?.chapters.map(([n]) => n) ?? sections.map((s) => Number(s.dataset.start))),
-    totalPages + 1,
-  ];
+  // Cada contagem liga uma página física à sequência de parágrafos no HTML.
+  // Evita transferir e interpretar uma segunda cópia do livro.
+  const counts = JSON.parse(document.querySelector("#page-counts").textContent);
+  const totalPages = counts.length;
+  const chapterStarts = [];
   const themes = ["dark", "paper", "night"];
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
   const icon = (d) =>
@@ -57,15 +54,17 @@
     paragraph: Number.isInteger(saved?.paragraph) && saved.paragraph >= 0 ? saved.paragraph : null,
   };
   const paragraphs = sections.map((s) => [...s.querySelectorAll("p")]);
-  const pageForParagraph = paragraphs.map((list, i) => {
-    if (!book) return [];
+  let cursor = 0;
+  const pageForParagraph = paragraphs.map((list) => {
     const pages = [];
-    for (let page = chapterStarts[i]; page < chapterStarts[i + 1]; page++) {
-      const count = book.pages[page - 1][1].match(/<p(?:\s[^>]*)?>/gi)?.length ?? 0;
-      for (let j = 0; j < count; j++) pages.push(page);
+    chapterStarts.push(cursor + 1);
+    while (pages.length < list.length && cursor < counts.length) {
+      const count = counts[cursor++];
+      for (let j = 0; j < count; j++) pages.push(cursor);
     }
-    return pages.length === list.length ? pages : [];
+    return pages;
   });
+  chapterStarts.push(totalPages + 1);
   sections.forEach((section, i) => {
     const prev = sections[i - 1],
       next = sections[i + 1];
@@ -279,7 +278,14 @@
         return;
       }
       const anchor = anchorAtCurrent();
-      if (anchor) storage.publish({ source: "continuous", anchor, updated: Date.now() });
+      if (anchor)
+        storage.publish({
+          source: "continuous",
+          anchor,
+          page: mine,
+          edition: editionId,
+          updated: Date.now(),
+        });
       indicator.textContent = "Fita marcada na página " + mine + " do livro";
       markButton.classList.remove("pulse");
       void markButton.offsetWidth;
@@ -449,6 +455,7 @@
   back.addEventListener("click", () => step(-1));
   forward.addEventListener("click", () => step(1));
   document.addEventListener("keydown", (e) => {
+    if (e.target.closest?.("input,textarea,select,summary,[contenteditable]")) return;
     if (!guided || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
     if (e.key === "Escape") leave.click();
     else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
@@ -506,12 +513,17 @@
     if (lastSection <= innerHeight && first < line) progress.value = 100;
     progress.title = Math.round(progress.value) + "% lido";
     toTop.hidden = scrollY < innerHeight * 0.9;
-    const i = pinned
-      ? pinned.i
-      : sections.findIndex((s) => {
-          const r = s.getBoundingClientRect();
-          return r.top <= line + 1 && r.bottom > line;
-        });
+    let i = pinned?.i;
+    if (i == null) {
+      let low = 0,
+        high = sections.length;
+      while (low < high) {
+        const mid = (low + high) >> 1;
+        if (sections[mid].getBoundingClientRect().bottom <= line) low = mid + 1;
+        else high = mid;
+      }
+      i = low < sections.length && sections[low].getBoundingClientRect().top <= line + 1 ? low : -1;
+    }
     if (i < 0) {
       if (guided && first > innerHeight) toggleGuide(false);
       return;
@@ -523,6 +535,16 @@
       const mid = (lo + hi) >> 1;
       if (paragraphs[i][mid].getBoundingClientRect().bottom <= line) lo = mid + 1;
       else hi = mid;
+    }
+    // A figura e a legenda pertencem à página que acabou de ser lida.
+    if (
+      !pinned &&
+      lo > 0 &&
+      lo < paragraphs[i].length &&
+      pageForParagraph[i][lo] !== pageForParagraph[i][lo - 1]
+    ) {
+      const passage = paragraphs[i][lo - 1].closest(".passage");
+      if (passage && passage.getBoundingClientRect().bottom > line) lo--;
     }
     if (pinned) lo = pinned.j;
     if (guided) {
@@ -551,6 +573,8 @@
     if (p && lastInteraction && !document.hidden)
       pendingPosition = {
         source: "continuous",
+        page: currentPage(),
+        edition: editionId,
         anchor: p.textContent.trim().slice(0, 180),
         updated: lastInteraction,
       };
@@ -566,6 +590,20 @@
   apply();
   function importInteractivePosition() {
     const incoming = shared();
+    if (
+      incoming?.source === "interactive" &&
+      incoming.edition === editionId &&
+      Number.isInteger(incoming.page) &&
+      incoming.page >= 1 &&
+      incoming.page <= totalPages
+    ) {
+      const i = chapterStarts.findIndex((first) => first > incoming.page) - 1;
+      const j = pageForParagraph[i]?.indexOf(incoming.page);
+      if (j >= 0) {
+        Object.assign(state, { chapter: sections[i].id, paragraph: j, offset: 0 });
+        return;
+      }
+    }
     if (
       incoming?.source !== "interactive" ||
       typeof incoming.anchor !== "string" ||

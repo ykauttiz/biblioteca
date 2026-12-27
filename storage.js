@@ -37,7 +37,16 @@
       !!p &&
       ["interactive", "continuous"].includes(p.source) &&
       typeof p.anchor === "string" &&
-      p.anchor.length >= 12 &&
+      // A posição antiga usa apenas o texto. Uma edição com página identificada
+      // também pode guardar uma fala breve, por exemplo "— Sim.".
+      (p.page === undefined
+        ? p.anchor.length >= 12
+        : Number.isSafeInteger(p.page) &&
+          p.page > 0 &&
+          typeof p.edition === "string" &&
+          p.edition.length > 0 &&
+          p.edition.length <= 80 &&
+          p.anchor.length > 0) &&
       p.anchor.length <= 180 &&
       Number.isFinite(p.updated) &&
       p.updated >= 0

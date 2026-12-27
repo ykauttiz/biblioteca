@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
-    browser = getattr(pw, os.environ.get("ENGINE", "chromium")).launch()
+    browser = getattr(pw, os.environ.get("ENGINE", "chromium")).launch(executable_path=os.getenv("BROWSER_BIN"))
     page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))

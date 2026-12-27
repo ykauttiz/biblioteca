@@ -1,0 +1,56 @@
+"""Busca integrada, navegação local e retomada em cada volume."""
+from pathlib import Path
+import os
+from playwright.sync_api import sync_playwright, expect
+
+root = Path(__file__).resolve().parents[1]
+with sync_playwright() as pw:
+    b = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+    for w,h in [(320,568),(667,375),(390,844),(1280,800)]:
+        t=b.new_page(viewport=dict(width=w,height=h),reduced_motion="reduce")
+        errors=[]
+        t.on('pageerror', lambda e: errors.append(str(e)))
+        t.set_default_timeout(8000)
+        t.goto((root/'index.html').as_uri())
+        t.wait_for_selector('main.ready')
+        t.keyboard.press('Control+k')
+        expect(t.locator('#acervo-input')).to_be_focused()
+        assert t.evaluate('document.querySelector("#acervo").scrollWidth <= document.querySelector("#acervo").clientWidth')
+        t.fill('#acervo-input','<img onerror=alert(1)>')
+        expect(t.locator('#acervo-status')).to_contain_text('Nenhum')
+        t.fill('#acervo-input','dezoito maos')
+        t.click('.result-row')
+        t.wait_for_function('reader.open && !opening && !motion && focusPage===15 && activeBook.id==="ensaio"')
+        t.click('.back')
+        t.click('#explore')
+        t.fill('#acervo-input','A tecla que faltava')
+        t.locator('.result-row').first.click()
+        t.wait_for_function('reader.open && !opening && !motion && activeBook.id==="setas"')
+        t.click('.back')
+        t.click('#explore')
+        t.locator('.volume-card .primary').last.click()
+        t.wait_for_function('reader.open && !opening && !motion && focusPage===15 && activeBook.id==="ensaio"')
+        t.click('.back')
+        t.click('#explore')
+        t.fill('#acervo-input','que')
+        t.click('#acervo-results > .primary')
+        expect(t.locator('.result-row')).to_have_count(16)
+        t.keyboard.press('Escape')
+        expect(t.locator('#explore')).to_be_focused()
+        t.click('#explore')
+        t.fill('#acervo-input','plato.stanford.edu')
+        expect(t.locator('.result-row').first).to_be_visible()
+        t.fill('#acervo-input','')
+        t.locator('#acervo details summary').last.click()
+        t.locator('#acervo details[open] button').last.click()
+        t.wait_for_function('!opening && !motion && focusPage===essayEdition.pages.length-9')
+        t.click('#index-open')
+        t.select_option('#index-topic','301')
+        t.fill('#index-filter','cozinha')
+        expect(t.locator('#index-links button:visible')).to_have_count(1)
+        t.click('#index-links button:visible')
+        t.wait_for_function('!motion && focusPage===301')
+        assert not errors, errors
+        t.close()
+        print(w,h,'OK')
+    b.close()
