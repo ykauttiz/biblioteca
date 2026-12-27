@@ -14,7 +14,7 @@ O primeiro problema do livro cabe numa tela de celular. Se Kauê escreve só “
 
 ## Cadernos de investigação
 
-A história do celular chega ao fim na página 300. Os textos seguintes mudam de formato. Cada caderno parte de uma cena e acompanha uma pergunta durante dez páginas. O primeiro pede que o leitor desenhe uma cozinha. O segundo o põe numa rádio que precisa tomar uma decisão com que quase todo mundo concorda.
+Na página 300, o narrador vira o celular para baixo. Só no último caderno descobrimos o que chegou do outro lado. Os textos seguintes mudam de formato. Cada caderno parte de uma cena e acompanha uma pergunta durante dez páginas. O primeiro pede que o leitor desenhe uma cozinha. O segundo o põe numa rádio que precisa tomar uma decisão com que quase todo mundo concorda.
 
 | Páginas | Percurso | Entrada |
 | --- | --- | --- |
@@ -24,14 +24,28 @@ A história do celular chega ao fim na página 300. Os textos seguintes mudam de
 | 401–440 | Contar o tempo e olhar o céu | [Abrir a seção](../ensaio/index.html#p401) |
 | 441–480 | Aprender e traduzir | [Abrir a seção](../ensaio/index.html#p441) |
 | 481–520 | Da mesa ao caminho | [Abrir a seção](../ensaio/index.html#p481) |
+| 521–580 | Escolhas e regras entre nós | [Abrir a seção](../ensaio/index.html#p521) |
+| 581–620 | A Terra antes da gente | [Abrir a seção](../ensaio/index.html#p581) |
+| 621–680 | Heranças e maneiras de crer | [Abrir a seção](../ensaio/index.html#p621) |
+| 681–720 | Liberdade e reparação | [Abrir a seção](../ensaio/index.html#p681) |
+| 721–780 | Infinito, realidade e transformação | [Abrir a seção](../ensaio/index.html#p721) |
+| 781–840 | Entre silêncio e fronteiras | [Abrir a seção](../ensaio/index.html#p781) |
+| 841–900 | Afetos e outras mentes | [Abrir a seção](../ensaio/index.html#p841) |
+| 901–960 | Ciência e responsabilidade | [Abrir a seção](../ensaio/index.html#p901) |
+| 961–1000 | Histórias e encontros | [Abrir a seção](../ensaio/index.html#p961) |
 
 ## O que a revisão preservou
+
+Na página 745, uma cientista vê uma cor pela primeira vez. A 783 retomava a mesma experiência e repetia duas interpretações. Agora o leitor escolhe uma cor numa cartela e tenta imaginar o equivalente para uma experiência mística. Na 696, a discussão sobre a sorte moral da página 265 reaparece como um problema de reparação.
 
 O formulário da página 9 reaparece na página 291. O leitor consegue confrontar as respostas depois da viagem. Em outras passagens, a repetição da instrução de imaginar uma cena atrasava o início de cada pergunta. A carteira da página 30 agora passa diretamente à mão que disca o número na página 31.
 
 O leitor contínuo usa o número de parágrafos de cada página para reconstruir a posição da fita. A validação compara essas contagens com o texto paginado e detecta parágrafos literais repetidos de 25 palavras ou mais. Essa checagem não avalia, por si só, se dois argumentos dizem a mesma coisa.
 
-## Quatro pausas visuais
+## Sete pausas visuais
+
+A matriz de escolhas na página 562 deixa o leitor testar os dois equilíbrios de um jogo. Na 679, a interseção de dois conjuntos explica por que é fácil contar a mesma pessoa duas vezes. Na 722, o deslocamento de um quarto por hóspede abre uma vaga no hotel de Hilbert.
+
 
 A página 15 permite conferir a conta com os olhos. Das dezoito mãos levantadas, nove pertencem a quem sabe o truque. A 17 coloca a observação e sua interpretação lado a lado. A 151 mostra quanto tempo a luz viaja. Na 252, dois caminhos saem de uma memória comum. Cada desenho aparece uma vez por formato, com legenda e alternativa em texto. Nos dois leitores web, toque ou use o teclado para ampliar. Esc devolve o foco ao desenho.
 
@@ -45,6 +59,6 @@ A página 15 permite conferir a conta com os olhos. Das dezoito mãos levantadas
 
 ## Limites da edição
 
-O livro seleciona caminhos de leitura. Algumas tradições recebem mais espaço que outras. A filosofia acadêmica de língua inglesa ocupa uma parte grande das indicações. Uma referência pode sustentar o conceito e deixar em aberto a interpretação do autor. Cenas imaginadas e conversas são recursos do ensaio. Os endereços distintos incluem verbetes, traduções e páginas institucionais, além de artigos científicos. As fontes externas exigem conexão e podem mudar.
+O livro seleciona caminhos de leitura. Algumas tradições recebem mais espaço que outras. A filosofia acadêmica de língua inglesa ocupa uma parte grande das indicações. Uma referência pode sustentar o conceito e deixar em aberto a interpretação do autor. Cenas imaginadas e conversas são recursos do ensaio. A contagem no [índice de fontes](../ensaio/fontes.html) ignora a parte do endereço depois de `#`, para que páginas diferentes do mesmo PDF contem uma vez. Os endereços distintos incluem verbetes, traduções e páginas institucionais, além de artigos científicos. As fontes externas exigem conexão e podem mudar.
 
 Cada página numerada corresponde a uma unidade de texto em [paginas.json](../ensaio/paginas.json). No celular, uma unidade pode exigir rolagem. No EPUB, a quantidade de telas depende do aplicativo e do tamanho da letra.

@@ -60,3 +60,25 @@ paragraphs = Counter(' '.join(p.casefold().split()) for item in data for p in it
 repeated = [p[:80] for p,c in paragraphs.items() if c>1]
 assert not repeated, repeated
 print('Sem parágrafos integrais repetidos com 25 palavras ou mais.')
+
+# Os três formatos usam a mesma numeração. Uma referência por página também
+# precisa levar à passagem certa se o leitor estiver com o JavaScript desligado.
+class SourceList(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.references = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "li":
+            self.references.append([int(attrs["data-page"])])
+        if tag == "a" and self.references and len(self.references[-1]) < 3:
+            self.references[-1].append(attrs["href"])
+
+guide = SourceList()
+guide.feed((ROOT / "ensaio/fontes.html").read_text())
+assert guide.references == [[n, f"index.html#p{n}", p["source"]] for n,p in enumerate(data,1)]
+articles = json.loads((ROOT / "ensaio/artigos.json").read_text())
+assert set(articles) == {p["source"] for p in data if urlsplit(p["source"]).hostname == "pubmed.ncbi.nlm.nih.gov"}
+assert all(title.strip() and not title.isdecimal() for title in articles.values())
+print(len(guide.references), "ligações para o ensaio e",len(articles),"títulos do PubMed.")

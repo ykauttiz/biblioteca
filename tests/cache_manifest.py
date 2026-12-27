@@ -11,7 +11,7 @@ class Assets(HTMLParser):
         if value and not value.startswith(("#","http:","https:","data:","//")):
             full=(root/Path(name).parent/value).resolve().relative_to(root).as_posix()
             assert full in files, f"Missing offline asset: {value}"
-for name in ("index.html","leitura.html","ensaio/index.html"):
+for name in ("index.html","leitura.html","ensaio/index.html","ensaio/fontes.html"):
     Assets().feed((root/name).read_text())
 for css in [p for p in files if p.split("?")[0].endswith(".css")]:
     path=root/css.split("?")[0]

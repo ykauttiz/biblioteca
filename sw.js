@@ -1,10 +1,10 @@
 "use strict";
 /* Offline shell: network-first pages, versioned static cache, music cached on demand. */
-const CACHE = "biblioteca-offline-d59d585bad918124";
+const CACHE = "biblioteca-offline-d31459e9ce32557a";
 const MEDIA = "biblioteca-media-v1";
 const FILES=[
   "acervo.css?v=1",
-  "acervo.js?v=1",
+  "acervo.js?v=2",
   "app.js?v=livros4",
   "assets/andorinha.svg",
   "assets/author.jpg",
@@ -23,19 +23,26 @@ const FILES=[
   "caderno.css?v=6",
   "caderno.js?v=livros4",
   "catalogo.js?v=1",
+  "catalogo.js?v=2",
   "controls.js?v=leitor-9",
   "design.css?v=livros3",
   "edicao.css?v=1",
   "edicao.css?v=2",
   "editorial.css?v=livros3",
+  "ensaio/canecas.png",
   "ensaio/capa.jpg",
-  "ensaio/e-se-couber-mais.epub",
+  "ensaio/e-se-couber-mais.epub?v=mil1",
+  "ensaio/fontes.css?v=1",
+  "ensaio/fontes.html",
+  "ensaio/fontes.js?v=1",
+  "ensaio/hotel.png",
   "ensaio/index.html",
   "ensaio/luz.png",
   "ensaio/maos.png",
   "ensaio/memoria.png",
-  "ensaio/obra.js?v=livros4",
+  "ensaio/obra.js?v=mil1",
   "ensaio/relato.png",
+  "ensaio/sabado.png",
   "fold.js?v=2",
   "index.html",
   "leitura-design.css?v=2",
@@ -87,6 +94,7 @@ self.addEventListener("message", (event) => {
 function pageFor(pathname) {
   const base = new URL(self.registration.scope).pathname;
   if (pathname === base || pathname === base + "index.html") return "index.html";
+  if (pathname === base + "ensaio/fontes.html") return "ensaio/fontes.html";
   if (pathname === base + "ensaio/" || pathname === base + "ensaio/index.html") return "ensaio/index.html";
   if (pathname === base + "leitura.html") return "leitura.html";
   return null;
@@ -141,6 +149,14 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith(new URL("assets/music/", self.registration.scope).pathname)) {
     event.respondWith(cacheFirst(req, MEDIA));
     return;
+  }
+  // Direct links to the unversioned EPUB share the installed edition.
+  if (!url.search && url.pathname.endsWith(".epub")) {
+    const edition = FILES.find(p => scoped(p.split("?")[0]) === url.href);
+    if (edition) {
+      event.respondWith(cacheFirst(new Request(scoped(edition)), CACHE));
+      return;
+    }
   }
   if (!FILES.some((p) => scoped(p) === url.href)) return;
   event.respondWith(cacheFirst(req, CACHE));

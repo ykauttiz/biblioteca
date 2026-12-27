@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright, expect
 root = Path(__file__).resolve().parents[1]
 book = root / 'ensaio'
 data = json.loads((book/'paginas.json').read_text(encoding='utf-8'))
-assert len(data) == len(set(p['title'] for p in data)) == len(set(p['text'] for p in data)) >= 350
+assert len(data) == len(set(p['title'] for p in data)) == len(set(p['text'] for p in data)) >= 1000
 import re
 from html import unescape
 edition = json.loads((book/'obra.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
@@ -24,7 +24,7 @@ with ZipFile(book/'e-se-couber-mais.epub') as epub:
     parts = [ET.fromstring(epub.read(f'EPUB/text/ch{i:03}.xhtml')) for i in range(2,2+len(data)//10)]
     text = ' '.join(' '.join(x.itertext()) for x in parts)
     normal = ' '.join(text.split())
-    assert sum(len(list(x.iterfind('.//{*}img'))) for x in parts) == 4
+    assert sum(len(list(x.iterfind('.//{*}img'))) for x in parts) == 7
     for entry in data:
         assert ' '.join(entry['text'].split()) in normal, entry['title']
 with sync_playwright() as pw:
@@ -74,6 +74,10 @@ with sync_playwright() as pw:
         t.fill("#find-text",data[14]["title"])
         t.locator(".hits a").first.click()
         assert t.evaluate("document.querySelector(location.hash).closest('.passage').id") == "p15"
+        for n, name in [(562, "sabado"), (679, "canecas"), (722, "hotel")]:
+            picture = t.locator(f"#p{n} img")
+            expect(picture).to_have_attribute("src", name+".png")
+            assert picture.evaluate("img=>img.naturalWidth>0")
         t.locator('#p15 img').evaluate("img=>img.scrollIntoView({block:'start'})")
         t.wait_for_function("document.querySelector('#reading-bookmark').getAttribute('aria-label').includes('15')")
         t.click('#p15 img')
@@ -85,6 +89,27 @@ with sync_playwright() as pw:
         t.close()
         print(w,h,'OK')
     legacy=b.new_page(reduced_motion="reduce")
+    for width in (320, 1280):
+        guide = b.new_page(viewport=dict(width=width, height=700))
+        guide.goto((book/"fontes.html").as_uri())
+        rows = guide.locator("li").evaluate_all("""rows=>rows.map(row=>[
+            row.firstElementChild.getAttribute("href"), row.lastElementChild.getAttribute("href"),
+            row.firstElementChild.textContent.trim()])""")
+        assert rows == [[f"index.html#p{n}", p["source"], f"Pág. {n} {p['title']}"]
+                        for n,p in enumerate(data,1)]
+        assert guide.evaluate("document.body.scrollWidth <= innerWidth")
+        for query in ("22023566", "future self-continuity"):
+            guide.fill("#query", query)
+            expect(guide.locator("li:visible a").last).to_have_attribute("href", "https://pubmed.ncbi.nlm.nih.gov/22023566/")
+        guide.fill("#query", "duvida")
+        assert guide.locator("li:visible").count() > 0
+        guide.fill("#query", f"{len(data)} " + data[-1]["source"].split("/")[2])
+        expect(guide.locator("li:visible")).to_have_attribute("data-page",str(len(data)))
+        guide.fill("#query", "nenhumresultado000")
+        expect(guide.locator("output")).to_have_text("Nenhuma página encontrada")
+        guide.click("button")
+        expect(guide.locator("li:visible")).to_have_count(len(data))
+        guide.close()
     legacy.add_init_script("""localStorage.setItem("ensaio-v1-last","15"); localStorage.setItem("ensaio-v1-size","24"); localStorage.setItem("ensaio-v1-mark","17");""")
     legacy.goto((book/"index.html").as_uri())
     expect(legacy.locator("#reading-resume")).to_be_visible()

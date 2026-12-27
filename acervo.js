@@ -49,6 +49,11 @@
       a.setAttribute("aria-label", title + " · " + book.title);
       links.append(a);
     }
+    if (book.id === "ensaio") {
+      const sources = make("a", "Fontes");
+      sources.href = "ensaio/fontes.html";
+      links.append(sources);
+    }
     const mark = readRibbon(book);
     if (mark) links.append(action("Fita · " + mark, () => read(book, mark)));
     copy.append(
@@ -104,6 +109,17 @@
     status.textContent = "";
     const query = normalize(input.value.trim());
     if (!query) return browse();
+    const jump = /^(?:p(?:ag(?:ina)?)?\.?\s*|#)(\d+)$/.exec(query);
+    if (jump) {
+      const number = Number(jump[1]);
+      const volumes = available.filter(book => number > 0 && number <= book.data.pages.length);
+      for (const book of volumes) {
+        const page = indexFor(book.data).pageText[number - 1];
+        results.append(choice(book, number - 1, page.chapter, page.text.slice(0, 125) + "…"));
+      }
+      status.textContent = volumes.length ? "Ir para a página " + number : "Página fora do acervo.";
+      return;
+    }
     if (query.length < 2) {
       status.textContent = "Digite pelo menos duas letras.";
       return;

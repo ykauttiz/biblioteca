@@ -1,11 +1,11 @@
-"""Recalcula dependências das três entradas e versão do cache offline."""
+"""Recalcula dependências das entradas e versão do cache offline."""
 import json, re, hashlib
 from html.parser import HTMLParser
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 sw = root / 'sw.js'
 code = sw.read_text()
-assets = {'obra/o-lado-das-setas.epub','ensaio/e-se-couber-mais.epub',
+assets = {'obra/o-lado-das-setas.epub','ensaio/e-se-couber-mais.epub?v=mil1',
           'assets/author.jpg','assets/selo.png'}
 class Parser(HTMLParser):
     def handle_starttag(self,tag,attrs):
@@ -13,7 +13,7 @@ class Parser(HTMLParser):
         path = attr.get('src') if tag in ('script','img') else attr.get('href') if tag=='link' else None
         if path and not path.startswith(('http:', 'https:', '#', 'data:', '//')):
             assets.add((base/path).resolve().relative_to(root).as_posix())
-for name in ('index.html','leitura.html','ensaio/index.html'):
+for name in ('index.html','leitura.html','ensaio/index.html','ensaio/fontes.html'):
     assets.add(name)
     base = (root/name).parent
     Parser().feed((root/name).read_text())

@@ -20,11 +20,11 @@
 
 <img align="right" src="docs/ensaio.webp" width="146" alt="Primeira página do ensaio no celular">
 
-Uma mensagem que nunca termina de ser digitada abre uma viagem por crenças, relatos pessoais e pesquisas sobre o universo, a mente e a morte. Kauê chama sua maneira de lidar com a dúvida de **Abertismo de bolso**. É uma expressão pessoal para uma atitude agnóstica.
+“Você acredita em Deus?” Enquanto o aviso de que alguém está digitando pisca na tela, uma resposta de três letras cresce até envolver a origem do universo, a mente e a morte. Kauê chama sua maneira de lidar com a dúvida de **Abertismo de bolso**. É uma expressão pessoal para uma atitude agnóstica.
 
-**520 páginas digitais** · 71.723 palavras · quatro diagramas ampliáveis · 389 endereços de leitura complementar
+**1.000 páginas digitais** · 151.215 palavras · sete diagramas ampliáveis · 781 endereços de leitura complementar
 
-A conversa que começa com uma mensagem termina na página 300. Os cadernos de investigação começam na página 301. Abra o que mais despertar sua curiosidade. Cada trecho traz uma referência para quem quiser conferir a ideia ou discordar do narrador.
+Na página 300, o celular fica virado para baixo. A conversa volta no último caderno. Os cadernos de investigação começam na página 301. Abra o que mais despertar sua curiosidade. Cada trecho traz uma referência para quem quiser conferir a ideia ou discordar do narrador. O [índice de fontes](https://ykauttiz.github.io/biblioteca/ensaio/fontes.html) permite cruzar tema, página e domínio.
 
 ### Por onde começar
 
@@ -39,6 +39,11 @@ A conversa que começa com uma mensagem termina na página 300. Os cadernos de i
 - [A bolinha e a luminária](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p381) · pág. 381
 - [O dedo e a goteira](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p441) · pág. 441
 - [Dois riscos na tampa](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p481) · pág. 481
+- [Dois sábados perdidos](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p562) · pág. 562
+- [Metade de qual metade?](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p679) · pág. 679
+- [A mudança mais mal avaliada da história](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p722) · pág. 722
+- [A voz da rodoviária](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p862) · pág. 862
+- [A luva do asteroide](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p924) · pág. 924
 
 Toque em uma das capas. O mesmo gesto vira a página dos dois livros. A fita, as notas e o ponto de retomada ficam guardados por obra. Para mudar de livro sem abrir a capa, use o seletor de **Meu caderno**. Na leitura contínua, abra **Sumário** e procure uma palavra ou um trecho, mesmo sem acentos.
 
@@ -105,7 +110,7 @@ Em aparelhos fracos, o modo **Automático** (padrão) detecta pouca memória, po
 
 ## Explorar o acervo
 
-Toque na lupa ao lado de **Biblioteca** ou use **Ctrl + K** (⌘ + K no Mac). Busque trechos dos dois livros sem precisar de acentos. Também dá para buscar a instituição ou o domínio de uma fonte. As consultas ficam no navegador, e a busca do acervo não inclui as anotações pessoais.
+Toque na lupa ao lado de **Biblioteca** ou use **Ctrl + K** (⌘ + K no Mac). Busque trechos dos dois livros sem precisar de acentos. Digite **pág. 15** para comparar a mesma página dos dois livros ou **#301** para abrir os cadernos. Também dá para buscar a instituição ou o domínio de uma fonte. As consultas ficam no navegador, e a busca do acervo não inclui as anotações pessoais.
 
 [![Painel de exploração dos livros](docs/acervo.webp)](https://ykauttiz.github.io/biblioteca/)
 
