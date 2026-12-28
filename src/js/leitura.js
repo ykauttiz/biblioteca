@@ -3,12 +3,11 @@
   const root = document.documentElement;
   const bar = document.querySelector(".reading-bar");
   const progress = document.querySelector("#reading-progress");
-  const resume = document.querySelector("#reading-resume");
   const theme = document.querySelector("#reading-theme");
   const tools = document.querySelector(".reading-tools");
   const front = document.querySelector(".front");
   const sections = [...document.querySelectorAll("#plain-reader section")];
-  if (!bar || !progress || !resume || !theme || !sections.length) return;
+  if (!bar || !progress || !theme || !sections.length) return;
   const item = window.catalogueBooks.find((b) => b.id === root.dataset.book) || window.catalogueBooks[0];
   const storage = item.store;
   const key = storage.keys.continuous;
@@ -30,6 +29,7 @@
     saved = JSON.parse(localStorage.getItem(key));
   } catch {}
   // Conserva a posição e a tipografia do leitor antigo, uma única vez.
+  let legacySeat = null;
   if (item.id === "ensaio" && !saved) {
     const page = storage.read("ensaio-v1-last");
     const passage = Number.isInteger(page) && document.getElementById("p" + page);
@@ -42,6 +42,7 @@
       const chapter = passage.closest("section");
       saved.chapter = chapter.id;
       saved.paragraph = [...chapter.querySelectorAll("p")].indexOf(passage.querySelector("p"));
+      legacySeat = { chapter: saved.chapter, paragraph: saved.paragraph, offset: 0 };
     }
     if (Object.keys(saved).length) storage.merge(key, saved);
   }
@@ -481,7 +482,7 @@
   }
   document.addEventListener("click", (e) => {
     if (!guided) return;
-    if (e.target.closest("a, #reading-top, #reading-resume")) {
+    if (e.target.closest("a, #reading-top")) {
       toggleGuide(false);
       return;
     }
@@ -503,7 +504,6 @@
     },
     { passive: true },
   );
-  const shared = storage.position;
   function publishPosition() {
     if (!pendingPosition) return;
     const position = pendingPosition;
@@ -565,7 +565,6 @@
       0,
       1,
     );
-    resume.hidden = false;
     if (activeChapter !== section.id) {
       activeChapter = section.id;
       sections.forEach((s) => s.classList.toggle("current", s === section));
@@ -594,45 +593,9 @@
     if (!frame) frame = requestAnimationFrame(update);
   }
   apply();
-  function importInteractivePosition() {
-    const incoming = shared();
-    if (
-      incoming?.source === "interactive" &&
-      incoming.edition === editionId &&
-      Number.isInteger(incoming.page) &&
-      incoming.page >= 1 &&
-      incoming.page <= totalPages
-    ) {
-      const i = chapterStarts.findIndex((first) => first > incoming.page) - 1;
-      const j = pageForParagraph[i]?.indexOf(incoming.page);
-      if (j >= 0) {
-        Object.assign(state, { chapter: sections[i].id, paragraph: j, offset: 0 });
-        return;
-      }
-    }
-    if (
-      incoming?.source !== "interactive" ||
-      typeof incoming.anchor !== "string" ||
-      incoming.anchor.length < 12 ||
-      incoming.anchor.length > 180
-    )
-      return;
-    const matches = [];
-    paragraphs.forEach((ps, i) =>
-      ps.forEach((p, j) => {
-        if (p.textContent.trim().startsWith(incoming.anchor))
-          matches.push({ chapter: sections[i].id, paragraph: j, offset: 0 });
-      }),
-    );
-    if (matches.length === 1) Object.assign(state, matches[0]);
-  }
-  importInteractivePosition();
   syncBookmark();
-  resume.hidden = !state.chapter;
-  resume.addEventListener("click", () => {
-    importInteractivePosition();
-    restore({ ...state });
-  });
+  // Quem lia no leitor antigo do ensaio abre uma vez no ponto em que parou.
+  if (legacySeat) restore(legacySeat);
   theme.addEventListener("click", () => {
     state.theme = themes[(themes.indexOf(state.theme) + 1) % themes.length];
     storage.merge(storage.keys.settings, { paper: storage.interactivePreferences(state).paper });

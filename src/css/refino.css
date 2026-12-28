@@ -54,9 +54,6 @@ a svg {
 #desk-open {
   gap: 8px;
 }
-#desk-open span {
-  transition: background-color 0.22s;
-}
 #signature:hover svg {
   transform: rotate(-14deg) scale(1.12);
 }
@@ -107,63 +104,6 @@ a svg {
 }
 #reader:not([open]) .open-bloom {
   display: none;
-}
-/* A capa gira pela lombada e mostra a página por baixo. */
-#pages .face.open-cover {
-  z-index: 7;
-  pointer-events: none;
-  transform-origin: left center;
-  box-shadow: -22px 12px 38px #000b, 0 8px 17px #0006;
-  will-change: transform, opacity, filter;
-}
-/* Em tela larga a capa ocupa a metade direita: a dobra fica no centro do livro. */
-@media (min-width: 760px) and (min-height: 540px) and (min-aspect-ratio: 1/1) {
-  #reader #pages .face.board.open-cover {
-    left: 50%;
-    width: 50%;
-    right: auto;
-  }
-}
-/* A capa do leitor é a mesma da estante, para o livro não mudar no voo. */
-#reader #pages [data-page="0"] .cover {
-  background:
-    radial-gradient(120% 70% at 78% 72%, #e8c48e66 0%, transparent 55%),
-    url(assets/fio.svg) center/100% 100%,
-    linear-gradient(200deg, #fdf7ea 0%, #f3e6cd 55%, #e6d4b4 100%);
-  color: #17233a;
-}
-#reader #pages [data-page="0"] .cover:before {
-  inset: 0 90% 0 0;
-  background: linear-gradient(
-    90deg,
-    #12203a,
-    #27406b 24%,
-    #1b3054 62%,
-    #0f1b31 66%,
-    #2a4574 80%,
-    #101c32 82%,
-    transparent 86%
-  );
-}
-#reader #pages [data-page="0"] .cover em {
-  top: 11%;
-  font: 500 18.5cqw/0.8 Book, Georgia, serif;
-  letter-spacing: -0.055em;
-  color: #17233a;
-  text-shadow: none;
-}
-#reader #pages [data-page="0"] .cover em i {
-  font: italic 500 27cqw/0.85 Book, Georgia, serif;
-  color: #c14a32;
-  letter-spacing: -0.05em;
-  white-space: nowrap;
-  text-shadow: none;
-}
-/* O gênero fica abaixo do nome, sem encostar nele. */
-#volume .cover .genre,
-#reader #pages [data-page="0"] .cover .genre {
-  right: 10%;
-  bottom: 3.5%;
 }
 
 /* ---------- Fita: capa e página ---------- */

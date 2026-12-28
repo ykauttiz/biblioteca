@@ -113,9 +113,8 @@ with sync_playwright() as pw:
         guide.close()
     legacy.add_init_script("""localStorage.setItem("ensaio-v1-last","15"); localStorage.setItem("ensaio-v1-size","24"); localStorage.setItem("ensaio-v1-mark","17");""")
     legacy.goto((book/"index.html").as_uri())
-    expect(legacy.locator("#reading-resume")).to_be_visible()
+    expect(legacy.locator("#reading-resume")).to_have_count(0)
     expect(legacy.locator("#reading-fita")).to_contain_text("17")
-    legacy.click("#reading-resume")
     legacy.wait_for_function("Math.abs(document.querySelector('#p15 p').getBoundingClientRect().top-document.querySelector('.reading-bar').offsetHeight-12)<35")
     assert legacy.evaluate("document.documentElement.style.getPropertyValue('--reading-size')")=="24px"
     b.close()

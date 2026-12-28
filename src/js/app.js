@@ -238,7 +238,7 @@ function syncCallToAction() {
   const button = $("#feature-read");
   if (!button) return;
   const label = button.querySelector(".cta-label");
-  const text = (bookmark ? "Retomar · " : "Ler · ") + activeBook.title;
+  const text = "Ler · " + activeBook.title;
   if (label && label.textContent !== text) label.textContent = text;
   button.setAttribute("aria-label", bookmark > 0 ? text + " · página " + bookmark : text);
 }
@@ -1003,8 +1003,6 @@ function openReader(requestedPage) {
     reveal();
     return;
   }
-  // A capa já vai para a dobra do livro; o voo termina pronta para girar.
-  pages.firstElementChild.classList.add("open-cover");
   pages.firstElementChild.style.transformOrigin = "center";
   // Start at the actual shelf rectangle, lift to the centre, then open on the hinge.
   const scale = from.width / box.width;
