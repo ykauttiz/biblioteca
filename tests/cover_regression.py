@@ -1,11 +1,11 @@
 """Regression for board geometry, interrupted animation, native close and rapid reentry."""
-import json
+from edition_data import load_edition
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
-EDITION = json.loads((ROOT / "obra.js").read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))
+EDITION = load_edition("obra")
 COUNT = len(EDITION["pages"])
 URL = os.getenv("BIBLIOTECA_URL") or (ROOT / "index.html").as_uri()
 

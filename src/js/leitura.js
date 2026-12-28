@@ -9,7 +9,7 @@
   const front = document.querySelector(".front");
   const sections = [...document.querySelectorAll("#plain-reader section")];
   if (!bar || !progress || !resume || !theme || !sections.length) return;
-  const item = catalogueBooks.find((b) => b.id === root.dataset.book) || catalogueBooks[0];
+  const item = window.catalogueBooks.find((b) => b.id === root.dataset.book) || window.catalogueBooks[0];
   const storage = item.store;
   const key = storage.keys.continuous;
   const bookmarkKey = storage.keys.bookmark;
@@ -147,13 +147,19 @@
           return { node, label: label.textContent, text: clean(node.textContent) };
         }),
       );
-      const matching = rows.filter((r) => r.text.includes(query));
+      const matching = [];
+      let count = 0;
+      for (const row of rows) {
+        if (!row.text.includes(query)) continue;
+        count++;
+        if (matching.length < 12) matching.push(row);
+      }
       status.textContent = !matching.length
         ? "Nenhum trecho encontrado"
-        : matching.length > 12
-          ? "Primeiros 12 de " + matching.length + " resultados"
-          : matching.length + " resultado(s)";
-      for (const { node, text, label } of matching.slice(0, 12)) {
+        : count > 12
+          ? "Primeiros 12 de " + count + " resultados"
+          : count === 1 ? "1 resultado" : count + " resultados";
+      for (const { node, text, label } of matching) {
         const link = document.createElement("a");
         const start = Math.max(0, text.indexOf(query) - 32);
         link.href = "#" + node.id;

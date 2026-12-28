@@ -522,7 +522,7 @@ h1 i {
 :is(#volume,#essay) .cover {
   background:
     radial-gradient(120% 70% at 78% 72%, #e8c48e66 0%, transparent 55%),
-    url(assets/fio.svg) center/100% 100%,
+    url(../../assets/fio.svg) center/100% 100%,
     linear-gradient(200deg, #fdf7ea 0%, #f3e6cd 55%, #e6d4b4 100%);
 }
 :is(#volume,#essay):after {
@@ -767,12 +767,12 @@ dialog#reader {
 .paper.--right {
   background-image:
     linear-gradient(90deg, #2a1c0e33, transparent 10%),
-    url(assets/cloth.svg);
+    url(../../assets/cloth.svg);
 }
 .paper.--left {
   background-image:
     linear-gradient(-90deg, #2a1c0e33, transparent 10%),
-    url(assets/cloth.svg);
+    url(../../assets/cloth.svg);
 }
 .paper article p {
   letter-spacing: 0.006em;
@@ -1275,7 +1275,7 @@ dialog::backdrop {
 }
 .preview {
   background-color: var(--sheet);
-  background-image: url(assets/cloth.svg);
+  background-image: url(../../assets/cloth.svg);
   color: var(--ink);
   border: 1px solid #e8b56736;
   border-radius: 14px;

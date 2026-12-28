@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const data = new Map();
 global.window = {};
 global.localStorage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
-require("../storage.js");
+require("../src/js/storage.js");
 const s = window.BibliotecaStorage;
 const p = { source: "continuous", anchor: "Um parágrafo de teste", updated: 200 };
 assert.equal(s.publish(p), true);

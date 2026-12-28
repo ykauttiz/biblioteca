@@ -1,5 +1,6 @@
 """Confere todas as páginas, o EPUB, a retomada e a separação entre livros."""
 import json
+from edition_data import load_edition
 import os
 from pathlib import Path
 from zipfile import ZipFile
@@ -12,7 +13,7 @@ data = json.loads((book/'paginas.json').read_text(encoding='utf-8'))
 assert len(data) == len(set(p['title'] for p in data)) == len(set(p['text'] for p in data)) >= 1000
 import re
 from html import unescape
-edition = json.loads((book/'obra.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
+edition = load_edition("ensaio")
 assert len(edition["pages"]) == len(data)
 assert [n for n,_ in edition["chapters"]] == list(range(1,len(data)+1,10))
 for page, (_, source) in zip(data,edition["pages"]):

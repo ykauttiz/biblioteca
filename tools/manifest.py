@@ -1,16 +1,17 @@
 """Recalcula dependências das entradas e versão do cache offline."""
-import json, re, hashlib
+import json, re, hashlib, sys
 from html.parser import HTMLParser
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 sw = root / 'sw.js'
 code = sw.read_text()
-assets = {'obra/o-lado-das-setas.epub','ensaio/e-se-couber-mais.epub?v=rev2',
-          'assets/author.jpg','assets/selo.png'}
+assets = set()
 class Parser(HTMLParser):
     def handle_starttag(self,tag,attrs):
         attr = dict(attrs)
         path = attr.get('src') if tag in ('script','img') else attr.get('href') if tag=='link' else None
+        if tag == 'a' and 'download' in attr:
+            path = attr.get('href')
         if path and not path.startswith(('http:', 'https:', '#', 'data:', '//')):
             assets.add((base/path).resolve().relative_to(root).as_posix())
 for name in ('index.html','leitura.html','ensaio/index.html','ensaio/fontes.html'):
@@ -28,4 +29,9 @@ digest = hashlib.sha256(manifest.encode())
 for name in sorted(assets):
     digest.update((root/name.split('?')[0]).read_bytes())
 code = re.sub(r'const FILES=\[.*?\];','const FILES='+manifest+';',code,flags=re.S)
-sw.write_text(re.sub(r'const CACHE = ".*?";',f'const CACHE = "biblioteca-offline-{digest.hexdigest()[:16]}";',code))
+updated = re.sub(r'const CACHE = ".*?";',f'const CACHE = "biblioteca-offline-{digest.hexdigest()[:16]}";',code)
+if "--check" in sys.argv:
+    if updated != sw.read_text():
+        raise SystemExit("Cache desatualizado. Execute python tools/manifest.py")
+else:
+    sw.write_text(updated)

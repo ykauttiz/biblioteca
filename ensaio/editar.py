@@ -4,6 +4,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, urldefrag
 import json
 import subprocess
+import sys
 
 folder = Path(__file__).resolve().parent
 pages = json.loads((folder/'paginas.json').read_text(encoding='utf-8'))
@@ -111,7 +112,7 @@ front = f'<p><em>{opening}</em></p><p>Para quem ainda está digitando.</p><p>{no
 dedication = "Para quem ainda está digitando."
 data=dict(title=title,author=author,chapters=chapters,topics=topics,pages=leaves,dedication=dedication,notice=note)
 (folder/'obra.js').write_text('window.essayEdition = '+json.dumps(data,ensure_ascii=False,indent=1)+';\n',encoding="utf-8")
-template=(folder.parent/'modelo.html').read_text(encoding="utf-8")
+template=(folder.parent/'tools'/'modelo.html').read_text(encoding="utf-8")
 html=template.format(id="ensaio",count=len(pages),counts=json.dumps([fragment.count("<p>") for _,fragment in leaves]),title=title,author=author,base="../",
     cover="capa.jpg",alt="Uma galáxia sai de um bolso sobre fundo azul.",epub="e-se-couber-mais.epub?v=rev2",
     dedication=dedication,notice=note,links="".join(contents),body="".join(body))
@@ -122,8 +123,9 @@ guide = (folder/'modelo-fontes.html').read_text(encoding='utf-8').format(
     items='\n'.join(references), total=len(pages), distinct=len(addresses))
 (folder/'fontes.html').write_text(guide, encoding='utf-8')
 (folder/'index.html').write_text(html,encoding="utf-8")
-subprocess.run(['pandoc','-f','html','-t','epub3','--toc','--toc-depth=1','--metadata','lang=pt-BR',
-                '--metadata','title='+title,'--metadata','author='+author,'--metadata','toc-title=Sumário',
-                '--epub-cover-image=capa.jpg','-o','e-se-couber-mais.epub'],cwd=folder,
-               input=front+''.join(epub),text=True,check=True)
+if '--web-only' not in sys.argv:
+    subprocess.run(['pandoc','-f','html','-t','epub3','--toc','--toc-depth=1','--metadata','lang=pt-BR',
+                    '--metadata','title='+title,'--metadata','author='+author,'--metadata','toc-title=Sumário',
+                    '--epub-cover-image=capa.jpg','-o','e-se-couber-mais.epub'],cwd=folder,
+                   input=front+''.join(epub),text=True,check=True)
 print(len(pages),'páginas,',sum(len(p['text'].split()) for p in pages),'palavras,',len(addresses),'endereços distintos sem fragmentos')

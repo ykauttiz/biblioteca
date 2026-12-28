@@ -1,7 +1,7 @@
 /* A mesma arte na estante, em movimento e na primeira folha. */
 :is(#volume, #essay) .cover,
 #reader #pages [data-page="0"] .cover {
-  background: url(obra/capa.jpg) center/100% 100%;
+  background: url(../../obra/capa.jpg) center/100% 100%;
   color: #ffedcb;
 }
 :is(#volume, #essay) .cover::before {
@@ -99,7 +99,7 @@
 }
 #reader #pages .face.board[data-page="0"] > .cover,
 .author-book .author-book-cover {
-  background: url(obra/capa.jpg) center/100% 100%;
+  background: url(../../obra/capa.jpg) center/100% 100%;
 }
 #reader #pages .face.board .reverse-cover {
   background: linear-gradient(120deg, #35171b, #8a2116);
@@ -136,5 +136,5 @@
   transition-property: transform, filter, box-shadow;
 }
 .author-book .author-book-cover.essay-cover {
-  background: url(ensaio/capa.jpg) center/100% 100%;
+  background: url(../../ensaio/capa.jpg) center/100% 100%;
 }

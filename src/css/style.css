@@ -1,18 +1,18 @@
 @font-face {
   font-display: swap;
   font-family: Book;
-  src: url(assets/cormorant-garamond-latin-500-normal.woff2);
+  src: url(../../assets/cormorant-garamond-latin-500-normal.woff2);
 }
 @font-face {
   font-display: swap;
   font-family: Book;
   font-style: italic;
-  src: url(assets/cormorant-garamond-latin-500-italic.woff2);
+  src: url(../../assets/cormorant-garamond-latin-500-italic.woff2);
 }
 @font-face {
   font-display: swap;
   font-family: Sans;
-  src: url(assets/manrope-latin-500-normal.woff2);
+  src: url(../../assets/manrope-latin-500-normal.woff2);
 }
 * {
   box-sizing: border-box;
@@ -195,18 +195,18 @@ dialog#reader {
   padding: 2dvh 4%;
 }
 .paper {
-  background: #fff5dd url(assets/cloth.svg);
+  background: #fff5dd url(../../assets/cloth.svg);
   color: #412d21;
   border: 1px solid #b8a082;
   container-type: inline-size;
 }
 .paper.--right {
   background-image:
-    linear-gradient(90deg, #57341544, transparent 9%), url(assets/cloth.svg);
+    linear-gradient(90deg, #57341544, transparent 9%), url(../../assets/cloth.svg);
 }
 .paper.--left {
   background-image:
-    linear-gradient(-90deg, #57341544, transparent 9%), url(assets/cloth.svg);
+    linear-gradient(-90deg, #57341544, transparent 9%), url(../../assets/cloth.svg);
 }
 .paper article {
   position: absolute;
@@ -401,7 +401,7 @@ output {
       #0001 60%,
       #0008 99%
     ),
-    url(assets/cloth.svg), hsl(30 7% var(--tone));
+    url(../../assets/cloth.svg), hsl(30 7% var(--tone));
   box-shadow:
     inset 0 1px 2px #c9bb9950,
     2px 4px 8px #000b;
@@ -492,8 +492,8 @@ output {
   border-radius: 3% 1% 1% 3% / 1%;
   overflow: hidden;
   background:
-    url(assets/fio.svg) center/100% 100%,
-    url(assets/cloth.svg),
+    url(../../assets/fio.svg) center/100% 100%,
+    url(../../assets/cloth.svg),
     linear-gradient(110deg, #f7e8c9, #e8d8b9);
   color: #291e1a;
   box-shadow:
@@ -647,7 +647,7 @@ output {
   content: "";
   position: absolute;
   inset: 0;
-  background: url(assets/cloth.svg);
+  background: url(../../assets/cloth.svg);
   opacity: 0.4;
 }
 .reveal {
@@ -817,7 +817,7 @@ article:before {
   content: "";
   width: 15%;
   aspect-ratio: 10/7;
-  background: url(assets/andorinha.svg) center/contain no-repeat;
+  background: url(../../assets/andorinha.svg) center/contain no-repeat;
   transform: rotate(-13deg);
 }
 article:after {
@@ -861,7 +861,7 @@ main:before {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: url(assets/cloth.svg);
+  background: url(../../assets/cloth.svg);
   opacity: 0.26;
 }
 main header {
@@ -1320,7 +1320,7 @@ footer small {
 @font-face {
   font-display: swap;
   font-family: Signature;
-  src: url(assets/caveat-latin-500-normal.woff2);
+  src: url(../../assets/caveat-latin-500-normal.woff2);
 }
 #signature {
   display: flex;

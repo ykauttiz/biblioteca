@@ -1,7 +1,7 @@
-@font-face{font-family:Book;src:url(assets/cormorant-garamond-latin-500-normal.woff2);font-display:swap;font-weight:500}
-@font-face{font-family:Book;src:url(assets/cormorant-garamond-latin-500-italic.woff2);font-display:swap;font-style:italic;font-weight:500}
-@font-face{font-family:Sans;src:url(assets/manrope-latin-500-normal.woff2);font-display:swap}
-@font-face{font-family:Signature;src:url(assets/caveat-latin-500-normal.woff2);font-display:swap}
+@font-face{font-family:Book;src:url(../../assets/cormorant-garamond-latin-500-normal.woff2);font-display:swap;font-weight:500}
+@font-face{font-family:Book;src:url(../../assets/cormorant-garamond-latin-500-italic.woff2);font-display:swap;font-style:italic;font-weight:500}
+@font-face{font-family:Sans;src:url(../../assets/manrope-latin-500-normal.woff2);font-display:swap}
+@font-face{font-family:Signature;src:url(../../assets/caveat-latin-500-normal.woff2);font-display:swap}
 :root{color-scheme:dark;--bg:#181b20;--panel:#22262d;--ink:#eee7da;--muted:#bcb5aa;--accent:#e4bd86;--line:#ffffff22;--reading-size:21px}
 :root[data-reading-theme="paper"]{color-scheme:light;--bg:#f4eee3;--panel:#fff9ef;--ink:#302b25;--muted:#64594d;--accent:#805322;--line:#302b2528}
 :root[data-reading-theme="night"]{--bg:#101112;--panel:#191a1c;--ink:#d8d6d1;--muted:#aaa9a4;--accent:#d4b48b}

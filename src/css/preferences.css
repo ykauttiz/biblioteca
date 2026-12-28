@@ -303,7 +303,7 @@ footer .clock {
   padding: 15px 12px;
   margin: 9px 0;
   text-align: center;
-  background-image: url(assets/cloth.svg);
+  background-image: url(../../assets/cloth.svg);
   border-radius: 11px;
   font: calc(18px * var(--sizeFactor))/var(--spacing) var(--body);
 }

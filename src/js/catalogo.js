@@ -3,6 +3,7 @@
   const list = [
     {
       id: "setas",
+      data: window.romanceEdition,
       code: "setas-ampliada-2026-12",
       button: "volume",
       title: "O lado das setas",
@@ -13,6 +14,7 @@
     },
     {
       id: "ensaio",
+      data: window.essayEdition,
       code: "ensaio-2026-12",
       button: "essay",
       title: "E se couber mais?",

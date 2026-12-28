@@ -1,11 +1,8 @@
 "use strict";
 /* Offline shell: network-first pages, versioned static cache, music cached on demand. */
-const CACHE = "biblioteca-offline-721c53b65c691fcc";
+const CACHE = "biblioteca-offline-c3259a73eba0e423";
 const MEDIA = "biblioteca-media-v1";
 const FILES=[
-  "acervo.css?v=1",
-  "acervo.js?v=2",
-  "app.js?v=livros4",
   "assets/andorinha.svg",
   "assets/author.jpg",
   "assets/caveat-latin-500-normal.woff2",
@@ -16,25 +13,12 @@ const FILES=[
   "assets/fio.svg",
   "assets/manrope-latin-500-normal.woff2",
   "assets/marca.svg",
-  "assets/selo.png",
-  "atlas.css?v=1",
-  "atlas.js?v=livros3",
-  "atmosphere.js?v=5",
-  "caderno.css?v=6",
-  "caderno.js?v=livros4",
-  "catalogo.js?v=1",
-  "catalogo.js?v=3",
-  "controls.js?v=leitor-9",
-  "design.css?v=livros3",
-  "edicao.css?v=1",
-  "edicao.css?v=2",
-  "editorial.css?v=livros3",
   "ensaio/canecas.png",
   "ensaio/capa.jpg",
   "ensaio/e-se-couber-mais.epub?v=rev2",
   "ensaio/fontes.css?v=1",
   "ensaio/fontes.html",
-  "ensaio/fontes.js?v=1",
+  "ensaio/fontes.js?v=2",
   "ensaio/hotel.png",
   "ensaio/index.html",
   "ensaio/luz.png",
@@ -43,28 +27,46 @@ const FILES=[
   "ensaio/obra.js?v=rev2",
   "ensaio/relato.png",
   "ensaio/sabado.png",
-  "fold.js?v=2",
   "index.html",
-  "leitura-design.css?v=2",
-  "leitura-v2.css?v=5",
-  "leitura.css?v=4",
   "leitura.html",
-  "leitura.js?v=20",
-  "livro.css?v=editorial-7",
-  "motion.css?v=livros3",
-  "obra.js?v=livros4",
   "obra/capa.jpg",
   "obra/o-lado-das-setas.epub",
-  "offline.js?v=4",
-  "preferences.css?v=5",
-  "preferences.js?v=leitor-6",
-  "refino.css?v=livros3",
-  "shelf.js?v=livros3",
-  "sound.js",
-  "storage.js?v=6",
-  "style.css?v=livros3"
+  "obra/obra.js",
+  "src/css/acervo.css",
+  "src/css/atlas.css",
+  "src/css/caderno.css",
+  "src/css/design.css",
+  "src/css/edicao.css",
+  "src/css/editorial.css",
+  "src/css/leitura-design.css",
+  "src/css/leitura-v2.css",
+  "src/css/leitura.css",
+  "src/css/livro.css",
+  "src/css/motion.css",
+  "src/css/preferences.css",
+  "src/css/refino.css",
+  "src/css/style.css",
+  "src/js/acervo.js",
+  "src/js/app.js",
+  "src/js/atlas.js",
+  "src/js/atmosphere.js",
+  "src/js/caderno.js",
+  "src/js/catalogo.js",
+  "src/js/controls.js",
+  "src/js/fold.js",
+  "src/js/indice.js",
+  "src/js/leitura.js",
+  "src/js/offline.js",
+  "src/js/preferences.js",
+  "src/js/shelf.js",
+  "src/js/sound.js",
+  "src/js/storage.js"
 ];
 const scoped = (p) => new URL(p, self.registration.scope).href;
+
+const staticURLs = new Set(FILES.map(scoped));
+const musicBase = scoped("assets/music/");
+const siteRoot = new URL(self.registration.scope).pathname;
 
 self.addEventListener("install", (event) =>
   event.waitUntil(
@@ -92,7 +94,7 @@ self.addEventListener("message", (event) => {
 });
 
 function pageFor(pathname) {
-  const base = new URL(self.registration.scope).pathname;
+  const base = siteRoot;
   if (pathname === base || pathname === base + "index.html") return "index.html";
   if (pathname === base + "ensaio/fontes.html") return "ensaio/fontes.html";
   if (pathname === base + "ensaio/" || pathname === base + "ensaio/index.html") return "ensaio/index.html";
@@ -146,7 +148,7 @@ self.addEventListener("fetch", (event) => {
       return;
     }
   }
-  if (url.pathname.startsWith(new URL("assets/music/", self.registration.scope).pathname)) {
+  if (url.href.startsWith(musicBase)) {
     event.respondWith(cacheFirst(req, MEDIA));
     return;
   }
@@ -158,6 +160,6 @@ self.addEventListener("fetch", (event) => {
       return;
     }
   }
-  if (!FILES.some((p) => scoped(p) === url.href)) return;
+  if (!staticURLs.has(url.href)) return;
   event.respondWith(cacheFirst(req, CACHE));
 });

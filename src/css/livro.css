@@ -1,13 +1,13 @@
 .cover {
   color:#ffedcb;
-  background: url(assets/cloth.svg), url(assets/estrada.svg) center/100% 100%;
+  background: url(../../assets/cloth.svg), url(../../assets/estrada.svg) center/100% 100%;
 }
 .cover:before {background:linear-gradient(90deg,#080e1e,#445065 30%,#151729 48%,#fff3 56%,#0b0f1b88 62%,transparent)}
 .cover small {top:6%;font:500 4.7cqw Sans;letter-spacing:.24em;color:#ffe3b9}
 .cover em {top:14%;font:500 20cqw/.88 Book;letter-spacing:-.055em;text-shadow:0 2px 8px #14203677}
 .cover em i {font:italic 500 21.7cqw/.87 Book;color:#ffddae;letter-spacing:-.065em}
 .cover .genre {position:absolute;right:13%;bottom:10%;font:3.2cqw Sans;letter-spacing:.27em}
-.cover.reverse-cover {background:linear-gradient(#10203999,#111628b8),url(assets/estrada.svg) center/100% 100%;display:grid;align-content:center;gap:10cqw;text-align:center;padding:12%;font:italic 8cqw/1.15 Book}
+.cover.reverse-cover {background:linear-gradient(#10203999,#111628b8),url(../../assets/estrada.svg) center/100% 100%;display:grid;align-content:center;gap:10cqw;text-align:center;padding:12%;font:italic 8cqw/1.15 Book}
 .autograph {display:block;text-align:center;font:10cqw Signature,cursive;transform:rotate(-5deg);margin:5cqw auto;color:var(--accent)}
 .reverse-cover .autograph {color:#ffe3b9}
 #reader .paper article {

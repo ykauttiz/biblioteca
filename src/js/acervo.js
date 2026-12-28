@@ -134,7 +134,7 @@
         if (
           at < 0 &&
           !p.source.includes(query) &&
-          !(first && normalize(p.chapter).includes(query)) &&
+          !(first && p.chapterKey.includes(query)) &&
           !(titleMatch && i === 0)
         )
           return;

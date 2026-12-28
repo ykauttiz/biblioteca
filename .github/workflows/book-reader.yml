@@ -4,6 +4,10 @@ on:
     branches: [main]
   pull_request:
     paths:
+      - 'README.md'
+      - 'docs/**'
+      - 'tools/**'
+      - 'src/**'
       - 'obra/**'
       - 'ensaio/**'
       - 'assets/**'
@@ -24,12 +28,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Integrity and syntax
-        run: |
-          python tests/book.py
-          python tests/editions.py
-          python tests/cache_manifest.py
-          node tests/storage.cjs
-          for file in *.js ensaio/*.js; do node --check "$file"; done
+        run: python tools/check.py
   browser:
     name: Browser / ${{ matrix.test }}
     runs-on: ubuntu-latest

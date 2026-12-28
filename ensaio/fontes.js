@@ -3,26 +3,29 @@
   const field = finder.querySelector("input");
   const normalize = value => value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
   const groups = Array.from(document.querySelectorAll("section"), section => {
-    const heading = section.querySelector("h2").innerText;
+    const heading = Array.from(section.querySelector("h2").childNodes, node => node.textContent).join(" ");
     const rows = Array.from(section.querySelectorAll("li"), row => ({
-      row, key: normalize([heading, row.innerText, row.dataset.domain].join(" "))
+      row, key: normalize([heading, Array.from(row.children, node => node.textContent).join(" "), row.dataset.domain].join(" "))
     }));
     return {section, rows};
   });
 
   function filter() {
-    const terms = normalize(field.value.trim()).split(/\s+/);
+    const terms = normalize(field.value.trim()).split(/\s+/).filter(Boolean);
+    const numeric = terms.filter(t => /^\d+$/.test(t));
+    const words = terms.filter(t => !/^\d+$/.test(t));
     let total = 0;
     for (const {section, rows} of groups) {
       const previous = total;
       for (const {row, key} of rows) {
-        const match = terms.every(term => /^\d+$/.test(term)
-          ? Number(term) === Number(row.dataset.page) || key.includes("pmid " + term + " ")
-          : key.includes(term));
+        const match = words.every(term => key.includes(term)) &&
+          numeric.every(term => Number(term) === Number(row.dataset.page) ||
+            key.includes("pmid " + term + " "));
         if (row.hidden === match) row.hidden = !match;
         if (match) total++;
       }
-      section.hidden = previous === total;
+      const empty = previous === total;
+      if (section.hidden !== empty) section.hidden = empty;
     }
     finder.querySelector("output").value = total === 0 ? "Nenhuma página encontrada" :
       total === 1 ? "1 página" : total.toLocaleString("pt-BR") + " páginas";
@@ -34,6 +37,6 @@
     filter();
     field.focus();
   });
-  window.addEventListener("pageshow", filter);
+  window.addEventListener("pageshow", event => { if (event.persisted) filter(); });
   filter();
 })();

@@ -31,15 +31,15 @@ $(".back").insertAdjacentHTML("afterbegin", icon("prev"));
 $(".close").innerHTML = icon("close");
 
 const pages = $("#pages");
-let edition = window.romanceEdition;
-const books = catalogueBooks.map((item, index) => ({
+const books = window.catalogueBooks.map((item) => ({
   ...item,
   button: document.getElementById(item.button),
-  data: index === 0 ? edition : typeof essayEdition !== "undefined" ? essayEdition : null,
 }));
 const pageCount = books.reduce((count, book) => count + (book.data?.pages.length ?? 0), 0);
 for (const value of document.querySelectorAll("[data-total-pages]")) value.textContent = pageCount;
-let activeBook = books[0],
+const defaultBook = books.find((book) => book.data);
+let activeBook = defaultBook,
+  edition = defaultBook.data,
   volume = activeBook.button;
 let leaves = edition.pages,
   last = leaves.length + 1;
@@ -448,14 +448,14 @@ $("#index-open").onclick = () => {
   topic.onchange = () => filter.oninput();
   filter.value = "";
   filter.oninput = () => {
-    const query = LibraryIndex.normalize(filter.value.trim());
+    const query = window.LibraryIndex.normalize(filter.value.trim());
     let found = 0;
     const start = Number(topic.value);
     const end = !start ? last : groups.find(([n]) => n > start)?.[0] || last;
     for (const [i, link] of links.entries()) {
       const page = entries[i][0];
       link.hidden =
-        page < start || page >= end || !LibraryIndex.normalize(link.textContent).includes(query);
+        page < start || page >= end || !window.LibraryIndex.normalize(link.textContent).includes(query);
       if (!link.hidden) found++;
     }
     $("#index-status").textContent = query || start ? found + " no índice" : "";
@@ -798,7 +798,7 @@ reader.onkeydown = (e) => {
     $("#index-open").click();
   }
 };
-function stop() {
+function cancelReaderMotion() {
   pending = null;
   const activePointer = pointer;
   pointer = null;
@@ -831,7 +831,7 @@ function reset() {
       : position === 0 || position === last
         ? position
         : focusPage;
-  stop();
+  cancelReaderMotion();
   focusPage = desired;
   position = spread(desired);
   draw(position);
@@ -881,7 +881,7 @@ function cleanupClosedReader() {
     .querySelector(".open-bloom")
     ?.getAnimations()
     .forEach((a) => a.cancel());
-  stop();
+  cancelReaderMotion();
   offsets.clear();
   if (menu.open) menu.close();
   setFocusMode(false);
@@ -953,7 +953,7 @@ function closeReader() {
     flight.reverse();
     return;
   }
-  stop();
+  cancelReaderMotion();
   if (interrupted) draw(position);
   if (position === 0) returnToShelf();
   else {
@@ -967,7 +967,7 @@ function openReader(requestedPage) {
   if (reader.open) return;
   if (!readerClean) cleanupClosedReader();
   dismiss();
-  stop();
+  cancelReaderMotion();
   openingTarget =
     Number.isInteger(requestedPage) && requestedPage >= 1 && requestedPage <= leaves.length
       ? requestedPage
@@ -1145,7 +1145,7 @@ async function prepare() {
   const initial =
     books.find((b) => b.data && b.code === url.get("edicao")) ||
     books.find((b) => b.id === (url.get("livro") || selected) && b.data) ||
-    books[0];
+    defaultBook;
   selectBook(initial);
   const moveFocus = document.activeElement?.closest("#loader");
   loader.inert = true;

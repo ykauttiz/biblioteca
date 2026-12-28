@@ -2,12 +2,12 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-import json
+from edition_data import load_edition
 from threading import Thread
 import os
 from playwright.sync_api import sync_playwright, expect
 
-PAGE_COUNT = len(json.loads((Path(__file__).resolve().parents[1] / "obra.js").read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))["pages"])
+PAGE_COUNT = len(load_edition("obra")["pages"])
 
 
 class QuietHandler(SimpleHTTPRequestHandler):

@@ -13,27 +13,14 @@
     chapter = -1,
     frame = 0;
   const locate = (page) => chapters.reduce((prev, [first], i) => (first <= page ? i : prev), 0);
-  const fragment = document.createElement("template");
-  const remaining = [];
   function minutes(page, end) {
-    if (!remaining[page]) {
-      let words = 0;
-      for (let n = end; n >= page; n--) {
-        fragment.innerHTML = edition.pages[n - 1][1];
-        words +=
-          Array.from(fragment.content.children, (node) => node.textContent)
-            .join(" ")
-            .match(/[\p{L}\p{N}]+/gu)?.length || 0;
-        remaining[n] = Math.ceil(words / 200);
-      }
-    }
-    return remaining[page];
+    const { cumulative } = window.BookText.indexFor(edition);
+    return Math.max(1, Math.ceil((cumulative[end] - cumulative[page - 1]) / 200));
   }
   function loadRoute() {
     chapters = edition.chapters;
     count = edition.pages.length;
     chapter = -1;
-    remaining.length = 0;
     stops.replaceChildren(...chapters.map(([, title], i) => new Option(title, i)));
     range.max = count;
   }

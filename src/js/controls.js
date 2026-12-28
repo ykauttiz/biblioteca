@@ -377,15 +377,15 @@ function save(k, v) {
   let saved = true;
   try {
     // Persist all migrated values when creating the modern settings record.
-    saved = BibliotecaStorage.merge(prefKey, BibliotecaStorage.read(prefKey) ? { [k]: v } : prefs);
+    saved = window.BibliotecaStorage.merge(prefKey, window.BibliotecaStorage.read(prefKey) ? { [k]: v } : prefs);
   } catch {
     saved = false;
   }
   if (k === "paper" || k === "size") {
     try {
-      const mapped = BibliotecaStorage.continuousPreferences(prefs);
-      saved = BibliotecaStorage.merge(
-        BibliotecaStorage.keys.continuous,
+      const mapped = window.BibliotecaStorage.continuousPreferences(prefs);
+      saved = window.BibliotecaStorage.merge(
+        window.BibliotecaStorage.keys.continuous,
         k === "paper" ? { theme: mapped.theme } : { size: mapped.size },
       ) && saved;
     } catch {
@@ -397,7 +397,7 @@ function save(k, v) {
   announceSave(saved);
 }
 addEventListener("storage", (e) => {
-  if (e.key !== prefKey && e.key !== null && e.key !== BibliotecaStorage.keys.legacySettings) return;
+  if (e.key !== prefKey && e.key !== null && e.key !== window.BibliotecaStorage.keys.legacySettings) return;
   Object.assign(prefs, loadPreferences());
   apply();
   if (panel.open) renderControls();
@@ -414,9 +414,9 @@ $("#defaults").onclick = () => {
     cleared = false;
   }
   try {
-    cleared = BibliotecaStorage.merge(
-      BibliotecaStorage.keys.continuous,
-      BibliotecaStorage.continuousPreferences(defaults),
+    cleared = window.BibliotecaStorage.merge(
+      window.BibliotecaStorage.keys.continuous,
+      window.BibliotecaStorage.continuousPreferences(defaults),
     ) && cleared;
   } catch {
     cleared = false;
@@ -427,45 +427,40 @@ $("#defaults").onclick = () => {
   sound("mark");
   announceSave(cleared);
 };
+const periods = { manha: "morning", tarde: "afternoon", noite: "night", madrugada: "early" };
 function refreshClock() {
-  document.documentElement.dataset.period = {
-    manha: "morning",
-    tarde: "afternoon",
-    noite: "night",
-    madrugada: "early",
-  }[period(+localTime().slice(0, 2))];
-  const time = localTime(),
-    short = prefs.seconds ? time : time.slice(0, 5);
+  const time = localTime();
+  const slot = period(Number(time.slice(0, 2)));
+  const root = document.documentElement;
+  if (root.dataset.period !== periods[slot]) root.dataset.period = periods[slot];
+  const short = prefs.seconds ? time : time.slice(0, 5);
   for (const node of document.querySelectorAll(".clock")) {
-    node.dateTime = time;
+    if (node.textContent === short && node.hasAttribute("aria-label")) continue;
+    node.dateTime = short;
     node.textContent = short;
     node.setAttribute("aria-label", short + ", horário de Brasília");
   }
-  if ($("#master")) {
-    const [label, title] = tracks[selectedTrack()];
-    $(".trackInfo small").textContent = label + " · " + short;
-    $(".trackInfo strong").textContent = title;
-    const on = $("#sound").getAttribute("aria-pressed") === "true";
-    const master = $("#master");
-    if (master.getAttribute("aria-pressed") !== String(on)) {
-      master.setAttribute("aria-pressed", on);
-      master.innerHTML = icon(on ? "on" : "off");
-      master.title = on ? "Silenciar tudo" : "Ativar som";
-    }
-    $("#master").setAttribute(
-      "aria-label",
-      on ? "Silenciar tudo" : "Ativar som",
-    );
-    const current = document.documentElement.dataset.playing;
-    $(".wave").classList.toggle(
-      "playing",
-      on && prefs.music > 0 && current === selectedTrack(),
-    );
-    if (!on) $(".trackInfo small").textContent = "Som desligado";
-    else if (!prefs.music) $(".trackInfo small").textContent = "Música em 0%";
-    if (!sound.supported || current === "error")
-      $(".trackInfo small").textContent = "Música indisponível";
+  const master = $("#master");
+  if (!master) return;
+  const track = prefs.track === "auto" ? slot : prefs.track;
+  const [label, title] = tracks[track];
+  const on = $("#sound").getAttribute("aria-pressed") === "true";
+  if (master.getAttribute("aria-pressed") !== String(on) || !master.hasAttribute("aria-label")) {
+    master.setAttribute("aria-pressed", on);
+    master.innerHTML = icon(on ? "on" : "off");
+    master.title = on ? "Silenciar tudo" : "Ativar som";
+    master.setAttribute("aria-label", master.title);
   }
+  const current = root.dataset.playing;
+  $(".wave").classList.toggle("playing", on && prefs.music > 0 && current === track);
+  let caption = label + " · " + short;
+  if (!sound.supported || current === "error") caption = "Música indisponível";
+  else if (!on) caption = "Som desligado";
+  else if (!prefs.music) caption = "Música em 0%";
+  const info = $(".trackInfo small");
+  const name = $(".trackInfo strong");
+  if (info.textContent !== caption) info.textContent = caption;
+  if (name.textContent !== title) name.textContent = title;
 }
 document.addEventListener("audio-state", refreshClock);
 let clockTimer;

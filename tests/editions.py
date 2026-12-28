@@ -35,7 +35,7 @@ class Reader(HTMLParser):
         if tag == 'section':
             self.in_chapter = False
 
-for js, html in [('obra.js','leitura.html'), ('ensaio/obra.js','ensaio/index.html')]:
+for js, html in [('obra/obra.js','leitura.html'), ('ensaio/obra.js','ensaio/index.html')]:
     edition = json.loads((ROOT/js).read_text().split('=',1)[1].strip().rstrip(';'))
     source = (ROOT/html).read_text()
     reader = Reader()
