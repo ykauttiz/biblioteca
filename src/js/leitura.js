@@ -27,7 +27,7 @@
   let saved;
   try {
     saved = JSON.parse(localStorage.getItem(key));
-  } catch {}
+  } catch { /* Abra a leitura com os ajustes padrão. */ }
   // Conserva a posição e a tipografia do leitor antigo, uma única vez.
   let legacySeat = null;
   if (item.id === "ensaio" && !saved) {
@@ -599,7 +599,7 @@
   theme.addEventListener("click", () => {
     state.theme = themes[(themes.indexOf(state.theme) + 1) % themes.length];
     storage.merge(storage.keys.settings, { paper: storage.interactivePreferences(state).paper });
-    storage.merge(key, { theme: state.theme });
+    storage.syncAppearance({ theme: state.theme }, key);
     apply();
     save();
   });
@@ -616,7 +616,7 @@
       const position = { ...state };
       state.size = clamp(state.size + delta, 17, 30);
       storage.merge(storage.keys.settings, { size: storage.interactivePreferences(state).size });
-      storage.merge(key, { size: state.size });
+      storage.syncAppearance({ size: state.size }, key);
       apply();
       if (inBook) restore(position);
       save();
@@ -624,8 +624,9 @@
     });
   }
   addEventListener("storage", (e) => {
-    if (e.key !== key) return;
-    const current = storage.read(key);
+    if (e.key !== key && e.key !== storage.keys.settings) return;
+    if (e.key !== key && storage.read(key)) return;
+    const current = e.key === key ? storage.read(key) : storage.continuousPreferences(storage.read(e.key));
     if (!current) return;
     const before = { ...state };
     if (themes.includes(current.theme)) state.theme = current.theme;

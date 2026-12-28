@@ -1,4 +1,5 @@
 """Cross-engine smoke test and motion accessibility."""
+from browser_wait import wait_until
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -12,13 +13,13 @@ with sync_playwright() as pw:
     page.goto((ROOT / "index.html").as_uri())
     page.wait_for_selector("main.ready")
     expect(page.locator(".shelf-glimmer")).to_be_hidden()
-    page.wait_for_function("Array.from(document.querySelectorAll(\x27.set\x27)).every(s => s.children.length > 0)")
+    wait_until(page, "Array.from(document.querySelectorAll(\x27.set\x27)).every(s => s.children.length > 0)")
     assert page.evaluate("Array.from(document.querySelectorAll(\x27.set .spine\x27)).every(s => s.getBoundingClientRect().height > 20)")
     page.click("#volume")
     expect(page.locator("#reader")).to_be_visible()
-    page.wait_for_function("!opening && !motion")
+    wait_until(page, "!opening && !motion")
     page.click("#next")
-    page.wait_for_function("!motion")
+    wait_until(page, "!motion")
     page.click("#index-open")
     page.click("#desk-from-reader")
     page.fill("#desk-query", "onibus")

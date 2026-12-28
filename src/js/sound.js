@@ -13,7 +13,7 @@ const sound = (() => {
   const sources = new Set();
   try {
     muted = localStorage.getItem("biblioteca-muted") !== "no";
-  } catch {}
+  } catch { /* O som permanece desligado por padrão. */ }
   // One active arrangement. Start the replacement quietly before fading the previous one.
   let active = null,
     loading = null,
@@ -90,7 +90,7 @@ const sound = (() => {
       active = { source, gain, key, volume: (prefs.music / 100) * 0.64 };
       failedTrack = null;
       document.documentElement.dataset.playing = key;
-    } catch (e) {
+    } catch {
       if (!job.controller.signal.aborted) {
         failedTrack = key;
         retry = performance.now() + 15000;
@@ -250,7 +250,7 @@ const sound = (() => {
     muted = !muted && ctx?.state === "running";
     try {
       localStorage.setItem("biblioteca-muted", muted ? "yes" : "no");
-    } catch {}
+    } catch { /* A mudança vale apenas nesta sessão. */ }
     if (muted) silence();
     else {
       retry = 0;

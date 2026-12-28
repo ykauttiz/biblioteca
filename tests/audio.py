@@ -1,4 +1,5 @@
 """Measure the Web Audio signal at the destination, including real MP3 decoding."""
+from browser_wait import wait_until
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -43,7 +44,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     })()""")
 
     def audible(label):
-        page.wait_for_function("peak() > 0.0002")
+        wait_until(page, "peak() > 0.0002")
         print(label, "OK", flush=True)
 
     def silent():
@@ -63,7 +64,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     page.wait_for_timeout(500)
     for key, label in [("manha","Manhã"),("tarde","Tarde"),("noite","Noite"),("madrugada","Madrugada")]:
         page.get_by_role("button", name=label, exact=True).tap()
-        page.wait_for_function("key=>document.documentElement.dataset.playing===key",arg=key)
+        wait_until(page, "key=>document.documentElement.dataset.playing===key",arg=key)
         page.wait_for_timeout(2500)  # let the previous track finish fading
         audible(label)
     page.tap("#master")

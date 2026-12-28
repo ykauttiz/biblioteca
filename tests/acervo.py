@@ -1,4 +1,5 @@
 """Busca integrada, navegação local e retomada em cada volume."""
+from browser_wait import wait_until
 from pathlib import Path
 import os
 from playwright.sync_api import sync_playwright, expect
@@ -27,16 +28,16 @@ with sync_playwright() as pw:
         expect(t.locator('#acervo-status')).to_contain_text('Nenhum')
         t.fill('#acervo-input','dezoito maos')
         t.click('.result-row')
-        t.wait_for_function('reader.open && !opening && !motion && focusPage===15 && activeBook.id==="ensaio"')
+        wait_until(t, 'reader.open && !opening && !motion && focusPage===15 && activeBook.id==="ensaio"')
         t.click('.back')
         t.click('#explore')
         t.fill('#acervo-input','A tecla que faltava')
         t.locator('.result-row').first.click()
-        t.wait_for_function('reader.open && !opening && !motion && activeBook.id==="setas"')
+        wait_until(t, 'reader.open && !opening && !motion && activeBook.id==="setas"')
         t.click('.back')
         t.click('#explore')
         t.locator('.volume-card .primary').last.click()
-        t.wait_for_function('reader.open && !opening && !motion && focusPage===15 && activeBook.id==="ensaio"')
+        wait_until(t, 'reader.open && !opening && !motion && focusPage===15 && activeBook.id==="ensaio"')
         t.click('.back')
         t.click('#explore')
         t.fill('#acervo-input','que')
@@ -50,13 +51,13 @@ with sync_playwright() as pw:
         t.fill('#acervo-input','')
         t.locator('#acervo details summary').last.click()
         t.locator('#acervo details[open] button').last.click()
-        t.wait_for_function('!opening && !motion && focusPage===essayEdition.pages.length-9')
+        wait_until(t, '!opening && !motion && focusPage===essayEdition.pages.length-9')
         t.click('#index-open')
         t.select_option('#index-topic','301')
         t.fill('#index-filter','cozinha')
         expect(t.locator('#index-links button:visible')).to_have_count(1)
         t.click('#index-links button:visible')
-        t.wait_for_function('!motion && focusPage===301')
+        wait_until(t, '!motion && focusPage===301')
         assert not errors, errors
         t.close()
         print(w,h,'OK')

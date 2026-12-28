@@ -1,4 +1,5 @@
 """Audit stability on Chromium, Firefox or WebKit; no network needed."""
+from browser_wait import wait_until
 import mimetypes
 import os
 from pathlib import Path
@@ -63,7 +64,7 @@ with sync_playwright() as playwright:
     if q.locator("#sound").is_visible():
         q.click("#sound")
         expect(q.locator("#sound")).to_have_attribute("aria-pressed", "true")
-        q.wait_for_function("audioStarts() > 0")
+        wait_until(q, "audioStarts() > 0")
         q.click("#sound")
         expect(q.locator("#sound")).to_have_attribute("aria-pressed", "false")
         q.reload()

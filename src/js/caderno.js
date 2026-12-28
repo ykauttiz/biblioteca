@@ -34,7 +34,7 @@
   function resolvePage(item, sourceEdition) {
     if (!item || typeof item !== "object") return null;
     if (sourceEdition === editionId && validPage(item.page)) return item.page;
-    if (typeof item.anchor === "string" && item.anchor.length >= 12) {
+    if (typeof item.anchor === "string" && item.anchor.length >= 12 && item.anchor.length <= 180) {
       const matches = pageText.flatMap((p, i) =>
         p.paragraphs.some((t) => t.startsWith(item.anchor)) ? [i + 1] : [],
       );
@@ -521,7 +521,7 @@
         editing = state.notes.some((n) => n.id === draft.editing) ? draft.editing : null;
         if (editing !== null) setSaveLabel("Salvar alteração");
       }
-    } catch {}
+    } catch { /* Preserve o caderno mesmo se o rascunho estiver ilegível. */ }
   }
   loadDraft();
   el("desk-note").addEventListener("input", saveDraft);
@@ -700,7 +700,50 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     status("Cópia preparada.");
   }
+  // 500 notas de 2.000 caracteres podem ultrapassar 2 MB em UTF-8.
+  // A cópia completa ainda contém uma segunda camada de escape JSON.
+  const copyLimit = 9_000_000;
   let backupKeys = Object.values(storage.keys);
+  let importId = 0;
+  desk.addEventListener("close", () => importId++);
+  function startImport(keys) {
+    const id = ++importId;
+    const before = new Map(keys.map((k) => [k, localStorage.getItem(k)]));
+    const text = el("desk-note").value;
+    const notebook = JSON.stringify(state);
+    return {
+      before,
+      check() {
+        if (id !== importId || !desk.open || text !== el("desk-note").value || notebook !== JSON.stringify(state))
+          throw Error("O caderno mudou durante a leitura da cópia.");
+      },
+    };
+  }
+  function cleanSettings(k, parsed) {
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+      throw Error("Preferências inválidas.");
+    if (k === storage.keys.settings) {
+      const sanitized = sanitizePreferences(parsed);
+      for (const [name, value] of Object.entries(parsed)) {
+        if (!Object.hasOwn(sanitized, name) || sanitized[name] !== value)
+          throw Error("Preferências inválidas.");
+      }
+      return parsed;
+    }
+    const allowed = k === storage.keys.continuous
+      ? ["theme", "size", "chapter", "offset", "paragraph"]
+      : ["type", "tone", "quality", "reduce", "fx", "ambient", "ambientLevel"];
+    const filtered = {};
+    for (const name of allowed) {
+      if (!Object.hasOwn(parsed, name)) continue;
+      const value = parsed[name];
+      if (!(value === null || typeof value === "boolean" || Number.isFinite(value) ||
+          (typeof value === "string" && value.length <= 80)))
+        throw Error("Preferências inválidas.");
+      filtered[name] = value;
+    }
+    return filtered;
+  }
   const deskBook = el("desk-book");
   deskBook.onchange = () => {
     const next = books.find((b) => b.id === deskBook.value);
@@ -708,6 +751,7 @@
   };
   document.addEventListener("biblioteca-book", ({ detail: book }) => {
     if (book.code === editionId) return;
+    importId++;
     clearTimeout(scrollTimer);
     pendingRestore = null;
     pausedCapture = false;
@@ -743,6 +787,8 @@
         const value = localStorage.getItem(k);
         if (value !== null) data[k] = value;
       }
+      if (data[storage.keys.settings] !== undefined)
+        data[storage.keys.settings] = JSON.stringify(sanitizePreferences(storage.read(storage.keys.settings)));
       data[key] = JSON.stringify(state);
       data[draftKey] = JSON.stringify({ text: el("desk-note").value.slice(0, 2000), editing });
       download(
@@ -758,12 +804,11 @@
     const input = e.currentTarget,
       file = input.files?.[0];
     if (!file) return;
-    const destination = editionId;
     try {
-      if (file.size > 4_000_000) throw Error("Arquivo muito grande.");
+      const job = startImport(backupKeys);
+      if (file.size > copyLimit) throw Error("Arquivo muito grande.");
       const backup = JSON.parse(await file.text());
-      if (destination !== editionId || !desk.open)
-        throw Error("O caderno mudou durante a leitura da cópia.");
+      job.check();
       if (
         backup?.format !== "biblioteca-backup" ||
         backup.version !== 1 ||
@@ -780,8 +825,12 @@
           continue;
         }
         const parsed = JSON.parse(v);
-        if (k === draftKey && (typeof parsed?.text !== "string" || parsed.text.length > 2000))
-          throw Error("Rascunho inválido.");
+        if (k === draftKey) {
+          if (typeof parsed?.text !== "string" || parsed.text.length > 2000 ||
+              (parsed.editing != null && !Number.isSafeInteger(parsed.editing)))
+            throw Error("Rascunho inválido.");
+          data[k] = JSON.stringify({ text: parsed.text, editing: parsed.editing ?? null });
+        }
         if (
           k === clueKey &&
           (!Array.isArray(parsed) ||
@@ -797,11 +846,12 @@
           throw Error("Posição inválida.");
         if (k === storage.keys.bookmark && parsed !== 0 && !validPage(parsed))
           throw Error("Página da fita inválida.");
-        if (
-          [storage.keys.settings, storage.keys.legacySettings, storage.keys.continuous].includes(k) &&
-          (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
-        )
-          throw Error("Preferências inválidas.");
+        if ([storage.keys.settings, storage.keys.legacySettings, storage.keys.continuous].includes(k))
+          data[k] = JSON.stringify(cleanSettings(k, parsed));
+        if (k === storage.keys.progress) {
+          const { source, anchor, page, edition, updated } = parsed;
+          data[k] = JSON.stringify({ source, anchor, page, edition, updated: Math.min(updated, Date.now()) });
+        }
       }
       if (typeof data[key] !== "string") throw Error("Caderno ausente.");
       const imported = JSON.parse(data[key]);
@@ -812,22 +862,14 @@
         !confirm("Restaurar este caderno, a fita, o progresso, as pistas e os ajustes compartilhados?")
       )
         return;
-      const old = new Map(backupKeys.map((k) => [k, localStorage.getItem(k)]));
-      try {
-        for (const k of backupKeys) {
-          if (Object.hasOwn(data, k))
-            localStorage.setItem(k, k === key ? JSON.stringify(clean) : data[k]);
-          else if (k !== "biblioteca-muted") localStorage.removeItem(k);
-        }
-      } catch (err) {
-        for (const [k, v] of old) {
-          try {
-            if (v === null) localStorage.removeItem(k);
-            else localStorage.setItem(k, v);
-          } catch {}
-        }
-        throw err;
+      job.check();
+      const after = new Map();
+      for (const k of backupKeys) {
+        if (k === key) after.set(k, JSON.stringify(clean));
+        else if (Object.hasOwn(data, k)) after.set(k, data[k]);
+        else if (k !== storage.keys.muted) after.set(k, null);
       }
+      storage.replaceRecords(job.before, after);
       restoring = true;
       pausedCapture = true;
       clearTimeout(scrollTimer);
@@ -857,26 +899,31 @@
     const input = e.currentTarget,
       file = input.files?.[0];
     if (!file) return;
-    const destination = editionId;
     try {
-      if (file.size > 2_000_000) throw Error("Arquivo muito grande.");
+      const job = startImport([key, draftKey]);
+      if (file.size > copyLimit) throw Error("Arquivo muito grande.");
       const parsed = JSON.parse(await file.text());
-      if (destination !== editionId || !desk.open)
-        throw Error("O caderno mudou durante a leitura da cópia.");
+      job.check();
       if (parsed.edition !== editionId && books.some((b) => b.code === parsed.edition))
         throw Error("Selecione primeiro o livro da cópia.");
       const clean = validate(parsed);
-      if (!confirm("Substituir o caderno atual pela cópia?")) return;
+      if (!confirm("Substituir o caderno e o rascunho atuais pela cópia?")) return;
+      job.check();
+      const serialized = JSON.stringify(clean);
+      storage.replaceRecords(job.before, new Map([[key, serialized], [draftKey, null]]));
+      snapshot = serialized;
+      storageAvailable = true;
       clearTimeout(scrollTimer);
       pausedCapture = true;
       state = clean;
       undo.replaceChildren();
       filter.value = "";
-      resetEdit();
-      persist();
+      editing = null;
+      el("desk-note").value = "";
+      setSaveLabel("Guardar anotação");
       summary();
       notes();
-      status(storageAvailable ? "Cópia restaurada." : "Cópia restaurada somente nesta sessão.");
+      status("Cópia restaurada.");
     } catch (err) {
       status("Não foi possível restaurar: " + err.message);
     } finally {
@@ -890,13 +937,9 @@
     }
   });
   el("desk-fita-toggle")?.addEventListener("click", () => {
-    if (typeof setBookmark === "function") setBookmark(0);
-    else
-      try {
-        localStorage.removeItem(storage.keys.bookmark);
-      } catch {}
+    const saved = setBookmark(0);
     summary();
-    status("Fita removida da capa.");
+    status(saved ? "Fita removida da capa." : "Fita removida apenas nesta sessão.");
     document.dispatchEvent(new Event("biblioteca-clues"));
   });
   addEventListener("storage", (e) => {
@@ -908,7 +951,10 @@
     if (!confirm("Limpar todas as pistas colecionadas?")) return;
     try {
       localStorage.removeItem(clueKey);
-    } catch {}
+    } catch {
+      status("Não foi possível apagar as pistas deste navegador.");
+      return;
+    }
     document.dispatchEvent(new Event("biblioteca-clues"));
     clues();
     summary();
@@ -933,19 +979,27 @@
     { once: true },
   );
   el("desk-clear").addEventListener("click", () => {
-    if (!confirm("Apagar todas as anotações e o progresso do caderno?")) return;
+    if (!confirm("Apagar as notas, o rascunho e o progresso deste caderno?")) return;
+    const blank = empty();
+    try {
+      const before = new Map([[key, snapshot], [draftKey, localStorage.getItem(draftKey)],
+        [storage.keys.progress, localStorage.getItem(storage.keys.progress)]]);
+      const serialized = JSON.stringify(blank);
+      storage.replaceRecords(before, new Map([[key, serialized], [draftKey, null], [storage.keys.progress, null]]));
+      snapshot = serialized;
+      storageAvailable = true;
+    } catch {
+      status("Não foi possível apagar com segurança. Confira as outras abas e o armazenamento.");
+      return;
+    }
     clearTimeout(scrollTimer);
     pausedCapture = true;
-    try {
-      localStorage.removeItem(storage.keys.progress);
-    } catch {}
-    state = empty();
+    state = blank;
     undo.replaceChildren();
     filter.value = "";
     resetEdit();
-    persist();
     summary();
     notes();
-    status(storageAvailable ? "Caderno apagado." : "Caderno limpo apenas nesta sessão.");
+    status("Caderno apagado.");
   });
 })();

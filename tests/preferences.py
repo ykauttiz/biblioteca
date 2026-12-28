@@ -1,4 +1,5 @@
 """Exercise music, clock, saved settings and the folding sheet over HTTP."""
+from browser_wait import wait_until
 import os
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -31,7 +32,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     page.click("#sections button:last-child")
     for key,label in [("manha","Manhã"),("tarde","Tarde"),("noite","Noite"),("madrugada","Madrugada")]:
         page.get_by_role("button", name=label, exact=True).click()
-        page.wait_for_function("key=>document.documentElement.dataset.playing===key",arg=key)
+        wait_until(page, "key=>document.documentElement.dataset.playing===key",arg=key)
     page.click("#sections button:first-child")
     page.locator("#pref-size").press("End")
     page.locator("#pref-line").press("End")

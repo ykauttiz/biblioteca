@@ -1,4 +1,5 @@
 """Regression for board geometry, interrupted animation, native close and rapid reentry."""
+from browser_wait import wait_until
 from edition_data import load_edition
 import os
 from pathlib import Path
@@ -27,7 +28,7 @@ def jump_last(page):
     page.fill("#folio", str(COUNT))
     page.click("#jump button")
     expect(page.locator("output")).to_contain_text(str(COUNT))
-    page.wait_for_function("!motion && !opening && pair(position).includes(leaves.length)")
+    wait_until(page, "!motion && !opening && pair(position).includes(leaves.length)")
 
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM"))
@@ -43,7 +44,7 @@ with sync_playwright() as p:
             # Closing during the initial lift must not leave an invisible shelf book.
             if reduced != "reduce":
                 page.click("#volume")
-                page.wait_for_function("opening")
+                wait_until(page, "opening")
                 page.evaluate("closeReader()")
                 closed(page)
             open_book(page)

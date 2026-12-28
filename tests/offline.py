@@ -1,4 +1,5 @@
 """Verify cached reading after network loss on a real HTTP origin."""
+from browser_wait import wait_until
 import os
 from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -36,15 +37,15 @@ try:
         context=browser.new_context()
         page=context.new_page()
         page.goto(url+"leitura.html")
-        page.wait_for_function("navigator.serviceWorker.controller !== null",timeout=60000)
+        wait_until(page, "navigator.serviceWorker.controller !== null",timeout=60000)
         # A complete update must wait for the reader, then activate just once.
         Handler.updated = True
         page.evaluate("BibliotecaOffline.prepare()")
-        page.wait_for_function("BibliotecaOffline.state().update", timeout=15000)
-        page.wait_for_function("async () => !!(await navigator.serviceWorker.ready).waiting")
+        wait_until(page, "BibliotecaOffline.state().update", timeout=15000)
+        wait_until(page, "async () => !!(await navigator.serviceWorker.ready).waiting")
         with page.expect_navigation(wait_until="load", timeout=15000):
             page.evaluate("BibliotecaOffline.applyUpdate()")
-        page.wait_for_function("async () => (await caches.keys()).some(k=>k.startsWith('next-'))")
+        wait_until(page, "async () => (await caches.keys()).some(k=>k.startsWith('next-'))")
         # A service worker can still use the network under browser emulation.
         # Also disconnect the origin so a network fallback cannot mask a miss.
         Handler.disconnected = True
@@ -55,13 +56,13 @@ try:
         expect(page.locator("html")).to_have_attribute("data-reading-theme","paper")
         page.goto(url+"index.html?pagina=10&edicao=setas-ampliada-2026-12")
         page.wait_for_selector("main.ready")
-        page.wait_for_function("reader.open && !opening && !motion && focusPage===10")
+        wait_until(page, "reader.open && !opening && !motion && focusPage===10")
         assert page.evaluate("navigator.serviceWorker.controller !== null")
         page.goto(url+"ensaio/index.html#p300")
         expect(page.locator("#p300")).to_be_visible()
         assert page.locator("#p15 img").evaluate("img=>img.naturalWidth>0")
         page.goto(url+"index.html?pagina=15&edicao=ensaio-2026-12")
-        page.wait_for_function("reader.open && !opening && !motion && focusPage===15 && activeBook.id==='ensaio' && last===essayEdition.pages.length+1")
+        wait_until(page, "reader.open && !opening && !motion && focusPage===15 && activeBook.id==='ensaio' && last===essayEdition.pages.length+1")
         page.click("#pages figure img")
         expect(page.locator("#diagramZoom")).to_be_visible()
         for suffix in ("", "?v=rev2"):

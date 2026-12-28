@@ -93,7 +93,7 @@ function loadPreferences(){
       effects: old.fx,
       music: old.ambient ? old.ambientLevel : 0,
     });
-  } catch {}
+  } catch { /* Se os ajustes estiverem ilegíveis, use os padrões. */ }
   return { ...defaults };
 }
 const prefs = loadPreferences();

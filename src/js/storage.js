@@ -49,7 +49,8 @@
           p.anchor.length > 0) &&
       p.anchor.length <= 180 &&
       Number.isFinite(p.updated) &&
-      p.updated >= 0
+      p.updated >= 0 &&
+      p.updated <= Date.now() + 300_000
     );
   }
   function merge(key, patch) {
@@ -75,6 +76,57 @@
       size: Number.isFinite(p?.size) ? clamp(Math.round((p.size * 100) / 21), 80, 155) : undefined,
     };
   }
+  // localStorage não oferece transações. Libere espaço antes de gravar e
+  // desfaça somente as gravações concluídas, na ordem inversa.
+  function replaceRecords(before, after) {
+    const size = (v) => v?.length ?? 0;
+    const changes = [];
+    for (const [key, value] of after) {
+      const prior = before.get(key);
+      if (!before.has(key) || localStorage.getItem(key) !== prior)
+        throw Error("Os dados mudaram em outra aba. Confira o caderno e tente novamente.");
+      if (value !== prior) changes.push({ key, prior, value, delta: size(value) - size(prior) });
+    }
+    changes.sort((a, b) => a.delta - b.delta);
+    const write = (key, value) => {
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+    };
+    const done = [];
+    try {
+      for (const change of changes) {
+        write(change.key, change.value);
+        done.push(change);
+      }
+    } catch {
+      let recovered = true;
+      for (const { key, prior, value } of done.reverse()) {
+        try {
+          if (localStorage.getItem(key) === value) write(key, prior);
+          else recovered = false;
+        } catch {
+          recovered = false;
+        }
+      }
+      throw Error(recovered
+        ? "Gravação cancelada. Verifique o espaço disponível e as permissões do navegador."
+        : "Restauração incompleta. Confira os dados e guarde uma cópia antes de sair.");
+    }
+  }
+  // Atualize só os campos visuais. Um livro ainda não aberto deve continuar
+  // elegível para a migração de posição da edição anterior.
+  function syncAppearance(patch, activeKey = null) {
+    let ok = true;
+    for (const { continuous } of Object.values(keys)) {
+      try {
+        if (continuous === activeKey || localStorage.getItem(continuous) !== null)
+          ok = merge(continuous, patch) && ok;
+      } catch {
+        ok = false;
+      }
+    }
+    return ok;
+  }
   function forBook(id) {
     const names = Object.freeze(keys[id]);
     function position() {
@@ -96,6 +148,8 @@
       position,
       publish,
       validPosition,
+      replaceRecords,
+      syncAppearance,
       continuousPreferences,
       interactivePreferences,
       merge,

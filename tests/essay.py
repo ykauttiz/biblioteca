@@ -1,4 +1,5 @@
 """Confere todas as páginas, o EPUB, a retomada e a separação entre livros."""
+from browser_wait import wait_until
 import json
 from edition_data import load_edition
 import os
@@ -39,15 +40,15 @@ with sync_playwright() as pw:
         t.wait_for_selector('main.ready')
         def open_book(selector, count, page):
             t.click(selector)
-            t.wait_for_function(f'reader.open && !opening && !motion && last==={count+1} && focusPage==={page}')
+            wait_until(t, f'reader.open && !opening && !motion && last==={count+1} && focusPage==={page}')
         def close_book():
             t.click('#reader .back')
-            t.wait_for_function('!reader.open && !closing')
+            wait_until(t, '!reader.open && !closing')
         open_book('#essay',len(data),1)
         t.click('#index-open')
         t.fill('#folio','15')
         t.press('#folio','Enter')
-        t.wait_for_function('!motion && focusPage===15')
+        wait_until(t, '!motion && focusPage===15')
         t.click('#mark')
         t.click('#pages figure img')
         expect(t.locator('#diagramZoom')).to_be_visible()
@@ -80,12 +81,12 @@ with sync_playwright() as pw:
             expect(picture).to_have_attribute("src", name+".png")
             assert picture.evaluate("img=>img.naturalWidth>0")
         t.locator('#p15 img').evaluate("img=>img.scrollIntoView({block:'start'})")
-        t.wait_for_function("document.querySelector('#reading-bookmark').getAttribute('aria-label').includes('15')")
+        wait_until(t, "document.querySelector('#reading-bookmark').getAttribute('aria-label').includes('15')")
         t.click('#p15 img')
         expect(t.locator('#diagramZoom')).to_be_visible()
         t.click('#diagramZoom button')
         t.goto((root/'index.html').as_uri()+f'?pagina={len(data)}&edicao=ensaio-2026-12')
-        t.wait_for_function(f'reader.open && !opening && !motion && focusPage==={len(data)}', timeout=14000)
+        wait_until(t, f'reader.open && !opening && !motion && focusPage==={len(data)}', timeout=14000)
         assert not errors, errors
         t.close()
         print(w,h,'OK')
@@ -115,6 +116,6 @@ with sync_playwright() as pw:
     legacy.goto((book/"index.html").as_uri())
     expect(legacy.locator("#reading-resume")).to_have_count(0)
     expect(legacy.locator("#reading-fita")).to_contain_text("17")
-    legacy.wait_for_function("Math.abs(document.querySelector('#p15 p').getBoundingClientRect().top-document.querySelector('.reading-bar').offsetHeight-12)<35")
+    wait_until(legacy, "Math.abs(document.querySelector('#p15 p').getBoundingClientRect().top-document.querySelector('.reading-bar').offsetHeight-12)<35")
     assert legacy.evaluate("document.documentElement.style.getPropertyValue('--reading-size')")=="24px"
     b.close()

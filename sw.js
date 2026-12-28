@@ -1,6 +1,6 @@
 "use strict";
 /* Offline shell: network-first pages, versioned static cache, music cached on demand. */
-const CACHE = "biblioteca-offline-6dcd58a4684b189e";
+const CACHE = "biblioteca-offline-63dbf642f9e88812";
 const MEDIA = "biblioteca-media-v1";
 const FILES=[
   "assets/andorinha.svg",
@@ -65,7 +65,9 @@ const FILES=[
 const scoped = (p) => new URL(p, self.registration.scope).href;
 
 const staticURLs = new Set(FILES.map(scoped));
-const musicBase = scoped("assets/music/");
+const musicURLs = new Set(["manha", "tarde", "noite", "madrugada"].map(
+  (track) => scoped("assets/music/" + track + ".mp3"),
+));
 const siteRoot = new URL(self.registration.scope).pathname;
 
 self.addEventListener("install", (event) =>
@@ -126,7 +128,7 @@ async function cacheFirst(request, cacheName) {
   const cached = await caches.match(request, { cacheName }).catch(() => null);
   if (cached) return cached;
   const response = await fetch(request);
-  if (response.ok) {
+  if (response.ok && !response.redirected && response.type === "basic") {
     try {
       const cache = await caches.open(cacheName);
       await cache.put(request, response.clone());
@@ -148,7 +150,7 @@ self.addEventListener("fetch", (event) => {
       return;
     }
   }
-  if (url.href.startsWith(musicBase)) {
+  if (musicURLs.has(url.href)) {
     event.respondWith(cacheFirst(req, MEDIA));
     return;
   }

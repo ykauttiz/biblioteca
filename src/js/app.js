@@ -184,7 +184,7 @@ function selectBook(book) {
     link.href = link.hasAttribute("download") ? book.epub : book.path;
   try {
     localStorage.setItem("biblioteca-volume", book.id);
-  } catch {}
+  } catch { /* A seleção continua válida na sessão. */ }
   syncCallToAction();
   document.dispatchEvent(new CustomEvent("biblioteca-book", { detail: book }));
   return true;
@@ -1141,7 +1141,7 @@ async function prepare() {
   let selected;
   try {
     selected = localStorage.getItem("biblioteca-volume");
-  } catch {}
+  } catch { /* Sem preferência, use a primeira obra disponível. */ }
   const initial =
     books.find((b) => b.data && b.code === url.get("edicao")) ||
     books.find((b) => b.id === (url.get("livro") || selected) && b.data) ||

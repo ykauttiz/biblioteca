@@ -1,4 +1,5 @@
 """Continuous reader: themes, typography, persistence and mobile overflow."""
+from browser_wait import wait_until
 import os
 import re
 from pathlib import Path
@@ -21,7 +22,7 @@ with sync_playwright() as pw:
     page.click(".reading-actions .primary")
     expect(page).to_have_url(re.compile(r"#c1$"))
     page.click("#reading-larger")
-    page.wait_for_function("document.documentElement.style.getPropertyValue('--reading-size') === '22px'")
+    wait_until(page, "document.documentElement.style.getPropertyValue('--reading-size') === '22px'")
     page.wait_for_timeout(400)
     page.reload()
     expect(page.locator("#reading-theme")).to_have_text("Papel")

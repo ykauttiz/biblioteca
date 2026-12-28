@@ -1,4 +1,5 @@
 """Regression: search, private notes, progress, export, and reload."""
+from browser_wait import wait_until
 import os
 import json
 from pathlib import Path
@@ -22,9 +23,9 @@ with sync_playwright() as pw:
     expect(page.locator("#desk-status")).to_contain_text("Anotação guardada")
     page.locator("#desk-results button").first.click()
     expect(page.locator("#reader")).to_be_visible()
-    page.wait_for_function("!opening && !motion && position > 0")
+    wait_until(page, "!opening && !motion && position > 0")
     page.click("#next")
-    page.wait_for_function("!motion")
+    wait_until(page, "!motion")
     expected_page = page.evaluate("focusPage")
     page.click("#index-open")
     page.click("#desk-from-reader")
@@ -47,6 +48,38 @@ with sync_playwright() as pw:
         "buffer": json.dumps(malformed).encode()
     })
     expect(page.locator("#desk-status")).to_contain_text("Página da fita inválida")
+    original = json.loads(backup.value.path().read_bytes())
+    invalid = dict(original, data=dict(original["data"]))
+    invalid["data"]["biblioteca-settings-v1"] = json.dumps({"font": ["book"]})
+    page.set_input_files("#desk-restore-all", {
+        "name": "ajustes.json", "mimeType": "application/json",
+        "buffer": json.dumps(invalid).encode()
+    })
+    expect(page.locator("#desk-status")).to_contain_text("Preferências inválidas")
+    previous = page.evaluate("localStorage.getItem('biblioteca-caderno-v1')")
+    page.evaluate("""() => {
+        localStorage.setItem("biblioteca-caderno-v1-draft", "rascunho");
+        window.originalWrite = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+            if (key === "biblioteca-caderno-v1") throw Error("quota");
+            return window.originalWrite.call(this, key, value);
+        };
+    }""")
+    large = json.loads(info.value.path().read_bytes())
+    large["notes"] = [{"id": i + 1, "text": "漢" * 2000, "page": 1} for i in range(350)]
+    payload = json.dumps(large, ensure_ascii=False).encode()
+    assert len(payload) > 2_000_000
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.set_input_files("#desk-import", {
+        "name": "grande.json", "mimeType": "application/json", "buffer": payload
+    })
+    expect(page.locator("#desk-status")).to_contain_text("Gravação cancelada")
+    assert page.evaluate("localStorage.getItem('biblioteca-caderno-v1')") == previous
+    assert page.evaluate("localStorage.getItem('biblioteca-caderno-v1-draft')") == "rascunho"
+    page.evaluate("() => { Storage.prototype.setItem = window.originalWrite; }")
+    with page.expect_download() as unchanged:
+        page.click("#desk-export")
+    assert unchanged.value.path().read_bytes() == info.value.path().read_bytes()
     with page.expect_download() as txt:
         page.click("#desk-export-text")
     assert txt.value.suggested_filename == "biblioteca-anotacoes.txt"
@@ -89,10 +122,10 @@ with sync_playwright() as pw:
     page.click("#desk-open")
     expect(page.locator("#desk-note")).to_have_value("Rascunho não confirmado")
     page.click("#desk-resume")
-    page.wait_for_function("!opening && !motion")
+    wait_until(page, "!opening && !motion")
     assert page.evaluate("focusPage") == expected_page
     page.goto((ROOT / "index.html").as_uri() + "?pagina=10&edicao=setas-ampliada-2026-12")
-    page.wait_for_function("reader.open && !opening && !motion && focusPage===10")
+    wait_until(page, "reader.open && !opening && !motion && focusPage===10")
     page.click('#index-open')
     page.click('#desk-from-reader')
     page.click('[data-desk-tab="data"]')

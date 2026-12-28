@@ -38,11 +38,12 @@ O verificador confere sintaxe, edições, caminhos locais, âncoras, dependênci
 ## Testes de navegador
 
 ```sh
-python -m pip install playwright
+python -m pip install playwright==1.62.0
 python -m playwright install chromium
 python tests/reader.py
 python tests/acervo.py
 python tests/offline.py
+python tests/privacy.py
 ```
 
 Os testes iniciam seus próprios servidores ou abrem arquivos locais. A [matriz completa](../.github/workflows/book-reader.yml) inclui compatibilidade com Chromium, Firefox e WebKit. Para reproduzir manualmente, execute `python -m http.server 8000 --bind 127.0.0.1` e abra [a estante](http://127.0.0.1:8000/).
@@ -55,3 +56,13 @@ Os registros abaixo documentam etapas anteriores. Nomes de arquivos e contagens 
 - **Ensaio** · [Fontes, critérios e limites](revisao-ensaio.md)
 - **Experiência** · [Ideias](ideias.md) · [Movimento](motion-review.md) · [Acabamento](revisao-de-acabamento.md) · [Decisões](revisao-decisoes.md)
 - **Engenharia** · [Auditoria](auditoria.md) · [Desempenho](editorial-performance.md) · [Revisão técnica](revisao-tecnica-v2.md)
+
+## Segurança e dados de leitura
+
+As quatro páginas públicas restringem scripts, conexões e workers à mesma origem. Estilos embutidos permitem os ajustes de leitura e as transformações das folhas. A política de referência evita enviar o endereço da leitura aos sites da bibliografia.
+
+O armazenamento do navegador é compartilhado por origem. Projetos no mesmo domínio do GitHub Pages não ficam isolados por pasta. Para separar a Biblioteca de outros aplicativos do autor, publique-a em uma origem exclusiva. Não coloque segredos em arquivos do site, no cache offline ou no armazenamento do leitor.
+
+O teste de privacidade usa o caminho `/biblioteca/`. O teste do caderno simula indisponibilidade de espaço. A recuperação de gravações parciais é uma tentativa de desfazer alterações. O navegador não oferece transações entre várias chaves de localStorage.
+
+Ao atualizar uma ação do GitHub, confira a origem e fixe o SHA completo. Mantenha as permissões de leitura e a opção `persist-credentials: false`.

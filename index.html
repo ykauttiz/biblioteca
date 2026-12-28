@@ -2,6 +2,8 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
     <meta
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
@@ -352,7 +354,7 @@
         <div class="desk-offline"><p id="desk-offline-status" role="status">Verificando leitura offline…</p><button type="button" id="desk-offline-sync">Preparar leitura offline</button></div>
         <div class="data-group">
           <small>BACKUP</small>
-          <p>O progresso e as anotações ficam neste navegador. Nenhum dado é enviado a um servidor. Exporte uma cópia antes de limpar os dados.</p>
+          <p>A cópia inclui as notas e o rascunho do livro selecionado, além dos ajustes compartilhados. O arquivo não tem senha. Guarde-o em local privado.</p>
           <div class="data-actions">
             <button type="button" id="desk-backup"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M4 19h16"/></svg><span>Exportar livro e ajustes</span></button>
             <label class="file-button" for="desk-restore-all"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m0 0L8 8m4-4 4 4M4 19h16"/></svg><span>Restaurar livro e ajustes</span></label>

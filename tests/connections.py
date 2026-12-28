@@ -12,6 +12,8 @@ linked = set()
 class Page(HTMLParser):
     def __init__(self, path):
         super().__init__()
+        self.policy = {}
+        self.private = False
         self.ids = set()
         self.urls = []
         self.scripts = []
@@ -21,6 +23,18 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         props = dict(attrs)
+        if tag == "meta" and props.get("http-equiv") == "Content-Security-Policy":
+            for directive in props["content"].split(";"):
+                name, *values = directive.split()
+                self.policy[name] = values
+        if tag == "meta" and props.get("name") == "referrer":
+            self.private = props.get("content") == "no-referrer"
+        if tag in ("script", "link"):
+            assert self.policy, (self.path, "Política deve vir antes dos recursos")
+        if tag == "script" and not props.get("src"):
+            assert props.get("type") == "application/json", self.path
+        if tag == "a" and props.get("target") == "_blank":
+            assert {"noopener", "noreferrer"} <= set(props.get("rel", "").split()), self.path
         if key := props.get("id"):
             assert key not in self.ids, (self.path, "ID duplicado", key)
             self.ids.add(key)
@@ -55,6 +69,11 @@ def check(source, value):
 
 
 for source, page in pages.items():
+    assert page.private, source
+    for name in ("default-src", "base-uri", "object-src", "form-action"):
+        assert page.policy.get(name) == ["'none'"], (source, name)
+    for name in ("script-src", "worker-src", "connect-src", "font-src", "media-src"):
+        assert page.policy.get(name) == ["'self'"], (source, name)
     for value in page.urls:
         check(source, value)
 

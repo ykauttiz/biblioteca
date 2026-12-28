@@ -384,8 +384,7 @@ function save(k, v) {
   if (k === "paper" || k === "size") {
     try {
       const mapped = window.BibliotecaStorage.continuousPreferences(prefs);
-      saved = window.BibliotecaStorage.merge(
-        window.BibliotecaStorage.keys.continuous,
+      saved = window.BibliotecaStorage.syncAppearance(
         k === "paper" ? { theme: mapped.theme } : { size: mapped.size },
       ) && saved;
     } catch {
@@ -414,8 +413,7 @@ $("#defaults").onclick = () => {
     cleared = false;
   }
   try {
-    cleared = window.BibliotecaStorage.merge(
-      window.BibliotecaStorage.keys.continuous,
+    cleared = window.BibliotecaStorage.syncAppearance(
       window.BibliotecaStorage.continuousPreferences(defaults),
     ) && cleared;
   } catch {
@@ -497,7 +495,7 @@ async function sync() {
       offset = stamp + 500 + age * 1000 - (now + checked) / 2;
       tick();
     }
-  } catch {} finally {
+  } catch { /* Sem rede, mantenha a última referência de horário. */ } finally {
     clearTimeout(timeout);
   }
 }

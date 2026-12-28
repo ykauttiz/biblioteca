@@ -1,4 +1,5 @@
 """Run with python tests/reader.py after installing Playwright and Chromium."""
+from browser_wait import wait_until
 import os
 from datetime import datetime, timezone
 from pathlib import Path
@@ -65,7 +66,7 @@ with sync_playwright() as playwright:
         expect(page.locator("#author-name")).to_be_focused()
         page.click("#sound")
         page.tap("#volume") if w < 500 else page.click("#volume")
-        page.wait_for_function("opening && flight !== null",timeout=1500)
+        wait_until(page, "opening && flight !== null",timeout=1500)
         counter = page.locator("output")
         first = f"1 – 2 / {PAGE_COUNT}" if w == 1280 else f"1 / {PAGE_COUNT}"
         second = f"3 – 4 / {PAGE_COUNT}" if w == 1280 else f"2 / {PAGE_COUNT}"

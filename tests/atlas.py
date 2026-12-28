@@ -1,4 +1,5 @@
 """Exploração sem alterar a posição e coleção completa em telas estreitas."""
+from browser_wait import wait_until
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -27,7 +28,7 @@ with sync_playwright() as pw:
         page.focus("#route")
         page.keyboard.press("End")
         page.click("#go")
-        page.wait_for_function("pair(position).includes(leaves.length)")
+        wait_until(page, "pair(position).includes(leaves.length)")
         assert page.evaluate("bookmark === 1")
         page.click(".back")
         page.click("#desk-open")
