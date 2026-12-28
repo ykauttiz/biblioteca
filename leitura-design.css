@@ -241,8 +241,7 @@ progress::-moz-progress-bar { background: var(--accent); }
   filter: brightness(1.06);
   box-shadow: 0 16px 34px #0009, 0 0 24px #e8b56744;
 }
-.reading-actions a:not(.primary),
-#reading-resume {
+.reading-actions a:not(.primary) {
   display: inline-flex;
   align-items: center;
   padding: 11px 18px;
@@ -253,8 +252,7 @@ progress::-moz-progress-bar { background: var(--accent); }
   font: 600 12px/1 Sans, system-ui, sans-serif;
   transition: border-color 0.22s, color 0.22s, translate 0.25s;
 }
-.reading-actions a:not(.primary):hover,
-#reading-resume:hover {
+.reading-actions a:not(.primary):hover {
   border-color: var(--accent);
   color: var(--accent);
   translate: 0 -2px;

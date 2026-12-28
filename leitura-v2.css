@@ -311,8 +311,7 @@ progress::-moz-progress-bar {
 :root[data-reading-theme="paper"] .primary:hover {
   color: #fff8ec;
 }
-.reading-actions a:not(.primary),
-#reading-resume {
+.reading-actions a:not(.primary) {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -325,20 +324,11 @@ progress::-moz-progress-bar {
   font: 600 12px/1 Sans, system-ui, sans-serif;
   transition: border-color 0.22s, color 0.22s, translate 0.25s var(--ease), background-color 0.22s;
 }
-.reading-actions a:not(.primary):hover,
-#reading-resume:hover {
+.reading-actions a:not(.primary):hover {
   border-color: var(--accent);
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   translate: 0 -2px;
-}
-#reading-resume::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
 }
 
 /* Fita compartilhada com o livro */

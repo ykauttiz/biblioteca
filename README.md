@@ -50,13 +50,13 @@ Em aparelhos fracos, o modo **Automático** (padrão) detecta pouca memória, po
 
 ## Abrir o livro
 
-Tocar na capa do ônibus inicia uma sequência em três tempos: o livro sai da estante e sobe até o centro, a capa gira pela lombada e a página de leitura aparece por baixo, com um halo de luz e o som da encadernação. Se houver fita, a leitura recomeça na página guardada. O botão **Estante** ou a tecla `Esc` devolvem o livro ao lugar; a fita da capa cai de novo quando o livro volta à prateleira.
+Tocar no livro em destaque inicia uma sequência em três tempos: o livro sai da estante e sobe até o centro com a mesma capa que estava na prateleira, a capa gira pela lombada e a página de leitura aparece por baixo, com um halo de luz e o som da encadernação. Se houver fita, a leitura recomeça na página guardada. O botão **Estante** ou a tecla `Esc` devolvem o livro ao lugar; a fita da capa cai de novo quando o livro volta à prateleira.
 
 As animações foram feitas para durar pouco e responder ao gesto. O movimento reduzido encurta a abertura para uma troca direta de páginas.
 
 ## Primeira leitura
 
-1. Toque na capa do ônibus. Role para ler até o fim da página. Arraste na horizontal para virar a folha ou use as setas do teclado.
+1. Toque no livro em destaque. Role para ler até o fim da página. Arraste na horizontal para virar a folha ou use as setas do teclado.
 2. Toque no marcador e volte à estante. Ao reabrir o livro, procure a fita na página guardada.
 3. Escolha uma lombada cinza para revelar [uma pista](docs/misterio.webp). Se preferir ler sem animação, use a [versão em texto](leitura.html), que funciona sem JavaScript.
 
@@ -70,7 +70,7 @@ As animações foram feitas para durar pouco e responder ao gesto. O movimento r
 
 | Gesto | O que acontece |
 | --- | --- |
-| Toque na capa do ônibus | O volume sai da estante, abre a capa e mostra a página. |
+| Toque no livro em destaque | O volume sai da estante, abre a capa e mostra a página. |
 | Toque em uma lombada cinza | Só a fileira tocada treme. Cada volume guarda uma pista própria entre 118 pequenas histórias. |
 | Arraste a página ou toque nela | Na tela pequena, toque à direita para avançar e à esquerda para voltar. No computador, toque na folha que deseja virar. As setas também funcionam. |
 | Toque no marcador | Uma fita marca a folha. Ao reabrir, você volta à página guardada. O botão de voltar à capa mantém a fita. |
@@ -119,7 +119,7 @@ Busque palavras sem acentos, abra a página encontrada, copie ou guarde trechos 
 
 ## Leitura contínua e leitura offline
 
-A **leitura contínua** ([leitura.html](leitura.html)) é uma página própria, leve e acessível: barra fixa em vidro, capa inclinada, abertura com número do capítulo e tempo de leitura, sumário com o capítulo atual marcado, botão de voltar ao topo e a mesma fita do livro. Marcar no texto grava a página no livro, e o livro mostra a fita na capa e na página. A leitura contínua funciona sem JavaScript.
+A **leitura contínua** ([leitura.html](leitura.html)) é uma página própria, leve e acessível: barra fixa em vidro, capa inclinada, abertura com número do capítulo e tempo de leitura, sumário com o capítulo atual marcado, botão de voltar ao topo e a mesma fita do livro. Ela abre sempre no começo e tem duas ações: **Começar a leitura** e **Baixar EPUB**. Marcar no texto grava a página no livro, e o livro mostra a fita na capa e na página. A leitura contínua funciona sem JavaScript.
 
 Na primeira visita, a Biblioteca guarda neste navegador as páginas, os scripts, os estilos, as fontes e o EPUB. Depois disso, **Meu caderno → Dados** informa se a leitura offline está pronta e permite verificar atualizações. As páginas usam a rede primeiro e o cache como reserva; quando não há conexão, a versão guardada abre normalmente. Cada faixa da trilha sonora também fica disponível offline depois de tocada uma vez. Quando uma versão nova estiver pronta, um aviso oferece o botão **Atualizar**.
 

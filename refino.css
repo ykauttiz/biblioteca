@@ -116,6 +116,55 @@ a svg {
   box-shadow: -22px 12px 38px #000b, 0 8px 17px #0006;
   will-change: transform, opacity, filter;
 }
+/* Em tela larga a capa ocupa a metade direita: a dobra fica no centro do livro. */
+@media (min-width: 760px) and (min-height: 540px) and (min-aspect-ratio: 1/1) {
+  #reader #pages .face.board.open-cover {
+    left: 50%;
+    width: 50%;
+    right: auto;
+  }
+}
+/* A capa do leitor é a mesma da estante, para o livro não mudar no voo. */
+#reader #pages [data-page="0"] .cover {
+  background:
+    radial-gradient(120% 70% at 78% 72%, #e8c48e66 0%, transparent 55%),
+    url(assets/fio.svg) center/100% 100%,
+    linear-gradient(200deg, #fdf7ea 0%, #f3e6cd 55%, #e6d4b4 100%);
+  color: #17233a;
+}
+#reader #pages [data-page="0"] .cover:before {
+  inset: 0 90% 0 0;
+  background: linear-gradient(
+    90deg,
+    #12203a,
+    #27406b 24%,
+    #1b3054 62%,
+    #0f1b31 66%,
+    #2a4574 80%,
+    #101c32 82%,
+    transparent 86%
+  );
+}
+#reader #pages [data-page="0"] .cover em {
+  top: 11%;
+  font: 500 18.5cqw/0.8 Book, Georgia, serif;
+  letter-spacing: -0.055em;
+  color: #17233a;
+  text-shadow: none;
+}
+#reader #pages [data-page="0"] .cover em i {
+  font: italic 500 27cqw/0.85 Book, Georgia, serif;
+  color: #c14a32;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  text-shadow: none;
+}
+/* O gênero fica abaixo do nome, sem encostar nele. */
+#volume .cover .genre,
+#reader #pages [data-page="0"] .cover .genre {
+  right: 10%;
+  bottom: 3.5%;
+}
 
 /* ---------- Fita: capa e página ---------- */
 /* A fita é de cetim: nasce na borda de cima, cai com balanço e fica pendurada.
@@ -123,9 +172,9 @@ a svg {
 .cover-ribbon,
 #volume.marked .cover-ribbon {
   top: -4%;
-  right: 8%;
-  width: 9%;
-  height: 30%;
+  right: 7%;
+  width: 11%;
+  height: 34%;
 }
 .cover-ribbon {
   z-index: 3;
@@ -181,8 +230,8 @@ a svg {
   position: absolute;
   z-index: 6;
   top: -2px;
-  right: 2.6%;
-  width: clamp(15px, 4.2%, 22px);
+  right: 1.2%;
+  width: clamp(14px, 3.8%, 20px);
   height: clamp(78px, 23%, 120px);
   pointer-events: none;
   transform-origin: top center;
@@ -193,7 +242,7 @@ a svg {
 }
 .paper.--left .page-ribbon {
   right: auto;
-  left: 2.6%;
+  left: 1.2%;
 }
 @keyframes page-ribbon-fall {
   0% { translate: 0 -115%; rotate: -5deg; opacity: 0; }
@@ -1522,17 +1571,13 @@ a svg {
 .hero-actions #desk-open {
   min-height: 36px;
 }
-.cta-quiet svg {
+.cta-quiet svg,
+.hero-actions #desk-open svg {
   width: 15px;
   height: 15px;
+  flex: none;
   color: #b9a27e;
   transition: color 0.22s;
-}
-#desk-open span {
-  width: 5px;
-  height: 5px;
-  box-shadow: none;
-  background: #b9a27e;
 }
 .cta-quiet:hover,
 .cta-quiet:focus-visible,
@@ -1544,13 +1589,11 @@ a svg {
   box-shadow: none;
 }
 .cta-quiet:hover svg,
-.cta-quiet:focus-visible svg {
+.cta-quiet:focus-visible svg,
+.hero-actions #desk-open:hover svg,
+.hero-actions #desk-open:focus-visible svg {
   color: #e8b567;
   transform: none;
-}
-#desk-open:hover span,
-#desk-open:focus-visible span {
-  background: #e8b567;
 }
 .cta-quiet:active,
 .hero-actions #desk-open:active {
@@ -1672,6 +1715,7 @@ main.ready ~ #plain-preview {
     min-height: 26px;
   }
   .hero-actions .cta {
+    display: inline-flex;
     min-height: 26px;
     padding: 5px 12px;
     font-size: 10.5px;

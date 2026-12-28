@@ -3,12 +3,11 @@
   const root = document.documentElement;
   const bar = document.querySelector(".reading-bar");
   const progress = document.querySelector("#reading-progress");
-  const resume = document.querySelector("#reading-resume");
   const theme = document.querySelector("#reading-theme");
   const tools = document.querySelector(".reading-tools");
   const front = document.querySelector(".front");
   const sections = [...document.querySelectorAll("#plain-reader section")];
-  if (!bar || !progress || !resume || !theme || !sections.length) return;
+  if (!bar || !progress || !theme || !sections.length) return;
   const storage = window.BibliotecaStorage;
   const key = storage.keys.continuous;
   const bookmarkKey = storage.keys.bookmark;
@@ -214,7 +213,6 @@
   let frame = 0, timer = 0, pendingPosition = null;
   let lastInteraction = 0, activeChapter = "";
   addEventListener("scroll", () => { if (!document.hidden) lastInteraction = Date.now(); }, { passive: true });
-  const shared = storage.position;
   function publishPosition() {
     if (!pendingPosition) return;
     const position = pendingPosition; pendingPosition = null;
@@ -238,7 +236,6 @@
     state.chapter = section.id;
     state.paragraph = lo < paragraphs[i].length ? lo : null;
     state.offset = clamp((line - section.getBoundingClientRect().top) / Math.max(1, section.offsetHeight), 0, 1);
-    resume.hidden = false;
     if (activeChapter !== section.id) {
       activeChapter = section.id;
       sections.forEach((s) => s.classList.toggle("current", s === section));
@@ -254,17 +251,7 @@
   }
   function schedule() { if (!frame) frame = requestAnimationFrame(update); }
   apply();
-  function importInteractivePosition() {
-    const incoming = shared();
-    if (incoming?.source !== "interactive" || typeof incoming.anchor !== "string" || incoming.anchor.length < 12 || incoming.anchor.length > 180) return;
-    const matches = [];
-    paragraphs.forEach((ps, i) => ps.forEach((p, j) => { if (p.textContent.trim().startsWith(incoming.anchor)) matches.push({ chapter: sections[i].id, paragraph: j, offset: 0 }); }));
-    if (matches.length === 1) Object.assign(state, matches[0]);
-  }
-  importInteractivePosition();
   syncBookmark();
-  resume.hidden = !state.chapter;
-  resume.addEventListener("click", () => { importInteractivePosition(); restore({ ...state }); });
   theme.addEventListener("click", () => {
     state.theme = themes[(themes.indexOf(state.theme) + 1) % themes.length];
     storage.merge(storage.keys.settings, { paper: storage.interactivePreferences(state).paper });

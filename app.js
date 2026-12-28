@@ -797,6 +797,8 @@ function openReader(requestedPage) {
     reveal();
     return;
   }
+  // A capa já vai para a dobra do livro; o voo termina pronta para girar.
+  pages.firstElementChild.classList.add("open-cover");
   pages.firstElementChild.style.transformOrigin = "center";
   // Start at the actual shelf rectangle, lift to the centre, then open on the hinge.
   const scale = from.width / box.width;
