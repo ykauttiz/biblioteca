@@ -3,7 +3,7 @@
 A edição mantém o fim triste e definitivo. A revisão atua sobre personagens, vozes, causalidade, ritmo, cronologia e português brasileiro.
 
 ## Personagens e perspectiva
-Caio (narrador), Beatriz/Bia (infância), Marina (relação à distância), Lívia (namoro escolar), Elisa (última relação), Davi (amigo), Raquel (amiga de Lívia), Rita (colega), Célia (bibliotecária), Isadora (convite final), Júlia e Alice (paixões breves). Nomes ficcionais. Quatro passagens em terceira pessoa limitada, "Outra voz", apresentam Bia, Marina, Lívia e Elisa sem pressupor conhecimento dos pensamentos de pessoas reais. Os retornos à primeira pessoa estão identificados. A autoria e assinatura permanecem Kauê Igor.
+Caio (narrador), Nina (infância), Marina (relação à distância), Lívia (namoro escolar), Elisa (última relação), Davi (amigo), Raquel (amiga de Lívia), Rita (colega), Célia (bibliotecária), Isadora (convite final), Lara e Alice (paixões breves). Nomes ficcionais. Quatro passagens em terceira pessoa limitada, "Outra voz", apresentam Bia, Marina, Lívia e Elisa sem pressupor conhecimento dos pensamentos de pessoas reais. Os retornos à primeira pessoa estão identificados. A autoria e assinatura permanecem Kauê Igor.
 
 ## Continuidade e revisão
 - Infância aos oito anos; Marina aos doze; aproximação de Lívia em 2025; namoro até início de novembro de 2026; Elisa em novembro, reconciliação no fim do mês e despedida em dezembro. Datas pertencem à ficção. O narrador escreve aos dezesseis anos.

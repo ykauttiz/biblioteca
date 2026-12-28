@@ -4,33 +4,16 @@ on:
     branches: [main]
   pull_request:
     paths:
+      - 'README.md'
+      - 'docs/**'
+      - 'tools/**'
+      - 'src/**'
       - 'obra/**'
+      - 'ensaio/**'
       - 'assets/**'
-      - 'obra.js'
-      - 'leitura.html'
-      - 'app.js'
-      - 'shelf.js'
-      - 'fold.js'
-      - 'controls.js'
-      - 'caderno.js'
-      - 'caderno.css'
-      - 'sound.js'
-      - 'preferences.js'
-      - 'preferences.css'
-      - 'style.css'
-      - 'livro.css'
-      - 'design.css'
-      - 'refino.css'
-      - 'index.html'
-      - 'leitura.css'
-      - 'leitura-design.css'
-      - 'leitura-v2.css'
-      - 'leitura.js'
-      - 'offline.js'
-      - 'sw.js'
-      - 'storage.js'
-      - 'editorial.css'
-      - 'atmosphere.js'
+      - '*.js'
+      - '*.css'
+      - '*.html'
       - 'tests/**'
       - '.github/workflows/book-reader.yml'
 permissions:
@@ -45,11 +28,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Integrity and syntax
-        run: |
-          python tests/book.py
-          python tests/cache_manifest.py
-          node tests/storage.cjs
-          for file in *.js; do node --check "$file"; done
+        run: python tools/check.py
   browser:
     name: Browser / ${{ matrix.test }}
     runs-on: ubuntu-latest
@@ -57,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [reader, edge_cases, cover_regression, preferences, layout, audio, caderno, continuous, offline]
+        test: [reader, edge_cases, cover_regression, preferences, layout, audio, caderno, continuous, offline, atlas, motion, guided, essay, acervo]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

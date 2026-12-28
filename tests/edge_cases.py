@@ -2,11 +2,11 @@
 import mimetypes
 import os
 from pathlib import Path
-import json
+from edition_data import load_edition
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 
-EDITION = json.loads((Path(__file__).resolve().parents[1] / "obra.js").read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))
+EDITION = load_edition("obra")
 PAGE_COUNT = len(EDITION["pages"])
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,7 +37,7 @@ with sync_playwright() as playwright:
     # Missing JS and disabled JS must both leave an accessible path to the sample.
     for scripts in (False, True):
         q = browser.new_page(java_script_enabled=scripts, reduced_motion="reduce", viewport={"width":320,"height":568})
-        serve(q, ("app.js",) if scripts else ())
+        serve(q, ("src/js/app.js",) if scripts else ())
         q.goto(BASE)
         q.get_by_role("link", name="Ler em texto").click()
         expect(q.get_by_role("heading", name="O lado das setas", exact=True)).to_be_visible()

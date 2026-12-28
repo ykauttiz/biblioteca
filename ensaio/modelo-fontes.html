@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Índice de fontes · E se couber mais?</title>
+<link rel="icon" href="../assets/marca.svg">
+<link rel="stylesheet" href="fontes.css?v=1">
+<script defer src="fontes.js?v=2"></script>
+<script defer src="../src/js/offline.js"></script>
+</head>
+<body id="inicio">
+<header><a href="index.html">← E se couber mais?</a><a href="../index.html">Estante</a></header>
+<main>
+<h1>Índice de fontes</h1>
+<p>{total} páginas · {distinct} endereços distintos</p>
+<p>O título abre o ensaio. A seta ↗ abre a fonte online em outra aba. Para artigos do PubMed, busque também pelo título original ou PMID.</p>
+<div class="finder" hidden>
+<label for="query">Filtrar por página, título, tema ou domínio</label>
+<input type="search" id="query" placeholder="Ex. 151, dúvida, nasa.gov" autocomplete="off">
+<div><output for="query" id="count" aria-live="polite"></output><button type="button">Limpar</button></div>
+</div>
+{items}
+</main>
+<footer><a href="#inicio">Voltar ao início ↑</a><a href="index.html#sumario">Sumário</a></footer>
+</body>
+</html>

@@ -3,11 +3,11 @@ import os
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-import json
+from edition_data import load_edition
 from threading import Thread
 from playwright.sync_api import sync_playwright, expect
 
-PAGE_COUNT = len(json.loads((Path(__file__).resolve().parents[1] / "obra.js").read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))["pages"])
+PAGE_COUNT = len(load_edition("obra")["pages"])
 
 root = Path(__file__).resolve().parents[1]
 handler = partial(SimpleHTTPRequestHandler, directory=str(root))
@@ -35,9 +35,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     page.click("#sections button:first-child")
     page.locator("#pref-size").press("End")
     page.locator("#pref-line").press("End")
-    page.click("text=Noturno")
+    page.get_by_role("button", name="Noturno", exact=True).click()
     page.click("#sections button:nth-child(2)")
-    page.click("text=Alta")
+    page.get_by_role("button", name="Alta", exact=True).click()
     page.click("#pref-seconds")
     page.click("#pref-intro")
     page.click("#done")
@@ -62,6 +62,17 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     page.click("#done")
     expect(page.locator("output")).to_have_text(f"2 / {PAGE_COUNT}")
     assert page.evaluate("prefs.track==='auto' && prefs.size===100")
+    # External changes must be sanitized just like the initial read.
+    page.evaluate("""() => {
+      localStorage.setItem(prefKey, JSON.stringify({track:'constructor', music:400, speed:-1, line:0, quality:'?'}));
+      dispatchEvent(new StorageEvent('storage', {key: prefKey}));
+    }""")
+    assert page.evaluate("[prefs.track,prefs.music,prefs.speed,prefs.line,prefs.quality]") == ["auto",100,60,115,"auto"]
+    page.evaluate("""() => {
+      localStorage.clear();
+      dispatchEvent(new StorageEvent('storage', {key: null}));
+    }""")
+    assert page.evaluate("prefs.speed===defaults.speed && prefs.music===defaults.music")
     assert not errors,errors
     print("OK — clock, audio, preferences and curl")
     browser.close()

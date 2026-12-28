@@ -1,198 +1,59 @@
 <div align="center">
 
-<img src="assets/marca.svg" width="48" alt="">
+<img src="assets/marca.svg" width="58" alt="">
 
-# Biblioteca
+# Biblioteca de Kauê Igor
 
-**KAUÊ IGOR**　·　VOLUME 01　·　HISTÓRIAS PARA LER DEVAGAR
+**Duas obras originais em português · 1.108 páginas interativas · acesso livre**
 
-`Sala de leitura noturna` · azul-tinta, latão e marfim · [Abrir a estante ↗](https://ykauttiz.github.io/biblioteca/)
+[**Entrar na biblioteca**](https://ykauttiz.github.io/biblioteca/)　·　[Guia de leitura](docs/leitura.md)　·　[Desenvolvimento](docs/README.md)
 
-<a href="https://ykauttiz.github.io/biblioteca/"><img src="obra/capa.jpg" width="245" alt="O lado das setas, de Kauê Igor. Um ônibus vermelho sobe a serra ao entardecer."></a>
+<a href="https://ykauttiz.github.io/biblioteca/"><img src="docs/estante.webp" width="920" alt="Estante da biblioteca em uma sala de leitura à noite"></a>
 
-## O lado das setas
+## Escolha uma capa
+
+<a href="https://ykauttiz.github.io/biblioteca/?edicao=setas-ampliada-2026-12&amp;pagina=1"><img src="obra/capa.jpg" width="220" alt="Abrir O lado das setas"></a>　<a href="https://ykauttiz.github.io/biblioteca/?edicao=ensaio-2026-12&amp;pagina=1"><img src="ensaio/capa.jpg" width="220" alt="Abrir E se couber mais?"></a>
+
+</div>
+
+### O lado das setas
 
 *Na semana em que me ofereceram dinheiro pelo computador da minha infância, passei duas noites procurando uma seta.*
 
-[**Abrir a estante ↗**](https://ykauttiz.github.io/biblioteca/)　·　[Ler contínuo](https://ykauttiz.github.io/biblioteca/leitura.html)　·　[Baixar EPUB](https://ykauttiz.github.io/biblioteca/obra/o-lado-das-setas.epub)
+O comprador paga o mesmo preço sem a tecla da esquerda. Caio insiste em procurar. No fundo de uma gaveta, encontra o mapa de uma cidade que duas crianças inventaram. Anos depois, ele ainda sabe o caminho de cor.
 
-</div>
+Romance de formação · 14 capítulos · 108 páginas
 
-Falta a tecla da esquerda. O comprador paga o mesmo preço sem ela, mas o rapaz insiste em procurar. No fundo de uma gaveta, encontra o mapa de uma cidade que duas crianças inventaram. Anos depois, ele ainda sabe o caminho de cor. O que faria se pudesse voltar?
+[**Folhear**](https://ykauttiz.github.io/biblioteca/?edicao=setas-ampliada-2026-12&pagina=1)　·　[Leitura contínua](https://ykauttiz.github.io/biblioteca/leitura.html)　·　[Baixar EPUB](https://ykauttiz.github.io/biblioteca/obra/o-lado-das-setas.epub)
 
-**Ficha rápida** · 25.943 palavras · 14 capítulos · 108 páginas interativas · ficção · leitura livre, sem cadastro e sem anúncios.
+### E se couber mais?
 
-[![Um livro em cores entre três fileiras de lombadas cinza](docs/estante.webp)](https://ykauttiz.github.io/biblioteca/)
+O que você responde quando alguém pergunta se acredita em Deus e espera ouvir só um sim ou um não? Escrevi sobre o que me faz duvidar, o que me faria mudar de ideia e a distância entre essas duas coisas.
 
-## Sumário
+Ensaio · 100 seções · 1.000 páginas · 7 diagramas
 
-- [Design](#design)
-- [Abrir o livro](#abrir-o-livro)
-- [Primeira leitura](#primeira-leitura)
-- [Gestos, teclado e modo foco](#gestos-teclado-e-modo-foco)
-- [Uma trilha para cada horário](#uma-trilha-para-cada-horário)
-- [Configurações](#configurações)
-- [Meu caderno](#meu-caderno)
-- [Leitura contínua e leitura offline](#leitura-contínua-e-leitura-offline)
-- [Edição editorial](#edição-editorial)
-- [Executar e testar](#executar-e-testar)
-- [Créditos e licenças](#colofão--créditos-e-licenças)
+[**Folhear**](https://ykauttiz.github.io/biblioteca/?edicao=ensaio-2026-12&pagina=1)　·　[Leitura contínua](https://ykauttiz.github.io/biblioteca/ensaio/)　·　[Consultar fontes](https://ykauttiz.github.io/biblioteca/ensaio/fontes.html)　·　[Baixar EPUB](https://ykauttiz.github.io/biblioteca/ensaio/e-se-couber-mais.epub)
 
-## Design
+Quer abrir no meio? Experimente [O aniversário de uma estrela](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p151) ou [A voz da rodoviária](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p862).
 
-A estante é uma sala de leitura noturna: fundo azul-tinta com luzes suaves em movimento, capa em marfim e latão e lombadas que ganham cor própria quando a pista é descoberta. No letreiro ficam três ações: **Começar a leitura**, **Ler contínuo** e **Meu caderno**. No leitor, as páginas mantêm o papel marfim e a dobra real; o cabeçalho, os controles, o índice, o caderno e as configurações seguem o mesmo tema em cartões de vidro escuro.
+## Da estante ao caderno
 
-O marcador de página é uma fita de cetim. Na estante, ela desce pela margem direita da capa, longe do título. Na página marcada, cai do alto com um balanço, repousa no canto de fora e continua a balançar de leve. A mesma fita aparece na leitura contínua.
-
-O cartão **Sobre o autor** usa a foto de perfil de Kauê Igor no GitHub (`assets/author.jpg`) dentro de uma moldura animada, com citação, números da biblioteca, mini capa e um atalho para abrir o livro. O mesmo cartão abre pelo nome no letreiro e pela assinatura do rodapé.
-
-Em aparelhos fracos, o modo **Automático** (padrão) detecta pouca memória, poucos núcleos, economia de dados, conexão lenta ou preferência por movimento reduzido e ativa a qualidade baixa: sem luzes, sem filtros pesados e com menos animações. O site respeita `prefers-reduced-motion` em todos os efeitos.
-
-## Abrir o livro
-
-Tocar no livro em destaque inicia uma sequência em três tempos: o livro sai da estante e sobe até o centro com a mesma capa que estava na prateleira, a capa gira pela lombada e a página de leitura aparece por baixo, com um halo de luz e o som da encadernação. Se houver fita, a leitura recomeça na página guardada. O botão **Estante** ou a tecla `Esc` devolvem o livro ao lugar; a fita da capa cai de novo quando o livro volta à prateleira.
-
-As animações foram feitas para durar pouco e responder ao gesto. O movimento reduzido encurta a abertura para uma troca direta de páginas.
-
-## Primeira leitura
-
-1. Toque no livro em destaque. Role para ler até o fim da página. Arraste na horizontal para virar a folha ou use as setas do teclado.
-2. Toque no marcador e volte à estante. Ao reabrir o livro, procure a fita na página guardada.
-3. Escolha uma lombada cinza para revelar [uma pista](docs/misterio.webp). Se preferir ler sem animação, use a [versão em texto](leitura.html), que funciona sem JavaScript.
-
-<div align="center">
-
-<img src="docs/folha.webp" width="75%" alt="Dobra da página durante o arraste"> <img src="docs/celular.webp" width="21.6%" alt="Estante na tela do celular">
-
-</div>
-
-## Gestos, teclado e modo foco
-
-| Gesto | O que acontece |
+| Para… | Faça assim |
 | --- | --- |
-| Toque no livro em destaque | O volume sai da estante, abre a capa e mostra a página. |
-| Toque em uma lombada cinza | Só a fileira tocada treme. Cada volume guarda uma pista própria entre 118 pequenas histórias. |
-| Arraste a página ou toque nela | Na tela pequena, toque à direita para avançar e à esquerda para voltar. No computador, toque na folha que deseja virar. As setas também funcionam. |
-| Toque no marcador | Uma fita marca a folha. Ao reabrir, você volta à página guardada. O botão de voltar à capa mantém a fita. |
-| Ative o modo foco no leitor | O cenário escurece e os controles ficam discretos enquanto você lê. Toque fora da página, use Tab ou saia do modo com Esc. |
-| Toque no alto-falante da estante ou do leitor | Ative ou silencie todos os sons. Em uma visita nova, o som fica desligado até você ativá-lo. |
-| Toque na engrenagem | Escolha tamanho da letra, tom do papel, qualidade, movimento reduzido e volumes separados. |
-| Consulte o relógio da estante | Veja a hora de Brasília na estante e no leitor. Os segundos são opcionais. |
-| Toque em Kauê Igor acima da estante ou no © do rodapé | Leia a apresentação de Kauê Igor. |
-| Escolha **Estante** ou pressione Esc | O livro volta ao lugar. |
-| Pressione **M**, **F** ou **I** no leitor | Marca a página, ativa o modo foco ou abre o índice com os atalhos. |
+| Encontrar uma frase nos dois livros | Toque na lupa ou use **Ctrl / ⌘ + K**. A busca aceita palavras sem acento. |
+| Virar a folha | Arraste a borda, toque na página ou use as setas do teclado. |
+| Ler com menos movimento | Abra a engrenagem, ajuste o papel e a letra ou escolha a leitura contínua. |
+| Guardar uma passagem | Use a fita para marcar a página e o caderno para anotar. |
+| Ler durante uma viagem | Confira o estado offline em **Meu caderno → Dados** ou baixe o EPUB. |
 
-Toque no número da página para abrir o **sumário**. Escolha um dos quatorze capítulos, digite o número de uma página ou abra **Atalhos de leitura** para ver as teclas. A linha sob a numeração acompanha a posição de leitura e a fita permanece onde você a deixou.
+**Suas anotações ficam neste navegador.** Antes de limpar os dados ou trocar de aparelho, exporte uma cópia pelo caderno.
 
-Cada lombada cinzenta guarda uma pista. As pistas descobertas ficam marcadas na estante e reunidas na aba **Pistas** de **Meu caderno**, com contador e cópia individual. No leitor em texto contínuo, cada capítulo termina com links para o capítulo anterior e o próximo.
+## Rodar localmente
 
-## Uma trilha para cada horário
+Na raiz do repositório, execute `python -m http.server 8000 --bind 127.0.0.1` e abra [a estante local](http://127.0.0.1:8000/).
 
-<img align="right" width="185" src="docs/ajustes.webp" alt="Menu de configuração da trilha sonora">
-
-Abra a engrenagem, escolha **Áudio** e toque no alto-falante. Em **Automática**, uma música dá lugar à próxima aos poucos, no horário de Brasília. Para ouvir a madrugada à luz do dia, selecione **Madrugada**.
-
-| Início | Faixa instrumental | Pulso |
-| --- | --- | --- |
-| 00h | [Casa adormecida](assets/music/madrugada.mp3) | 54 bpm |
-| 06h | [Primeira luz](assets/music/manha.mp3) | 78 bpm |
-| 12h | [Janelas abertas](assets/music/tarde.mp3) | 88 bpm |
-| 18h | [Depois da chuva](assets/music/noite.mp3) | 66 bpm |
-
-As quatro peças foram compostas para o projeto. Só a faixa escolhida é solicitada quando o áudio está ativo. A música para quando a aba fica em segundo plano. Para ouvir apenas o papel, deixe o volume da música em zero.
-
-<br clear="all">
-
-## Configurações
-
-As configurações têm cinco abas: **Leitura**, **Visual**, **Atalhos**, **Sistema** e **Áudio**. O salvamento mostra **Salvo neste navegador** no rodapé do painel; a aba **Sistema** mostra o que o site detectou no aparelho (núcleos, memória, conexão e tela) e o estado da leitura offline.
-
-**Leitura** permite ajustar a letra de 80% a 155%, o espaço entre linhas, a fonte, o papel e a duração da virada. Desative **Virar com um toque** para folhear por arraste, botões ou teclado.
-
-**Visual** reúne qualidade automática, baixa, média ou alta, partículas, luz da janela, tremor, relógio, dicas, abertura e animações. O leitor respeita o movimento reduzido do sistema.
-
-## Meu caderno
-
-Abra **Meu caderno** no letreiro ou **Busca e caderno de leitura** no índice do leitor. O caderno tem resumo com anel de progresso, a fita do livro, busca com ícones, cartões de anotações e pistas, e dados agrupados em backup e caderno.
-
-Busque palavras sem acentos, abra a página encontrada, copie ou guarde trechos destacados, compartilhe links para páginas específicas, registre e edite anotações particulares, reveja as pistas colecionadas na estante, retome o último ponto de leitura, estime o tempo restante e consulte o número de páginas abertas. A fita manual continua independente. Os dados ficam neste navegador e podem ser exportados ou restaurados em JSON; as anotações também podem ser baixadas em TXT. Não há conta, rastreamento nem sincronização remota.
-
-## Leitura contínua e leitura offline
-
-A **leitura contínua** ([leitura.html](leitura.html)) é uma página própria, leve e acessível: barra fixa em vidro, capa inclinada, abertura com número do capítulo e tempo de leitura, sumário com o capítulo atual marcado, botão de voltar ao topo e a mesma fita do livro. Ela abre sempre no começo e tem duas ações: **Começar a leitura** e **Baixar EPUB**. Marcar no texto grava a página no livro, e o livro mostra a fita na capa e na página. A leitura contínua funciona sem JavaScript.
-
-Na primeira visita, a Biblioteca guarda neste navegador as páginas, os scripts, os estilos, as fontes e o EPUB. Depois disso, **Meu caderno → Dados** informa se a leitura offline está pronta e permite verificar atualizações. As páginas usam a rede primeiro e o cache como reserva; quando não há conexão, a versão guardada abre normalmente. Cada faixa da trilha sonora também fica disponível offline depois de tocada uma vez. Quando uma versão nova estiver pronta, um aviso oferece o botão **Atualizar**.
-
-## Edição editorial
-
-25.943 palavras, 108 páginas interativas e quatorze capítulos. O texto foi reorganizado e recebeu sete novas cenas, preservando a abertura e o desfecho. [Notas da revisão ampliada](docs/edicao-ampliada.md) · [Revisão técnica do leitor](docs/revisao-tecnica-v2.md).
-
-## Nos bastidores
-
-[Ideias e próximos volumes](docs/ideias.md) · [Auditoria do leitor](docs/auditoria.md) · [Revisão literária](docs/revisao-literaria.md) · [Revisão autoral e desfecho](docs/revisao-autoral.md) · [Edição final](docs/edicao-final.md) · [Revisão de acabamento](docs/revisao-de-acabamento.md)
-
-<details>
-<summary><strong>Oficina de encadernação · arte e movimento</strong></summary>
-
-A abertura das andorinhas acompanha o destaque atual. A versão geral está disponível em `?abertura=acervo`. Para adotá-la como padrão, use `data-theme="collection"` no elemento `#loader`.
-
-A abertura dura de três a quatro segundos. O botão de pular dispensa a espera artística. A espera complementar por fontes e ilustrações tem limite de 1,25 s, para que um recurso travado nunca prenda a visita. O navegador desenha o fio em SVG, move as andorinhas e revela a estante sem carregar um vídeo. Quem prefere movimento reduzido entra direto na biblioteca.
-
-- [Estante](shelf.js) — a textura da madeira e as dimensões das lombadas usam uma sequência determinística. Tab percorre os grupos e as setas laterais alternam entre lombadas. Enter revela a pista.
-- [Capa](livro.css) — tipografia Cormorant Garamond sobre uma [ilustração vetorial da estrada](assets/estrada.svg).
-- [Leitor](app.js) — a capa rígida faz uma transição entre spreads. A [dobra da folha](fold.js) recorta a página e reflete o verso conforme a posição e a direção do gesto. A posição de leitura só muda quando a animação termina. Ao arrastar, a dobra e a sombra seguem a progressão do gesto. Soltar cedo ou cancelar deixa a página no lugar. Durante uma animação, os botões guardam somente a última intenção. Fechar o leitor cancela a fila, libera gestos e limpa as folhas transitórias.
-- [Som](sound.js) — envelopes curtos, ruído filtrado e notas sintetizadas com Web Audio. A abertura começa em silêncio. Escolha **Ouvir abertura** para ativá-la. Navegadores que pausam o contexto ao trocar de app podem exigir um novo gesto. O gesto de virar uma folha controla o início, a passagem pelo meio e o pouso do papel.
-- [Ajustes](preferences.js) — o [painel](controls.js) salva preferências neste navegador. O relógio usa America/Sao_Paulo e confere a hora no servidor a cada 15 minutos e ao voltar à aba. Sem resposta válida, usa a hora do dispositivo com a última correção disponível.
-- [Testes](tests) — integridade do texto, manifest offline e nove suítes de navegador (leitor, casos-limite, capa, preferências, layout, áudio, caderno, leitura contínua e offline), além da compatibilidade em Chromium, Firefox e WebKit.
-
-</details>
-
-## Executar e testar
-
-Rode na raiz do projeto e acesse [127.0.0.1:8000](http://127.0.0.1:8000).
-
-```sh
-python -m http.server 8000 --bind 127.0.0.1
-```
-
-Em outro terminal, instale o Playwright e execute os testes.
-
-```sh
-python -m pip install playwright
-python -m playwright install chromium
-python tests/book.py
-python tests/cache_manifest.py
-node tests/storage.cjs
-python tests/reader.py
-python tests/edge_cases.py
-python tests/cover_regression.py
-python tests/preferences.py
-python tests/layout.py
-python tests/audio.py
-python tests/caderno.py
-python tests/continuous.py
-python tests/offline.py
-```
-
-Para atualizar o volume, edite os capítulos em [obra](obra) e execute `python obra/edicao.py --epub` com o Pandoc instalado. O teste `book.py` compara cada parágrafo com as três edições.
-
-O teste do leitor simula 1280 × 800, 390 × 844, 320 × 568 e 844 × 390. O teste de layout verifica 16 tamanhos de tela com a fita ativa. O teste de áudio mede o sinal enviado à saída do navegador, inclusive ao silenciar a música e os efeitos. A variável opcional `CHROMIUM` aceita o caminho para um executável instalado.
-
-Para a auditoria em outro motor, use `ENGINE=firefox python tests/edge_cases.py` ou `ENGINE=webkit`. O parâmetro opcional `BROWSER_BIN` aceita o executável no teste de casos-limite. Veja [notas da auditoria](docs/auditoria.md).
-
-O GitHub Pages publica a raiz da branch `main`. O site funciona com arquivos estáticos locais. O marcador, o progresso e os ajustes ficam no próprio navegador, sem sincronização entre aparelhos.
-
-<details>
-<summary><strong>Colofão · créditos e licenças</strong></summary>
-
-Autoria literária de Kauê Igor. Obra de ficção. Personagens, lugares e acontecimentos foram recriados ou inventados.
-
-- [Cormorant Garamond](assets/cormorant-garamond-LICENSE.txt), [Manrope](assets/manrope-LICENSE.txt) e [Caveat](assets/caveat-LICENSE.txt) · SIL Open Font License
-- Foto de perfil em `assets/author.jpg` · avatar público de [Kauê Igor no GitHub](https://github.com/ykauttiz)
-- Referências de projeto · [Penguin Cover Design Award](https://www.penguin.co.uk/about/work-with-us/cover-design-award/what-the-judges-are-looking-for) · [Codrops](https://tympanus.net/codrops/2013/07/11/animated-books-with-css-3d-transforms/) · [web.dev](https://web.dev/articles/animations-and-performance/)
-
-</details>
+O site é estático. Para alterar uma edição, gerar os arquivos e conferir as ligações entre eles, consulte o [guia técnico](docs/README.md). Para acompanhar as verificações, veja o [histórico de testes](https://github.com/ykauttiz/biblioteca/actions/workflows/book-reader.yml).
 
 ---
 
-<div align="center"><i>O próximo volume ainda guarda o seu segredo.</i></div>
+© Kauê Igor · [Caveat](assets/caveat-LICENSE.txt) · [Cormorant Garamond](assets/cormorant-garamond-LICENSE.txt) · [Manrope](assets/manrope-LICENSE.txt)

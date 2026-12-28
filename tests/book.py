@@ -1,5 +1,5 @@
 """Confere a integridade do texto nas três edições."""
-import json
+from edition_data import load_edition
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -7,7 +7,7 @@ from zipfile import ZipFile
 
 root = Path(__file__).resolve().parents[1]
 book = root / "obra"
-edition = json.loads((root / "obra.js").read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))
+edition = load_edition("obra")
 pages = edition["pages"]
 plain = (root / "leitura.html").read_text(encoding="utf-8")
 source = sorted(book.glob("[0-9][0-9].txt"))

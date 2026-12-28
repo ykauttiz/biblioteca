@@ -47,7 +47,7 @@ with sync_playwright() as pw:
     for width, height in SIZES:
         page.set_viewport_size(dict(width=width, height=height))
         page.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
-        audit(page, 'main header button,.brand,#author-name,#volume,#signature,footer time,.edition,#feature-read')
+        audit(page, 'main header button,.brand,#author-name,#volume,#signature,footer time,.edition,#feature-read,#essay')
         page.tap("#volume")
         if page.locator("#mark").get_attribute("aria-pressed") == "false":
             page.tap("#mark")
@@ -60,7 +60,7 @@ with sync_playwright() as pw:
         page.tap(".back")
         expect(page.locator("#volume")).to_be_visible()
     page.tap("#author-name")
-    page.tap("#author a")
+    page.tap("#author a[href='leitura.html']")
     page.get_by_role("link", name="Voltar à estante").tap()
     expect(page.locator("main.ready")).to_be_visible()
     assert not errors, errors
