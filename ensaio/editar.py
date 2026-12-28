@@ -113,7 +113,7 @@ data=dict(title=title,author=author,chapters=chapters,topics=topics,pages=leaves
 (folder/'obra.js').write_text('window.essayEdition = '+json.dumps(data,ensure_ascii=False,indent=1)+';\n',encoding="utf-8")
 template=(folder.parent/'modelo.html').read_text(encoding="utf-8")
 html=template.format(id="ensaio",count=len(pages),counts=json.dumps([fragment.count("<p>") for _,fragment in leaves]),title=title,author=author,base="../",
-    cover="capa.jpg",alt="Uma galáxia sai de um bolso sobre fundo azul.",epub="e-se-couber-mais.epub?v=mil1",
+    cover="capa.jpg",alt="Uma galáxia sai de um bolso sobre fundo azul.",epub="e-se-couber-mais.epub?v=rev2",
     dedication=dedication,notice=note,links="".join(contents),body="".join(body))
 html = html.replace('Baixar EPUB</a>', 'Baixar EPUB</a><a href="fontes.html">Consultar fontes</a>')
 references.append('</ol></section>')

@@ -22,7 +22,7 @@
 
 “Você acredita em Deus?” Enquanto o aviso de que alguém está digitando pisca na tela, uma resposta de três letras cresce até envolver a origem do universo, a mente e a morte. Kauê chama sua maneira de lidar com a dúvida de **Abertismo de bolso**. É uma expressão pessoal para uma atitude agnóstica.
 
-**1.000 páginas digitais** · 151.215 palavras · sete diagramas ampliáveis · 781 endereços de leitura complementar
+**1.000 páginas digitais** · 152.821 palavras · sete diagramas ampliáveis · 781 endereços de leitura complementar
 
 Na página 300, o celular fica virado para baixo. A conversa volta no último caderno. Os cadernos de investigação começam na página 301. Abra o que mais despertar sua curiosidade. Cada trecho traz uma referência para quem quiser conferir a ideia ou discordar do narrador. O [índice de fontes](https://ykauttiz.github.io/biblioteca/ensaio/fontes.html) permite cruzar tema, página e domínio.
 

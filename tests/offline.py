@@ -64,7 +64,7 @@ try:
         page.wait_for_function("reader.open && !opening && !motion && focusPage===15 && activeBook.id==='ensaio' && last===essayEdition.pages.length+1")
         page.click("#pages figure img")
         expect(page.locator("#diagramZoom")).to_be_visible()
-        for suffix in ("", "?v=mil1"):
+        for suffix in ("", "?v=rev2"):
             size = page.evaluate("""async href => (await (await fetch(href)).blob()).size""",
                                  url+"ensaio/e-se-couber-mais.epub"+suffix)
             assert size == (root/"ensaio/e-se-couber-mais.epub").stat().st_size

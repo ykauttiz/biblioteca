@@ -2,6 +2,25 @@
 
 O primeiro problema do livro cabe numa tela de celular. Se Kauê escreve só “não”, o leitor pode ouvir uma certeza que ele não tem. Se escreve “sei lá”, some a parte da resposta que ele conhece. A edição parte dessa hesitação e dá ao leitor tempo para formar a própria resposta.
 
+## Leitura crítica da edição revista
+
+A melhor pergunta do livro aparece quando alguém, com as mãos molhadas de lavar louça, precisa responder se vai rever quem morreu. Na página 60, uma frase muito precisa seria quase uma indelicadeza. A cena volta na 150. O copo com o jogador desbotado permite que duas pessoas falem de quem perderam sem que uma precise adotar a crença da outra. Essa passagem orientou os cortes. Quando o narrador já tinha mostrado o conflito e em seguida explicava o que o leitor devia sentir, a explicação em geral sobrava.
+
+O ponto fraco era o ritmo. A sequência de exemplo, pesquisa e lição reaparecia até em páginas sobre assuntos bem diferentes. A conversa no celular ficava suspensa por centenas de páginas e às vezes parecia que o narrador tinha esquecido quem estava esperando. A revisão mudou o texto de 395 páginas nas 100 seções. Os números e as indicações de leitura continuam nas mesmas posições.
+
+| Trechos | Decisão e motivo |
+| --- | --- |
+| 9 e 291 | Preservar a repetição das três perguntas. A quarta obriga o narrador a pensar em quem paga quando ele erra. |
+| 32 e 958 | Depois de explicar a aposta de Pascal, pôr o domingo na agenda de duas pessoas. O colega que carrega o tripé também arca com a decisão do narrador. |
+| 124 e 981 | O narrador que brincou com a ideia de uma mesa exclusiva reconhece a própria letra na planta que reserva lugares às autoridades. |
+| 361–364 e 781 | Voltar ao ensaio do coral pelo som que o próprio narrador cortou. O homem das chaves tem uma razão para preferir a gravação editada. |
+| 820–830 | Levar a família da foto até a gráfica. A escolha de uma legenda passa a afetar o narrador na prova de impressão da própria turma. |
+| 845–860 | Dar espaço ao amigo do sofá. Ele interrompe o conserto do controle para ouvir uma confissão que o narrador vinha adiando. |
+| 960–961 | Apresentar a professora de teatro no almoço antes de entregar a ela o cenário do caderno seguinte. |
+| 990–1.000 | Recolocar o telefone na mesa da biblioteca. A resposta escrita e a vontade de ligar já não precisam disputar a última frase. |
+
+O formato ainda cobra um preço. Cem seções de dez páginas dão ao leitor pontos fixos para voltar, mas impõem a mesma duração a perguntas de fôlego muito diferente. Os cadernos podem ser lidos fora de ordem. Para acompanhar o fio da conversa, vale passar pelas páginas 1, 300, 301 e 990 antes de entrar no último caderno.
+
 ## O que mudou
 
 | Páginas | Risco de leitura | Decisão editorial |
@@ -14,7 +33,7 @@ O primeiro problema do livro cabe numa tela de celular. Se Kauê escreve só “
 
 ## Cadernos de investigação
 
-Na página 300, o narrador vira o celular para baixo. Só no último caderno descobrimos o que chegou do outro lado. Os textos seguintes mudam de formato. Cada caderno parte de uma cena e acompanha uma pergunta durante dez páginas. O primeiro pede que o leitor desenhe uma cozinha. O segundo o põe numa rádio que precisa tomar uma decisão com que quase todo mundo concorda.
+Na página 300, o narrador vira o celular para baixo. Só no último caderno descobrimos o que chegou do outro lado. Os textos seguintes mudam de formato. Cada caderno parte de uma cena e acompanha uma pergunta durante dez páginas. O primeiro convida o leitor a imaginar uma cozinha. O segundo o põe numa rádio que precisa tomar uma decisão com que quase todo mundo concorda.
 
 | Páginas | Percurso | Entrada |
 | --- | --- | --- |

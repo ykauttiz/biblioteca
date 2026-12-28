@@ -17,7 +17,7 @@
       button: "essay",
       title: "E se couber mais?",
       path: "ensaio/index.html",
-      epub: "ensaio/e-se-couber-mais.epub?v=mil1",
+      epub: "ensaio/e-se-couber-mais.epub?v=rev2",
       image: "ensaio/capa.jpg",
       back: "Dá pra admitir que não sabe e ainda assim ter alguma coisa pra dizer?",
     },

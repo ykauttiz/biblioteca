@@ -5,7 +5,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 sw = root / 'sw.js'
 code = sw.read_text()
-assets = {'obra/o-lado-das-setas.epub','ensaio/e-se-couber-mais.epub?v=mil1',
+assets = {'obra/o-lado-das-setas.epub','ensaio/e-se-couber-mais.epub?v=rev2',
           'assets/author.jpg','assets/selo.png'}
 class Parser(HTMLParser):
     def handle_starttag(self,tag,attrs):

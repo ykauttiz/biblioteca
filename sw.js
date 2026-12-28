@@ -1,6 +1,6 @@
 "use strict";
 /* Offline shell: network-first pages, versioned static cache, music cached on demand. */
-const CACHE = "biblioteca-offline-d31459e9ce32557a";
+const CACHE = "biblioteca-offline-721c53b65c691fcc";
 const MEDIA = "biblioteca-media-v1";
 const FILES=[
   "acervo.css?v=1",
@@ -23,7 +23,7 @@ const FILES=[
   "caderno.css?v=6",
   "caderno.js?v=livros4",
   "catalogo.js?v=1",
-  "catalogo.js?v=2",
+  "catalogo.js?v=3",
   "controls.js?v=leitor-9",
   "design.css?v=livros3",
   "edicao.css?v=1",
@@ -31,7 +31,7 @@ const FILES=[
   "editorial.css?v=livros3",
   "ensaio/canecas.png",
   "ensaio/capa.jpg",
-  "ensaio/e-se-couber-mais.epub?v=mil1",
+  "ensaio/e-se-couber-mais.epub?v=rev2",
   "ensaio/fontes.css?v=1",
   "ensaio/fontes.html",
   "ensaio/fontes.js?v=1",
@@ -40,7 +40,7 @@ const FILES=[
   "ensaio/luz.png",
   "ensaio/maos.png",
   "ensaio/memoria.png",
-  "ensaio/obra.js?v=mil1",
+  "ensaio/obra.js?v=rev2",
   "ensaio/relato.png",
   "ensaio/sabado.png",
   "fold.js?v=2",
