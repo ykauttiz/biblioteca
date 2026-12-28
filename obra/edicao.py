@@ -63,7 +63,11 @@ if len(pages)%2:
     pages.append(['Colofão', '<h2>'+title+'</h2>'+paragraph(dedication)+paragraph(notice)+paragraph('Primeira edição digital · © Kauê Igor')])
 data = dict(title=title,author=author,chapters=toc,pages=pages,dedication=dedication,notice=notice)
 (here/'obra.js').write_text('window.romanceEdition = '+json.dumps(data,ensure_ascii=False,indent=1)+';\n', encoding='utf-8')
-links=''.join(f'<li><a href="#c{i}">{escape(name)}</a></li>' for i,(_,name) in enumerate(toc,1))
+links = []
+for i, (start, name) in enumerate(toc, 1):
+    end = toc[i][0] - 1 if i < len(toc) else len(pages)
+    links.append(f'<li><a href="#c{i}">{escape(name)}<small class="folios">{start}–{end}</small></a></li>')
+links = ''.join(links)
 template=(root/'tools'/'modelo.html').read_text(encoding='utf-8')
 (root/'leitura.html').write_text(template.format(id="setas",count=len(pages),counts=json.dumps([html.count("<p>") for _,html in pages]),title=title,author=author,base="",
     cover="obra/capa.jpg",alt="Duas figuras separadas por uma grande seta sobre fundo vermelho",

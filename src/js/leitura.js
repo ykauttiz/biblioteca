@@ -6,6 +6,7 @@
   const theme = document.querySelector("#reading-theme");
   const tools = document.querySelector(".reading-tools");
   const front = document.querySelector(".front");
+  const essay = root.dataset.book === "ensaio";
   const sections = [...document.querySelectorAll("#plain-reader section")];
   if (!bar || !progress || !theme || !sections.length) return;
   const item = window.catalogueBooks.find((b) => b.id === root.dataset.book) || window.catalogueBooks[0];
@@ -80,7 +81,7 @@
     kicker.innerHTML =
       '<span class="chapter-num">' +
       String(i + 1).padStart(2, "0") +
-      '</span><span class="chapter-rule"></span><span>Capítulo ' +
+      '</span><span class="chapter-rule"></span><span>' + (essay ? "Seção " : "Capítulo ") +
       (i + 1) +
       " de " +
       sections.length +
@@ -95,13 +96,13 @@
     if (prev || next) {
       const nav = document.createElement("nav");
       nav.className = "chapter-nav";
-      nav.setAttribute("aria-label", "Navegar entre capítulos");
+      nav.setAttribute("aria-label", essay ? "Navegar entre seções" : "Navegar entre capítulos");
       if (prev) {
         const a = document.createElement("a");
         a.className = "prev";
         a.href = "#" + prev.id;
         a.innerHTML =
-          "<small>Capítulo anterior</small><span>" +
+          "<small>" + (essay ? "Seção anterior" : "Capítulo anterior") + "</small><span>" +
           (prev.querySelector("h2")?.textContent || "") +
           "</span>";
         nav.append(a);
@@ -111,7 +112,7 @@
         a.className = "next";
         a.href = "#" + next.id;
         a.innerHTML =
-          "<small>Próximo capítulo</small><span>" +
+          "<small>" + (essay ? "Próxima seção" : "Próximo capítulo") + "</small><span>" +
           (next.querySelector("h2")?.textContent || "") +
           "</span>";
         nav.append(a);
@@ -390,7 +391,7 @@
     p.classList.add("guide-current");
     label.textContent = "Cap. " + (i + 1) + "  ·  " + (j + 1) + "/" + paragraphs[i].length;
     const eta = document.createElement("small");
-    eta.textContent = "≈ " + Math.ceil(remaining[i][j] / 200) + " min no capítulo";
+    eta.textContent = "≈ " + Math.ceil(remaining[i][j] / 200) + (essay ? " min na seção" : " min no capítulo");
     label.append(eta);
   }
   function focusParagraph(i, j) {

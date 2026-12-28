@@ -16,4 +16,5 @@ def run(*arguments):
 
 run("obra/edicao.py", *(["--epub"] if args.epub else []))
 run("ensaio/editar.py", *([] if args.epub else ["--web-only"]))
+run("tools/indices.py")
 run("tools/manifest.py")

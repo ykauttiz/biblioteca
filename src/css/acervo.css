@@ -273,3 +273,59 @@ main #explore svg {
 #index-topic[hidden] {
   display: none;
 }
+
+#acervo .contents {
+  margin-bottom: 24px;
+  gap: 4px 14px;
+}
+#acervo .chapter-entry {
+  display: block;
+  text-align: left;
+  padding: 11px 9px;
+  width: 100%;
+  min-width: 0;
+  color: #e8effd;
+  line-height: 1.45;
+  border-radius: 8px;
+  border-bottom: 1px solid #b5c5dd29;
+}
+#acervo .chapter-entry small {
+  display: block;
+  margin-top: 3px;
+  color: #cbb89c;
+  font-variant-numeric: tabular-nums;
+}
+#acervo .chapter-entry:is(:hover, :focus-visible) {
+  background: #b5c5dd16;
+}
+#acervo h3[id^="contents-"] {
+  scroll-margin-top: 14px;
+}
+#acervo .book-meta,
+#acervo .book-meta span {
+  display: block;
+  line-height: 1.6;
+}
+#acervo .book-meta span {
+  color: #c2cee0;
+  text-transform: none;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+#acervo .contents-bar {
+  position: sticky;
+  top: 0;
+  background: #101c30;
+  z-index: 1;
+  border-bottom: 1px solid #b5c5dd29;
+}
+#acervo .back-to-books {
+  font-size: 13px;
+  color: #ecc78d;
+}
+#acervo .contents :is(summary, button) {
+  scroll-margin-top: 54px;
+}
+@media (max-width: 400px) {
+  #acervo .formats-list { column-gap: 10px; }
+}

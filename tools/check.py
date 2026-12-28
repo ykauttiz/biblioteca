@@ -21,5 +21,6 @@ for directory in ("src", "obra", "ensaio", "tests", "tools", "."):
 
 for name in ("book", "editions", "connections", "cache_manifest"):
     run(sys.executable, f"tests/{name}.py")
+run(sys.executable, "tools/indices.py", "--check")
 run(sys.executable, "tools/manifest.py", "--check")
 run("node", "tests/storage.cjs")

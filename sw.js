@@ -1,6 +1,6 @@
 "use strict";
 /* Offline shell: network-first pages, versioned static cache, music cached on demand. */
-const CACHE = "biblioteca-offline-63dbf642f9e88812";
+const CACHE = "biblioteca-offline-d2b08945160c5324";
 const MEDIA = "biblioteca-media-v1";
 const FILES=[
   "assets/andorinha.svg",

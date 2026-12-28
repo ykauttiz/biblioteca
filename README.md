@@ -24,7 +24,7 @@ O comprador paga o mesmo preço sem a tecla da esquerda. Caio insiste em procura
 
 Romance de formação · 14 capítulos · 108 páginas
 
-[**Folhear**](https://ykauttiz.github.io/biblioteca/?edicao=setas-ampliada-2026-12&pagina=1)　·　[Leitura contínua](https://ykauttiz.github.io/biblioteca/leitura.html)　·　[Baixar EPUB](https://ykauttiz.github.io/biblioteca/obra/o-lado-das-setas.epub)
+[Sumário](obra/README.md)　·　[**Folhear**](https://ykauttiz.github.io/biblioteca/?edicao=setas-ampliada-2026-12&pagina=1)　·　[Leitura contínua](https://ykauttiz.github.io/biblioteca/leitura.html)　·　[Baixar EPUB](https://ykauttiz.github.io/biblioteca/obra/o-lado-das-setas.epub)
 
 ### E se couber mais?
 
@@ -32,7 +32,7 @@ O que você responde quando alguém pergunta se acredita em Deus e espera ouvir 
 
 Ensaio · 100 seções · 1.000 páginas · 7 diagramas
 
-[**Folhear**](https://ykauttiz.github.io/biblioteca/?edicao=ensaio-2026-12&pagina=1)　·　[Leitura contínua](https://ykauttiz.github.io/biblioteca/ensaio/)　·　[Consultar fontes](https://ykauttiz.github.io/biblioteca/ensaio/fontes.html)　·　[Baixar EPUB](https://ykauttiz.github.io/biblioteca/ensaio/e-se-couber-mais.epub)
+[Sumário](ensaio/README.md)　·　[**Folhear**](https://ykauttiz.github.io/biblioteca/?edicao=ensaio-2026-12&pagina=1)　·　[Leitura contínua](https://ykauttiz.github.io/biblioteca/ensaio/)　·　[Consultar fontes](https://ykauttiz.github.io/biblioteca/ensaio/fontes.html)　·　[Baixar EPUB](https://ykauttiz.github.io/biblioteca/ensaio/e-se-couber-mais.epub)
 
 Quer abrir no meio? Experimente [O aniversário de uma estrela](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p151) ou [A voz da rodoviária](https://ykauttiz.github.io/biblioteca/ensaio/index.html#p862).
 

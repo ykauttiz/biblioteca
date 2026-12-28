@@ -147,3 +147,12 @@
   display: block;
   margin: 0 0 10px;
 }
+
+#sumario .folios {
+  flex: none;
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 0.88em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

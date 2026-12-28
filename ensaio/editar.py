@@ -76,7 +76,7 @@ for n, page in enumerate(pages,1):
         topic = page.get('topic', topic)
         references.append(f'<section><h2><small>{esc(topic)}</small>{esc(group)}</h2><ol>')
         chapters.append([n,group])
-        contents.append(f'<li><a href="#c{len(chapters)}">{esc(group)}</a></li>')
+        contents.append(f'<li><a href="#c{len(chapters)}">{esc(group)}<small class="folios">{n}–{min(n+9,len(pages))}</small></a></li>')
         body.append(f'<section id="c{len(chapters)}"><h2>{esc(group)}</h2>')
         epub.append(f'<h1>{esc(group)}</h1>')
     heading = esc(page['title'])

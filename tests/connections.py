@@ -77,7 +77,7 @@ for source, page in pages.items():
     for value in page.urls:
         check(source, value)
 
-for source in (ROOT / "README.md", ROOT / "docs/README.md", ROOT / "docs/leitura.md"):
+for source in (ROOT / "README.md", ROOT / "docs/README.md", ROOT / "docs/leitura.md", ROOT / "obra/README.md", ROOT / "ensaio/README.md"):
     for value in re.findall(r'(?:\]\(|(?:src|href)=")([^")\s]+)', source.read_text(encoding="utf-8")):
         check(source, value)
 

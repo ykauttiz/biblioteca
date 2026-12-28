@@ -54,10 +54,23 @@
       sources.href = "ensaio/fontes.html";
       links.append(sources);
     }
+    const contents = action("Sumário", () => {
+      const heading = panel.querySelector("#contents-" + book.id);
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: "start" });
+    });
+    contents.setAttribute("aria-label", "Sumário · " + book.title);
+    links.prepend(contents);
     const mark = readRibbon(book);
     if (mark) links.append(action("Fita · " + mark, () => read(book, mark)));
+    const minutes = Math.ceil(totalWords / 200);
+    const time = minutes < 60 ? minutes + " min" : Math.floor(minutes / 60) + " h" + (minutes % 60 ? " " + minutes % 60 + " min" : "");
+    const unit = book.data.topics ? "seções" : "capítulos";
+    const metadata = make("small", book.data.chapters.length + " " + unit + " · " +
+      pageText.length.toLocaleString("pt-BR") + " páginas", "book-meta");
+    metadata.append(make("span", "≈ " + time + " de leitura"));
     copy.append(
-      make("small", pageText.length + " páginas · " + Math.ceil(totalWords / 200) + " min"),
+      metadata,
       make("h3", book.title),
       start,
       links,
@@ -87,21 +100,40 @@
       if (book?.data.pages[page - 1]) group.append(choice(book, page - 1, label));
     }
     results.append(make("h3", "Por onde entrar?"), group);
-    const essay = available.find((b) => b.id === "ensaio");
-    if (essay?.data.topics) {
-      const topics = make("div", "", "routes");
-      for (const [i, [page, label]] of essay.data.topics.entries()) {
-        const limit = (essay.data.topics[i + 1]?.[0] || essay.data.pages.length + 1) - 1;
+    for (const book of available) {
+      const { chapters, pages, topics } = book.data;
+      const heading = make("h3", book.title + (topics ? " · Temas" : " · Capítulos"));
+      heading.id = "contents-" + book.id;
+      heading.tabIndex = -1;
+      const routes = make("div", "", "routes contents");
+      const groups = new Map();
+      for (const [i, [start, label]] of (topics || []).entries()) {
+        const end = (topics[i + 1]?.[0] ?? pages.length + 1) - 1;
         const list = make("details");
         const summary = make("summary", label);
-        summary.append(make("small", page + "–" + limit));
+        summary.append(make("small", "Páginas " + start + "–" + end));
         list.append(summary);
-        for (const [n, title] of essay.data.chapters) {
-          if (n >= page && n <= limit) list.append(action(n + " · " + title, () => read(essay, n)));
-        }
-        topics.append(list);
+        groups.set(start, list);
+        routes.append(list);
       }
-      results.append(make("h3", "E se couber mais? · Temas"), topics);
+      let container = routes;
+      for (const [i, [start, title]] of chapters.entries()) {
+        container = groups.get(start) || container;
+        const end = (chapters[i + 1]?.[0] ?? pages.length + 1) - 1;
+        const row = action(title, () => read(book, start), "chapter-entry");
+        row.append(make("small", "Páginas " + start + "–" + end));
+        container.append(row);
+      }
+      const back = action("↑ Voltar às capas", () => {
+        panel.scrollTop = 0;
+        input.focus({ preventScroll: true });
+      }, "back-to-books");
+      const bar = make("div", "", "contents-bar");
+      bar.append(back);
+      const section = make("section");
+      section.setAttribute("aria-labelledby", heading.id);
+      section.append(heading, bar, routes);
+      results.append(section);
     }
   }
   function search() {
@@ -128,11 +160,13 @@
     for (const book of available) {
       const titleMatch = normalize(book.title).includes(query);
       const { pageText } = indexFor(book.data);
+      const topicHits = new Map((book.data.topics || []).filter(([, title]) => normalize(title).includes(query)));
       pageText.forEach((p, i) => {
         const at = p.normalized.indexOf(query);
         const first = i === 0 || p.chapter !== pageText[i - 1].chapter;
         if (
           at < 0 &&
+          !topicHits.has(i + 1) &&
           !p.source.includes(query) &&
           !(first && p.chapterKey.includes(query)) &&
           !(titleMatch && i === 0)
@@ -144,7 +178,7 @@
           at < 0 && p.source.includes(query)
             ? p.reference
             : (from ? "…" : "") + p.text.slice(from, to) + (to < p.text.length ? "…" : "");
-        matches.push(() => choice(book, i, p.chapter, excerpt));
+        matches.push(() => choice(book, i, topicHits.get(i + 1) || p.chapter, excerpt));
       });
     }
     status.textContent =

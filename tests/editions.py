@@ -1,5 +1,7 @@
 """Verifica navegação, metadados, repetição literal e sincronismo das edições."""
 from collections import Counter
+from zipfile import ZipFile
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -38,6 +40,21 @@ class Reader(HTMLParser):
 for js, html in [('obra/obra.js','leitura.html'), ('ensaio/obra.js','ensaio/index.html')]:
     edition = json.loads((ROOT/js).read_text().split('=',1)[1].strip().rstrip(';'))
     source = (ROOT/html).read_text()
+    # A folha de rosto abre o EPUB antes das entradas do sumário.
+    archive, = (ROOT / js).parent.glob("*.epub")
+    with ZipFile(archive) as epub:
+        nav = ET.fromstring(epub.read("EPUB/nav.xhtml"))
+        links = nav.findall(".//{*}nav[@id='toc']//{*}a")
+        assert ["".join(a.itertext()) for a in links] == [edition["title"]] + [
+            title for _, title in edition["chapters"]
+        ]
+        for i, link in enumerate(links, 1):
+            path = link.get("href").split("#")[0]
+            assert path == f"text/ch{i:03}.xhtml" and "EPUB/" + path in epub.namelist()
+    ranges = re.findall(r'<a href="#c(\d+)">[^<]+<small class="folios">(\d+)–(\d+)</small>', source)
+    starts = [n for n, _ in edition["chapters"]] + [len(edition["pages"]) + 1]
+    assert starts[0] == 1 and all(a < b for a, b in zip(starts, starts[1:]))
+    assert ranges == [(str(i), str(a), str(b - 1)) for i, (a, b) in enumerate(zip(starts, starts[1:]), 1)]
     reader = Reader()
     reader.feed(source)
     counts = json.loads(re.search(r'<script id="page-counts" type="application/json">(.*?)</script>',source)[1])
