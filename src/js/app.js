@@ -100,7 +100,7 @@ for (const book of books) {
   ribbon.className = "cover-ribbon";
   ribbon.setAttribute("aria-hidden", "true");
   volume.append(ribbon);
-  volume.style.setProperty("--jacket", 'url("' + book.image + '")');
+  volume.style.setProperty("--jacket", 'url("' + new URL(book.image, document.baseURI).href + '")');
   volume.onpointermove = (e) => {
     if (reducedMotion() || e.pointerType !== "mouse") return;
     const box = volume.getBoundingClientRect();
@@ -169,7 +169,7 @@ function selectBook(book) {
   bookmark = readRibbon(book);
   offsets.clear();
   reader.dataset.book = book.id;
-  reader.style.setProperty("--jacket", 'url("' + book.image + '")');
+  reader.style.setProperty("--jacket", 'url("' + new URL(book.image, document.baseURI).href + '")');
   reader.setAttribute("aria-label", edition.title);
   $("#reader header .label").textContent = $("#index-title").textContent = edition.title;
   $("#dedication").textContent = edition.dedication;
